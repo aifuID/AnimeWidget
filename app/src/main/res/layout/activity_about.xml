@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0F0D13">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="18dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/btnBack" android:layout_width="40dp" android:layout_height="40dp"
+                android:gravity="center" android:text="←" android:textColor="#FFFFFF" android:textSize="22sp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="6dp" android:text="Tentang" android:textColor="#FFFFFF"
+                android:textSize="22sp" android:textStyle="bold"/>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:text="Founders" android:textColor="#CAC4D0"
+            android:textSize="13sp" android:textStyle="bold"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
+            <TextView android:layout_width="42dp" android:layout_height="42dp"
+                android:background="@drawable/bg_icon_circle" android:gravity="center"
+                android:text="A" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="aifu-ID" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:text="Owner / Lead Developer"
+                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:text="Team members" android:textColor="#CAC4D0"
+            android:textSize="13sp" android:textStyle="bold"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
+            <TextView android:layout_width="42dp" android:layout_height="42dp"
+                android:background="@drawable/bg_icon_circle" android:gravity="center"
+                android:text="A" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="aifu-ID" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:text="Developer / Maintainer"
+                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
+            <TextView android:layout_width="42dp" android:layout_height="42dp"
+                android:background="@drawable/bg_icon_circle" android:gravity="center"
+                android:text="AI" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="AI Assistant" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:text="Co-developer"
+                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:text="Tautan resmi" android:textColor="#CAC4D0"
+            android:textSize="13sp" android:textStyle="bold"/>
+
+        <LinearLayout android:id="@+id/linkGithub" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card" android:gravity="center_vertical"
+            android:orientation="horizontal" android:padding="14dp">
+            <TextView android:layout_width="36dp" android:layout_height="36dp"
+                android:background="@drawable/bg_icon_circle" android:gravity="center"
+                android:text="G" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="12dp"
+                android:text="GitHub — aifuID/AnimeWidget" android:textColor="#E6E1E5"
+                android:textSize="13sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/linkTelegram" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card" android:gravity="center_vertical"
+            android:orientation="horizontal" android:padding="14dp">
+            <TextView android:layout_width="36dp" android:layout_height="36dp"
+                android:background="@drawable/bg_icon_circle" android:gravity="center"
+                android:text="T" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="12dp"
+                android:text="Telegram — t.me/FunArAi" android:textColor="#E6E1E5"
+                android:textSize="13sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

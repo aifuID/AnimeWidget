@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0F0D13">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="18dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/btnBack" android:layout_width="40dp" android:layout_height="40dp"
+                android:gravity="center" android:text="←" android:textColor="#FFFFFF" android:textSize="22sp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="6dp" android:text="Tampilan Widget" android:textColor="#FFFFFF"
+                android:textSize="22sp" android:textStyle="bold"/>
+        </LinearLayout>
+
+        <Switch android:id="@+id/switchShowMedia" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="18dp" android:checked="true"
+            android:text="Tampilkan Media Player di widget" android:textColor="#E6E1E5" android:textSize="14sp"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Jika dimatikan, widget hanya menampilkan avatar, jam, cuaca, dan TWS."
+            android:textColor="#938F99" android:textSize="11sp"/>
+
+        <Button android:id="@+id/btnUpdate" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="18dp" android:backgroundTint="#D6E3FF"
+            android:text="Update Widget Sekarang" android:textAllCaps="false"
+            android:textColor="#0B1D38" android:textStyle="bold"/>
+    </LinearLayout>
+</ScrollView>

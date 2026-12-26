@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0F0D13">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="18dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/btnBack" android:layout_width="40dp" android:layout_height="40dp"
+                android:gravity="center" android:text="←" android:textColor="#FFFFFF" android:textSize="22sp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="6dp" android:text="Background Glass" android:textColor="#FFFFFF"
+                android:textSize="22sp" android:textStyle="bold"/>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:text="Geser 1 jari untuk posisi, cubit 2 jari untuk zoom."
+            android:textColor="#938F99" android:textSize="11sp"/>
+
+        <com.aifu.animewidget.CropTouchView android:id="@+id/hudBgPreview"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:background="#1D1B20"/>
+
+        <Button android:id="@+id/btnHudBg" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="10dp" android:backgroundTint="#2B2930"
+            android:text="Upload Background Custom (Tajam)" android:textAllCaps="false" android:textColor="#E6E1E5"/>
+
+        <Button android:id="@+id/btnHudBgClear" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp" android:backgroundTint="#2B2930"
+            android:text="Hapus Background Custom" android:textAllCaps="false" android:textColor="#E6E1E5"/>
+    </LinearLayout>
+</ScrollView>

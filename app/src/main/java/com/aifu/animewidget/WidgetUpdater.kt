@@ -1,0 +1,207 @@
+package com.aifu.animewidget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.os.SystemClock
+import android.view.View
+import android.widget.RemoteViews
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class HudWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        val pr = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try { WidgetUpdater.updateAllNow(context.applicationContext, true) }
+            finally { pr.finish() }
+        }
+    }
+    override fun onEnabled(context: Context) { WidgetUpdater.updateAllAsync(context, true) }
+}
+
+object WidgetUpdater {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    fun isMediaEnabled(ctx: Context): Boolean =
+        ctx.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getBoolean("show_media", true)
+
+    fun updateAllAsync(ctx: Context, fetchWeather: Boolean = false) {
+        val app = ctx.applicationContext
+        scope.launch { updateAllNow(app, fetchWeather) }
+    }
+
+    suspend fun updateAllNow(ctx: Context, fetchWeather: Boolean) {
+        try {
+            if (fetchWeather && WeatherFetcher.shouldFetch(ctx)) WeatherFetcher.fetch(ctx)
+            TwsBatteryReader.refreshConnection(ctx)
+            TwsBatteryReader.tryReadBondedBattery(ctx)
+            MediaState.refresh(ctx)
+            buildAndUpdate(ctx)
+        } catch (_: Exception) {}
+    }
+
+    fun updateWaveformOnly(ctx: Context) {
+        val mgr = AppWidgetManager.getInstance(ctx) ?: return
+        val ids = mgr.getAppWidgetIds(ComponentName(ctx, HudWidgetProvider::class.java))
+        if (ids == null || ids.isEmpty()) return
+        val partial = RemoteViews(ctx.packageName, R.layout.widget_anime)
+        partial.setImageViewBitmap(R.id.waveform,
+            WaveformRenderer.render(MediaState.progressFraction, MediaState.isPlaying, SystemClock.elapsedRealtime()))
+        try { mgr.partiallyUpdateAppWidget(ids, partial) } catch (_: Exception) {}
+    }
+
+    private fun dp(ctx: Context, value: Int): Int =
+        (ctx.resources.displayMetrics.density * value).toInt()
+
+    private fun buildAndUpdate(ctx: Context) {
+        val mgr = AppWidgetManager.getInstance(ctx) ?: return
+        val ids = mgr.getAppWidgetIds(ComponentName(ctx, HudWidgetProvider::class.java))
+        if (ids == null || ids.isEmpty()) return
+        val v = RemoteViews(ctx.packageName, R.layout.widget_anime)
+
+        val showMedia = isMediaEnabled(ctx)
+        val rootBg = if (showMedia) HudBgManager.getBitmap(ctx) else null
+
+        if (showMedia) {
+            v.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.bg_widget_glass)
+            v.setViewPadding(R.id.content_wrap, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
+            v.setViewPadding(R.id.top_panel, 0, 0, 0, 0)
+            v.setInt(R.id.top_panel, "setBackgroundColor", Color.TRANSPARENT)
+            v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
+            v.setViewVisibility(R.id.root_dim, View.VISIBLE)
+            if (rootBg != null) {
+                v.setViewVisibility(R.id.root_wall_bg, View.VISIBLE)
+                v.setImageViewBitmap(R.id.root_wall_bg, rootBg)
+            } else {
+                v.setViewVisibility(R.id.root_wall_bg, View.GONE)
+            }
+        } else {
+            v.setInt(R.id.widget_root, "setBackgroundColor", Color.TRANSPARENT)
+            v.setViewPadding(R.id.content_wrap, 0, 0, 0, 0)
+            v.setViewVisibility(R.id.root_wall_bg, View.GONE)
+            v.setViewVisibility(R.id.root_dim, View.GONE)
+            v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_widget_glass)
+            v.setViewPadding(R.id.top_panel, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
+            v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
+        }
+
+        val avFull = AvatarManager.getAvatarBitmap(ctx)
+        v.setImageViewBitmap(R.id.avatar, avFull)
+
+        v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
+
+        val w = WeatherFetcher.get(ctx)
+        v.setImageViewResource(R.id.weather_icon, WeatherIcons.resForCode(w.code))
+        v.setInt(R.id.weather_icon, "setColorFilter", WeatherIcons.tintForCode(w.code))
+        v.setTextViewText(R.id.weather_temp, if (w.updated == 0L) "--°" else "${w.temp}°")
+        v.setTextViewText(R.id.weather_range, if (w.updated == 0L) "--° --°" else "${w.rangeMin}° ${w.rangeMax}°")
+        v.setTextViewText(R.id.weather_desc, w.desc)
+        v.setTextViewText(R.id.weather_loc, w.loc)
+        v.setTextViewText(R.id.weather_hum, if (w.updated == 0L) "--%" else "${w.humidity}%")
+        v.setTextViewText(R.id.weather_wind, if (w.updated == 0L) "-- km/j" else "${w.wind} km/j")
+
+        val tws = TwsBatteryReader.get(ctx)
+        if (tws.connected && (tws.l > 0 || tws.r > 0)) {
+            v.setTextViewText(R.id.tws_on, "On")
+            v.setTextColor(R.id.tws_on, Color.parseColor("#6DD58C"))
+            v.setProgressBar(R.id.tws_l_bar, 100, tws.l.coerceIn(0, 100), false)
+            v.setProgressBar(R.id.tws_r_bar, 100, tws.r.coerceIn(0, 100), false)
+            v.setTextViewText(R.id.tws_l_text, "L ${tws.l}%")
+            v.setTextViewText(R.id.tws_r_text, "R ${tws.r}%")
+            v.setTextViewText(R.id.tws_footer, tws.name.take(20) + " • AAC")
+        } else {
+            v.setTextViewText(R.id.tws_on, "Off")
+            v.setTextColor(R.id.tws_on, Color.parseColor("#CCFFFFFF"))
+            v.setProgressBar(R.id.tws_l_bar, 100, 0, false)
+            v.setProgressBar(R.id.tws_r_bar, 100, 0, false)
+            v.setTextViewText(R.id.tws_l_text, "L --%")
+            v.setTextViewText(R.id.tws_r_text, "R --%")
+            v.setTextViewText(R.id.tws_footer, "Tidak terhubung")
+        }
+
+        val openMain = activityPi(ctx, 1)
+        v.setOnClickPendingIntent(R.id.avatar, openMain)
+        v.setOnClickPendingIntent(R.id.weather_card, broadcastPi(ctx, "com.aifu.animewidget.REFRESH_WEATHER", 9))
+
+        if (!showMedia) {
+            v.setViewVisibility(R.id.media_card, View.GONE)
+            mgr.updateAppWidget(ids, v)
+            return
+        }
+
+        v.setViewVisibility(R.id.media_card, View.VISIBLE)
+
+        v.setTextViewText(R.id.track_title, MediaState.title)
+        v.setTextViewText(R.id.track_artist, MediaState.artist)
+
+        val hasMedia = MediaState.controller != null && MediaState.metadata != null
+        if (hasMedia && MediaState.isPlaying) {
+            v.setInt(R.id.media_card, "setBackgroundResource", R.drawable.bg_media_glass)
+            v.setInt(R.id.media_overlay, "setBackgroundResource", R.drawable.bg_media_scrim)
+            v.setViewVisibility(R.id.media_art, View.VISIBLE)
+            v.setImageViewBitmap(R.id.media_art, MediaState.scaledArtwork(ctx))
+        } else {
+            v.setInt(R.id.media_card, "setBackgroundResource", R.drawable.bg_media_idle_glass)
+            v.setInt(R.id.media_overlay, "setBackgroundResource", R.drawable.bg_media_scrim_idle)
+            v.setViewVisibility(R.id.media_art, View.GONE)
+        }
+
+        val playRes = if (MediaState.isPlaying) R.drawable.ic_pause else R.drawable.ic_play
+        v.setImageViewResource(R.id.play_btn, playRes)
+        v.setInt(R.id.play_btn, "setColorFilter", Color.parseColor("#0B1D38"))
+        v.setImageViewResource(R.id.mini_play, playRes)
+        v.setInt(R.id.mini_play, "setColorFilter", Color.WHITE)
+
+        val sp = ctx.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+        val liked = sp.getBoolean("liked", false)
+        v.setImageViewResource(R.id.btn_like, R.drawable.ic_thumb)
+        v.setInt(R.id.btn_like, "setColorFilter", if (liked) Color.parseColor("#FFB4AB") else Color.WHITE)
+        val shuffle = sp.getBoolean("shuffle", false)
+        v.setInt(R.id.btn_shuffle, "setColorFilter", if (shuffle) Color.parseColor("#D6E3FF") else Color.WHITE)
+        v.setInt(R.id.btn_prev, "setColorFilter", Color.WHITE)
+        v.setInt(R.id.btn_next, "setColorFilter", Color.WHITE)
+
+        v.setImageViewBitmap(R.id.waveform,
+            WaveformRenderer.render(MediaState.progressFraction, MediaState.isPlaying, SystemClock.elapsedRealtime()))
+
+        v.setOnClickPendingIntent(R.id.chip_output, openMain)
+        v.setOnClickPendingIntent(R.id.play_btn, broadcastPi(ctx, "com.aifu.animewidget.TOGGLE", 10))
+        v.setOnClickPendingIntent(R.id.mini_play, broadcastPi(ctx, "com.aifu.animewidget.TOGGLE", 11))
+        v.setOnClickPendingIntent(R.id.btn_prev, broadcastPi(ctx, "com.aifu.animewidget.PREV", 12))
+        v.setOnClickPendingIntent(R.id.btn_next, broadcastPi(ctx, "com.aifu.animewidget.NEXT", 13))
+        v.setOnClickPendingIntent(R.id.btn_like, broadcastPi(ctx, "com.aifu.animewidget.LIKE", 14))
+        v.setOnClickPendingIntent(R.id.btn_shuffle, broadcastPi(ctx, "com.aifu.animewidget.SHUFFLE", 15))
+        v.setOnClickPendingIntent(R.id.seek_open_area, broadcastPi(ctx, "com.aifu.animewidget.OPEN_SEEK", 16))
+        v.setOnClickPendingIntent(R.id.media_art, broadcastPi(ctx, "com.aifu.animewidget.OPEN_MEDIA", 17))
+
+        val zoneIds = intArrayOf(R.id.wave_zone_0, R.id.wave_zone_1, R.id.wave_zone_2, R.id.wave_zone_3, R.id.wave_zone_4)
+        for (i in zoneIds.indices) {
+            val frac = (i * 0.5f + 0.25f) / zoneIds.size
+            val intent = Intent(ctx, MediaControlReceiver::class.java).setAction("com.aifu.animewidget.SEEK")
+            intent.putExtra("seek_fraction", frac)
+            val pi = PendingIntent.getBroadcast(ctx, 20 + i, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            v.setOnClickPendingIntent(zoneIds[i], pi)
+        }
+
+        mgr.updateAppWidget(ids, v)
+    }
+
+    private fun activityPi(ctx: Context, req: Int): PendingIntent {
+        val i = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        return PendingIntent.getActivity(ctx, req, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+    private fun broadcastPi(ctx: Context, action: String, req: Int): PendingIntent {
+        val i = Intent(ctx, MediaControlReceiver::class.java).setAction(action)
+        return PendingIntent.getBroadcast(ctx, req, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+}
