@@ -8,3 +8,7 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# Keystore & Secrets (JANGAN DI-PUSH)
+*.jks
+keystore.b64
