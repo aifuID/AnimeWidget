@@ -55,7 +55,7 @@ class OtaActivity : ComponentActivity() {
             if (mode.isAuto) {
                 checkOta(allowDownload = true)
             } else {
-                otaStatus.text = LangManager.t(this, "ota_manual_mode")
+                otaStatus.text = LangManager.t(this@OtaActivity, "ota_manual_mode")
             }
         }
 
@@ -71,21 +71,21 @@ class OtaActivity : ComponentActivity() {
     }
 
     private fun applyTranslations() {
-        findViewById<TextView>(R.id.tvOtaHeader)?.text = LangManager.t(this, "ota_title")
-        findViewById<TextView>(R.id.tvOtaCurrentLabel)?.text = LangManager.t(this, "ota_current")
-        findViewById<TextView>(R.id.tvUpdateModeTitle)?.text = LangManager.t(this, "ota_mode_title")
-        findViewById<TextView>(R.id.tvUpdateModeSub)?.text = LangManager.t(this, "ota_mode_sub")
-        rbManualStable.text = LangManager.t(this, "ota_mode_manual_stable")
-        rbManualPrerelease.text = LangManager.t(this, "ota_mode_manual_prerelease")
-        rbAutoRelease.text = LangManager.t(this, "ota_mode_auto_release")
-        rbAutoPrerelease.text = LangManager.t(this, "ota_mode_auto_prerelease")
-        findViewById<Button>(R.id.btnOtaCheck)?.text = LangManager.t(this, "ota_btn_check")
-        findViewById<Button>(R.id.btnOtaDownload)?.text = LangManager.t(this, "ota_btn_download")
-        otaStatus.text = LangManager.t(this, "ota_idle")
+        findViewById<TextView>(R.id.tvOtaHeader)?.text = LangManager.t(this@OtaActivity, "ota_title")
+        findViewById<TextView>(R.id.tvOtaCurrentLabel)?.text = LangManager.t(this@OtaActivity, "ota_current")
+        findViewById<TextView>(R.id.tvUpdateModeTitle)?.text = LangManager.t(this@OtaActivity, "ota_mode_title")
+        findViewById<TextView>(R.id.tvUpdateModeSub)?.text = LangManager.t(this@OtaActivity, "ota_mode_sub")
+        rbManualStable.text = LangManager.t(this@OtaActivity, "ota_mode_manual_stable")
+        rbManualPrerelease.text = LangManager.t(this@OtaActivity, "ota_mode_manual_prerelease")
+        rbAutoRelease.text = LangManager.t(this@OtaActivity, "ota_mode_auto_release")
+        rbAutoPrerelease.text = LangManager.t(this@OtaActivity, "ota_mode_auto_prerelease")
+        findViewById<Button>(R.id.btnOtaCheck)?.text = LangManager.t(this@OtaActivity, "ota_btn_check")
+        findViewById<Button>(R.id.btnOtaDownload)?.text = LangManager.t(this@OtaActivity, "ota_btn_download")
+        otaStatus.text = LangManager.t(this@OtaActivity, "ota_idle")
     }
 
     private fun checkOta(allowDownload: Boolean) {
-        otaStatus.text = LangManager.t(this, "ota_checking")
+        otaStatus.text = LangManager.t(this@OtaActivity, "ota_checking")
         CoroutineScope(Dispatchers.IO).launch {
             val res = OtaUpdater.check(this@OtaActivity)
             runOnUiThread {
@@ -107,7 +107,7 @@ class OtaActivity : ComponentActivity() {
                     val ver = try {
                         packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.4"
                     } catch (_: Exception) { "1.1.4" }
-                    otaStatus.text = LangManager.t(this, "ota_no_update_download", ver)
+                    otaStatus.text = LangManager.t(this@OtaActivity, "ota_no_update_download", ver)
                 }
             }
         }
