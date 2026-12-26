@@ -73,6 +73,8 @@ jobs:
           body_path: RELEASE_NOTES_CURRENT.md
           files: Anime-HUB-Widget.apk
           overwrite_files: true
+          prerelease: ${{ contains(github.ref_name, 'pre') || contains(github.ref_name, 'rc') || github.ref_name == 'v1.1.0' }}
+          make_latest: ${{ !(contains(github.ref_name, 'pre') || contains(github.ref_name, 'rc') || github.ref_name == 'v1.1.0') }}
 
       - name: Force Update Release Body
         if: startsWith(github.ref, 'refs/tags/v')

@@ -16,8 +16,8 @@ object OtaUpdater {
 
     suspend fun check(ctx: Context): Result = withContext(Dispatchers.IO) {
         val current = try {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0"
-        } catch (_: Exception) { "1.0" }
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.1"
+        } catch (_: Exception) { "1.1" }
 
         try {
             val conn = URL(REPO_API).openConnection() as HttpURLConnection

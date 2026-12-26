@@ -20,8 +20,8 @@ class OtaActivity : ComponentActivity() {
         findViewById<TextView>(R.id.btnBack).setOnClickListener { finish() }
 
         val cur = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0"
-        } catch (_: Exception) { "1.0" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1"
+        } catch (_: Exception) { "1.1" }
         findViewById<TextView>(R.id.currentVersion).text = "v$cur"
 
         findViewById<Button>(R.id.btnOtaCheck).setOnClickListener { checkOta() }
