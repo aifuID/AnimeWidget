@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon.jpg" width="150" alt="Anime HUD Widget Icon"/>
+  <img src="assets/icon.jpg" width="130" alt="Anime HUD Widget Icon"/>
 </p>
 
 <h1 align="center">Anime HUD Widget</h1>
@@ -25,10 +25,10 @@
 ---
 
 ## 🛡️ Official Signed Release & Secure OTA
-- **Release Keystore:** APK resmi ditandatangani menggunakan keystore release privat (bukan debug key).
-- **Safe OTA Updates:** Semua pembaruan versi ke depan (`v1.1`, `v1.2`, dst) memakai signature yang sama sehingga bisa di-install langsung di atas versi lama.
-- **CI/CD Automated:** GitHub Actions otomatis build Release APK, memberi nama `Anime-HUB-Widget.apk`, serta menerbitkan GitHub Release + changelog per commit.
-- **Play Protect Friendly:** Tidak meminta izin sensitif yang tidak perlu (hanya Notification Listener & Bluetooth opsional untuk TWS).
+- **Release Keystore:** Official APK is signed with a private release keystore (not a debug key).
+- **Safe OTA Updates:** Future updates (`v1.1`, `v1.2`, etc.) share the same signature, allowing seamless in-place upgrades over older builds.
+- **CI/CD Automated:** GitHub Actions automatically builds the Release APK, renames it to `Anime-HUB-Widget.apk`, and publishes the GitHub Release with per-commit changelogs.
+- **Play Protect Friendly:** No unnecessary sensitive permissions requested (only Notification Listener & optional Bluetooth for TWS).
 
 ---
 
