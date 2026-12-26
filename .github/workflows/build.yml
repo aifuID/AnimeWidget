@@ -29,11 +29,27 @@ jobs:
         with:
           name: AnimeWidget-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Generate Full Detailed Changelog
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          {
+            echo "## 📋 Full Detailed Changelog"
+            echo ""
+            git log ${{ github.ref_name }} --reverse --pretty=format:'%h%x09%s%x09%ad' --date=format:'%d %b %Y %H:%M' | while IFS=$'\t' read -r hash subj date; do
+              echo "- **$subj**"
+              body=$(git show -s --format=%b "$hash" | tr '\n' ' ' | sed 's/  */ /g')
+              if [ -n "$body" ]; then
+                echo "  - Detail: $body"
+              fi
+              echo "  - Kode Commit: [\`$hash\`](https://github.com/${{ github.repository }}/commit/$hash) • $date"
+            done
+          } > RELEASE_NOTES.md
+          cat RELEASE_NOTES.md
       - name: Create GitHub Release (OTA)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: Anime HUD Widget ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
           files: app/build/outputs/apk/debug/app-debug.apk
-          generate_release_notes: true
