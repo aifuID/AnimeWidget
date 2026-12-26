@@ -7,6 +7,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +43,9 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         applyTranslations()
         WidgetUpdater.updateAllAsync(this, false)
+        CoroutineScope(Dispatchers.IO).launch {
+            OtaUpdater.autoCheckAndDownload(this@MainActivity)
+        }
     }
 
     private fun applyTranslations() {
@@ -64,11 +70,11 @@ class MainActivity : ComponentActivity() {
         setTv(R.id.tvOtaTitle, "row_ota")
         setTv(R.id.tvOtaSub, "row_ota_sub")
         setTv(R.id.tvSecAbout, "sec_about")
-        setTv(R.id.tvAboutTitle, "row_about_title")
+        findViewById<TextView>(R.id.tvAboutTitle)?.text = "Anime HUD Widget"
 
         val ver = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1"
-        } catch (_: Exception) { "1.1" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.1"
+        } catch (_: Exception) { "1.1.1" }
         findViewById<TextView>(R.id.aboutSub).text = LangManager.t(this, "row_about_sub", ver)
     }
 

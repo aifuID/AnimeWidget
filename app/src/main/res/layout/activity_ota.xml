@@ -1,39 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0F0D13">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F0D13">
+
     <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="18dp">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_vertical" android:orientation="horizontal">
-            <TextView android:id="@+id/btnBack" android:layout_width="40dp" android:layout_height="40dp"
-                android:gravity="center" android:text="←" android:textColor="#FFFFFF" android:textSize="22sp"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="6dp" android:text="Update OTA" android:textColor="#FFFFFF"
-                android:textSize="22sp" android:textStyle="bold"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/btnBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:text="←"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"/>
+            <TextView
+                android:id="@+id/tvOtaHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="OTA Update"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold"/>
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="18dp" android:background="@drawable/bg_settings_card"
-            android:orientation="vertical" android:padding="16dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_settings_card"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Versi Terpasang" android:textColor="#CAC4D0" android:textSize="12sp"/>
+            <TextView
+                android:id="@+id/tvOtaCurrentLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Installed Version"
+                android:textColor="#CAC4D0"
+                android:textSize="12sp"/>
 
-            <TextView android:id="@+id/currentVersion" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                android:text="1.1" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold"/>
+            <TextView
+                android:id="@+id/currentVersion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="v1.1.1"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp"
+                android:textStyle="bold"/>
 
-            <TextView android:id="@+id/otaStatus" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="12dp"
-                android:text="Belum dicek. Tekan tombol di bawah."
-                android:textColor="#CAC4D0" android:textSize="13sp"/>
+            <TextView
+                android:id="@+id/otaStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Not checked yet. Tap button below."
+                android:textColor="#CAC4D0"
+                android:textSize="13sp"/>
         </LinearLayout>
 
-        <Button android:id="@+id/btnOtaCheck" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="14dp" android:backgroundTint="#D6E3FF"
-            android:text="Cek Update OTA" android:textAllCaps="false"
-            android:textColor="#0B1D38" android:textStyle="bold"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_settings_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvUpdateModeTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Update Mode &amp; Channel"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/tvUpdateModeSub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Choose manual check or automatic background update"
+                android:textColor="#CAC4D0"
+                android:textSize="12sp"/>
+
+            <RadioGroup
+                android:id="@+id/rgUpdateMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/rbManual"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="#D6E3FF"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:text="Manual Update (Stable Release)"
+                    android:textColor="#E6E1E5"
+                    android:textSize="13sp"/>
+
+                <RadioButton
+                    android:id="@+id/rbAutoRelease"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="#D6E3FF"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:text="Auto Update — Stable Release"
+                    android:textColor="#E6E1E5"
+                    android:textSize="13sp"/>
+
+                <RadioButton
+                    android:id="@+id/rbAutoPrerelease"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="#D6E3FF"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:text="Auto Update — Pre-release"
+                    android:textColor="#E6E1E5"
+                    android:textSize="13sp"/>
+            </RadioGroup>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnOtaCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:backgroundTint="#D6E3FF"
+            android:text="Check OTA Update"
+            android:textAllCaps="false"
+            android:textColor="#0B1D38"
+            android:textStyle="bold"/>
     </LinearLayout>
 </ScrollView>

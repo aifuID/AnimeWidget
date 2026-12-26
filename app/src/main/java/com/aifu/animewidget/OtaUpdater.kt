@@ -6,59 +6,177 @@ import android.net.Uri
 import android.os.Environment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
 object OtaUpdater {
-    private const val REPO_API = "https://api.github.com/repos/aifuID/AnimeWidget/releases/latest"
-    data class Result(val hasUpdate: Boolean, val latestTag: String, val apkUrl: String?, val message: String)
+    private const val PREF = "app_prefs"
+    private const val KEY_MODE = "ota_mode"
+    private const val REPO_API_LATEST = "https://api.github.com/repos/aifuID/AnimeWidget/releases/latest"
+    private const val REPO_API_ALL = "https://api.github.com/repos/aifuID/AnimeWidget/releases?per_page=15"
+
+    enum class UpdateMode(val prefVal: String) {
+        MANUAL("manual"),
+        AUTO_RELEASE("auto_release"),
+        AUTO_PRERELEASE("auto_prerelease");
+
+        companion object {
+            fun fromPref(v: String?): UpdateMode =
+                values().firstOrNull { it.prefVal == v } ?: MANUAL
+        }
+    }
+
+    data class Result(
+        val hasUpdate: Boolean,
+        val latestTag: String,
+        val apkUrl: String?,
+        val message: String,
+        val isPrerelease: Boolean = false
+    )
+
+    fun getMode(ctx: Context): UpdateMode {
+        val v = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY_MODE, UpdateMode.MANUAL.prefVal)
+        return UpdateMode.fromPref(v)
+    }
+
+    fun setMode(ctx: Context, mode: UpdateMode) {
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(KEY_MODE, mode.prefVal).apply()
+    }
+
+    fun isAutoEnabled(ctx: Context): Boolean {
+        val m = getMode(ctx)
+        return m == UpdateMode.AUTO_RELEASE || m == UpdateMode.AUTO_PRERELEASE
+    }
 
     suspend fun check(ctx: Context): Result = withContext(Dispatchers.IO) {
+        val mode = getMode(ctx)
+        val includePrerelease = mode == UpdateMode.AUTO_PRERELEASE
         val current = try {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.1"
-        } catch (_: Exception) { "1.1" }
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.1.1"
+        } catch (_: Exception) { "1.1.1" }
 
         try {
-            val conn = URL(REPO_API).openConnection() as HttpURLConnection
+            val url = if (includePrerelease) REPO_API_ALL else REPO_API_LATEST
+            val conn = URL(url).openConnection() as HttpURLConnection
             conn.connectTimeout = 8000
             conn.readTimeout = 10000
-            conn.setRequestProperty("User-Agent", "AnimeWidget/1.0")
+            conn.setRequestProperty("User-Agent", "AnimeWidget/$current")
             conn.setRequestProperty("Accept", "application/vnd.github+json")
             val code = conn.responseCode
             if (code != 200) {
-                return@withContext Result(false, current, null, "Belum ada release OTA di GitHub (HTTP $code).")
+                return@withContext Result(
+                    false, current, null,
+                    LangManager.t(ctx, "ota_no_release", code.toString())
+                )
             }
             val body = conn.inputStream.bufferedReader().use { it.readText() }
-            val json = JSONObject(body)
-            val tag = json.optString("tag_name", "").trim()
-            val assets = json.optJSONArray("assets")
+
+            var tag = ""
             var apkUrl: String? = null
-            if (assets != null) {
-                for (i in 0 until assets.length()) {
-                    val a = assets.getJSONObject(i)
-                    val name = a.optString("name", "")
-                    if (name.endsWith(".apk", ignoreCase = true)) {
-                        apkUrl = a.optString("browser_download_url", null)
+            var isPre = false
+
+            if (includePrerelease) {
+                val arr = JSONArray(body)
+                for (i in 0 until arr.length()) {
+                    val rel = arr.getJSONObject(i)
+                    val t = rel.optString("tag_name", "").trim()
+                    if (t.isBlank()) continue
+                    val assets = rel.optJSONArray("assets")
+                    var foundApk: String? = null
+                    if (assets != null) {
+                        for (j in 0 until assets.length()) {
+                            val a = assets.getJSONObject(j)
+                            if (a.optString("name", "").endsWith(".apk", ignoreCase = true)) {
+                                foundApk = a.optString("browser_download_url", null)
+                                break
+                            }
+                        }
+                    }
+                    if (foundApk != null) {
+                        tag = t
+                        apkUrl = foundApk
+                        isPre = rel.optBoolean("prerelease", false)
                         break
                     }
                 }
-            }
-            val cleanLatest = tag.trimStart('v', 'V')
-            val cleanCurrent = current.trimStart('v', 'V')
-            val hasUpdate = cleanLatest.isNotBlank() && cleanLatest != cleanCurrent
-            if (hasUpdate && apkUrl != null) {
-                Result(true, tag, apkUrl, "Update tersedia: $tag (terpasang: v$current)")
-            } else if (hasUpdate && apkUrl == null) {
-                Result(true, tag, null, "Rilis $tag ada tapi belum ada file APK.")
-            } else if (apkUrl != null) {
-                Result(false, tag.ifBlank { "v$current" }, apkUrl, "Kamu sudah pakai versi terbaru (v$current). Ketuk tombol lagi untuk unduh ulang APK.")
             } else {
-                Result(false, tag.ifBlank { "v$current" }, null, "Kamu sudah pakai versi terbaru (v$current).")
+                val json = JSONObject(body)
+                tag = json.optString("tag_name", "").trim()
+                val assets = json.optJSONArray("assets")
+                if (assets != null) {
+                    for (i in 0 until assets.length()) {
+                        val a = assets.getJSONObject(i)
+                        if (a.optString("name", "").endsWith(".apk", ignoreCase = true)) {
+                            apkUrl = a.optString("browser_download_url", null)
+                            break
+                        }
+                    }
+                }
+            }
+
+            if (tag.isBlank()) {
+                return@withContext Result(false, current, null, LangManager.t(ctx, "ota_no_apk"))
+            }
+
+            val hasUpdate = isNewer(tag, current)
+            if (hasUpdate && apkUrl != null) {
+                val msg = if (isPre) {
+                    LangManager.t(ctx, "ota_available_pre", tag, current)
+                } else {
+                    LangManager.t(ctx, "ota_available", tag, current)
+                }
+                Result(true, tag, apkUrl, msg, isPre)
+            } else if (hasUpdate && apkUrl == null) {
+                Result(true, tag, null, LangManager.t(ctx, "ota_no_apk"), isPre)
+            } else if (apkUrl != null) {
+                Result(
+                    false, tag.ifBlank { "v$current" }, null,
+                    LangManager.t(ctx, "ota_latest", current), isPre
+                )
+            } else {
+                Result(
+                    false, tag.ifBlank { "v$current" }, null,
+                    LangManager.t(ctx, "ota_latest", current), isPre
+                )
             }
         } catch (e: Exception) {
-            Result(false, current, null, "Gagal cek OTA: ${e.message ?: "network error"}")
+            Result(false, current, null, LangManager.t(ctx, "ota_error", e.message ?: "network error"))
         }
+    }
+
+    suspend fun autoCheckAndDownload(ctx: Context): Result? {
+        if (!isAutoEnabled(ctx)) return null
+        val res = check(ctx)
+        if (res.hasUpdate && res.apkUrl != null) {
+            download(ctx, res.apkUrl, res.latestTag)
+        }
+        return res
+    }
+
+    private data class SemVer(val major: Int, val minor: Int, val patch: Int, val pre: String)
+
+    private fun parseVer(raw: String): SemVer {
+        val clean = raw.trim().trimStart('v', 'V')
+        val parts = clean.split("-", limit = 2)
+        val nums = parts[0].split(".")
+        val major = nums.getOrNull(0)?.toIntOrNull() ?: 0
+        val minor = nums.getOrNull(1)?.toIntOrNull() ?: 0
+        val patch = nums.getOrNull(2)?.toIntOrNull() ?: 0
+        val pre = parts.getOrNull(1) ?: ""
+        return SemVer(major, minor, patch, pre)
+    }
+
+    private fun isNewer(latestTag: String, currentVer: String): Boolean {
+        val l = parseVer(latestTag)
+        val c = parseVer(currentVer)
+        if (l.major != c.major) return l.major > c.major
+        if (l.minor != c.minor) return l.minor > c.minor
+        if (l.patch != c.patch) return l.patch > c.patch
+        if (l.pre.isNotBlank() && c.pre.isBlank()) return false
+        if (l.pre.isNotBlank() && c.pre.isNotBlank()) return l.pre != c.pre
+        return false
     }
 
     fun download(ctx: Context, url: String, tag: String) {
@@ -66,7 +184,7 @@ object OtaUpdater {
         val uri = Uri.parse(url)
         val req = DownloadManager.Request(uri)
             .setTitle("Anime HUD Widget $tag")
-            .setDescription("Mengunduh update APK...")
+            .setDescription("Downloading update APK...")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "AnimeWidget-$tag.apk")
             .setMimeType("application/vnd.android.package-archive")
