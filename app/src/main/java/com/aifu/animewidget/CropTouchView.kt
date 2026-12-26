@@ -79,7 +79,7 @@ class CropTouchView @JvmOverloads constructor(
     private fun cropRect(bmp: Bitmap): Rect {
         val w = bmp.width.toFloat()
         val h = bmp.height.toFloat()
-        val ratio = 2.5f
+        val ratio = aspectRatio
         val z = (zoomPercent / 100f).coerceIn(1f, 3f)
         var cropW: Float
         var cropH: Float
@@ -108,7 +108,7 @@ class CropTouchView @JvmOverloads constructor(
     private fun clampCenter(bmp: Bitmap) {
         val w = bmp.width.toFloat()
         val h = bmp.height.toFloat()
-        val ratio = 2.5f
+        val ratio = aspectRatio
         val z = (zoomPercent / 100f).coerceIn(1f, 3f)
         var cropW: Float
         var cropH: Float

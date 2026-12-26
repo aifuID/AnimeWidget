@@ -33,8 +33,8 @@ class OtaActivity : ComponentActivity() {
         findViewById<TextView>(R.id.btnBack).setOnClickListener { finish() }
 
         val cur = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.4"
-        } catch (_: Exception) { "1.1.4" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.5"
+        } catch (_: Exception) { "1.1.5" }
         findViewById<TextView>(R.id.currentVersion).text = "v$cur"
 
         when (OtaUpdater.getMode(this)) {
@@ -105,8 +105,8 @@ class OtaActivity : ComponentActivity() {
                     }
                 } else {
                     val ver = try {
-                        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.4"
-                    } catch (_: Exception) { "1.1.4" }
+                        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.5"
+                    } catch (_: Exception) { "1.1.5" }
                     otaStatus.text = LangManager.t(this@OtaActivity, "ota_no_update_download", ver)
                 }
             }
