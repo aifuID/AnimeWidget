@@ -1,12 +1,10 @@
 name: Build APK & Release
 on:
   push:
-    branches: [ main, master ]
     paths-ignore:
       - '**.md'
       - 'assets/**'
       - 'banner_tmp/**'
-  tags: [ 'v*' ]
   workflow_dispatch:
 
 jobs:
