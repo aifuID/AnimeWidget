@@ -22,6 +22,7 @@ class CropTouchView @JvmOverloads constructor(
     }
 
     var listener: Listener? = null
+    private var aspectRatio: Float = 2.5f
 
     private var src: Bitmap? = null
     private var cx = 0.5f
@@ -39,6 +40,12 @@ class CropTouchView @JvmOverloads constructor(
         color = Color.parseColor("#40FFFFFF")
         style = Paint.Style.STROKE
         strokeWidth = 2f
+    }
+
+    fun setAspectRatio(ratio: Float) {
+        aspectRatio = ratio.coerceIn(0.5f, 4f)
+        requestLayout()
+        invalidate()
     }
 
     private val scaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -72,7 +79,7 @@ class CropTouchView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val h = (w / 2.5f).toInt().coerceAtLeast(1)
+        val h = (w / aspectRatio).toInt().coerceAtLeast(1)
         setMeasuredDimension(w, h)
     }
 
@@ -156,44 +163,36 @@ class CropTouchView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val bmp = src ?: return false
         scaleDetector.onTouchEvent(event)
-
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                lastX = event.x
-                lastY = event.y
-                activeTouch = true
-                invalidate()
+                lastX = event.x; lastY = event.y
+                activeTouch = true; invalidate()
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
-                activeTouch = true
-                invalidate()
+                activeTouch = true; invalidate()
             }
             MotionEvent.ACTION_MOVE -> {
                 if (!scaleDetector.isInProgress && event.pointerCount == 1) {
                     val dxView = event.x - lastX
                     val dyView = event.y - lastY
                     val crop = cropRect(bmp)
-                    val cropW = (crop.width()).coerceAtLeast(1)
-                    val cropH = (crop.height()).coerceAtLeast(1)
+                    val cropW = crop.width().coerceAtLeast(1)
+                    val cropH = crop.height().coerceAtLeast(1)
                     val dxSrc = -dxView * (cropW / width.toFloat())
                     val dySrc = -dyView * (cropH / height.toFloat())
                     cx += dxSrc / bmp.width
                     cy += dySrc / bmp.height
                     clampCenter(bmp)
-                    lastX = event.x
-                    lastY = event.y
-                    invalidate()
-                    notifyChanged()
+                    lastX = event.x; lastY = event.y
+                    invalidate(); notifyChanged()
                 } else {
-                    lastX = event.x
-                    lastY = event.y
+                    lastX = event.x; lastY = event.y
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_UP -> {
                 if (event.pointerCount <= 1) {
                     activeTouch = false
-                    invalidate()
-                    notifyFinished()
+                    invalidate(); notifyFinished()
                 }
             }
         }
