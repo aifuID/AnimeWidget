@@ -73,8 +73,8 @@ class MainActivity : ComponentActivity() {
         findViewById<TextView>(R.id.tvAboutTitle)?.text = "Anime HUD Widget"
 
         val ver = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.2"
-        } catch (_: Exception) { "1.1.2" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.3"
+        } catch (_: Exception) { "1.1.3" }
         findViewById<TextView>(R.id.aboutSub).text = LangManager.t(this, "row_about_sub", ver)
     }
 

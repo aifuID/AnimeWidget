@@ -7,7 +7,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.os.Bundle
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import kotlinx.coroutines.CoroutineScope
@@ -26,10 +28,26 @@ class HudWidgetProvider : AppWidgetProvider() {
         }
     }
     override fun onEnabled(context: Context) { WidgetUpdater.updateAllAsync(context, true) }
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        WidgetUpdater.updateAllAsync(context.applicationContext, false)
+    }
+}
+
+class HudMediaBoxWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        WidgetUpdater.updateAllAsync(context.applicationContext, true)
+    }
+    override fun onEnabled(context: Context) { WidgetUpdater.updateAllAsync(context, true) }
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        WidgetUpdater.updateAllAsync(context.applicationContext, false)
+    }
 }
 
 class AvatarClockWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        WidgetUpdater.updateAllAsync(context.applicationContext, false)
+    }
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
         WidgetUpdater.updateAllAsync(context.applicationContext, false)
     }
 }
@@ -38,10 +56,16 @@ class AvatarOnlyWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         WidgetUpdater.updateAllAsync(context.applicationContext, false)
     }
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        WidgetUpdater.updateAllAsync(context.applicationContext, false)
+    }
 }
 
 class WeatherWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        WidgetUpdater.updateAllAsync(context.applicationContext, true)
+    }
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
         WidgetUpdater.updateAllAsync(context.applicationContext, true)
     }
 }
@@ -50,10 +74,25 @@ class TwsWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         WidgetUpdater.updateAllAsync(context.applicationContext, false)
     }
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        WidgetUpdater.updateAllAsync(context.applicationContext, false)
+    }
 }
 
 class MediaWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        WidgetUpdater.updateAllAsync(context.applicationContext, false)
+    }
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        WidgetUpdater.updateAllAsync(context.applicationContext, false)
+    }
+}
+
+class MediaBoxWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        WidgetUpdater.updateAllAsync(context.applicationContext, false)
+    }
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
         WidgetUpdater.updateAllAsync(context.applicationContext, false)
     }
 }
@@ -99,22 +138,34 @@ object WidgetUpdater {
 
     private fun dp(ctx: Context, v: Int): Int = (ctx.resources.displayMetrics.density * v).toInt()
 
-    private fun updateWidgets(ctx: Context, provider: Class<*>, layoutId: Int, build: (RemoteViews) -> Unit) {
+    private fun updateWidgets(ctx: Context, provider: Class<*>, layoutId: Int, build: (RemoteViews, Boolean) -> Unit) {
         val mgr = AppWidgetManager.getInstance(ctx) ?: return
         val ids = mgr.getAppWidgetIds(ComponentName(ctx, provider))
         if (ids == null || ids.isEmpty()) return
-        val v = RemoteViews(ctx.packageName, layoutId)
-        build(v)
-        mgr.updateAppWidget(ids, v)
+        for (id in ids) {
+            val opts = try { mgr.getAppWidgetOptions(id) } catch (_: Exception) { Bundle() }
+            val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+            val maxW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+            val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+            val maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+            val isLandscape = maxW > minW && minW > 0
+            val currentHeight = if (isLandscape) minH else maxH
+            val compact = currentHeight in 1..95
+            val v = RemoteViews(ctx.packageName, layoutId)
+            build(v, compact)
+            mgr.updateAppWidget(id, v)
+        }
     }
 
     private fun buildAndUpdate(ctx: Context) {
         buildFull(ctx)
+        buildHudMediaBox(ctx)
         buildAvatarClock(ctx)
         buildAvatarOnly(ctx)
         buildWeatherOnly(ctx)
         buildTwsOnly(ctx)
         buildMediaOnly(ctx)
+        buildMediaBox(ctx)
     }
 
     private fun buildFull(ctx: Context) {
@@ -123,7 +174,7 @@ object WidgetUpdater {
         val w = WeatherFetcher.get(ctx)
         val tws = TwsBatteryReader.get(ctx)
 
-        updateWidgets(ctx, HudWidgetProvider::class.java, R.layout.widget_anime) { v ->
+        updateWidgets(ctx, HudWidgetProvider::class.java, R.layout.widget_anime) { v, compact ->
             if (showMedia) {
                 v.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.bg_widget_glass)
                 v.setViewPadding(R.id.content_wrap, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
@@ -168,14 +219,27 @@ object WidgetUpdater {
                 v.setViewVisibility(R.id.media_card, View.GONE)
             } else {
                 v.setViewVisibility(R.id.media_card, View.VISIBLE)
-                populateMedia(ctx, v, 10)
+                populateMedia(ctx, v, 10, compact)
             }
+        }
+    }
+
+    private fun buildHudMediaBox(ctx: Context) {
+        val w = WeatherFetcher.get(ctx)
+        val tws = TwsBatteryReader.get(ctx)
+        updateWidgets(ctx, HudMediaBoxWidgetProvider::class.java, R.layout.widget_hud_media_box) { v, compact ->
+            populateQsMediaBox(ctx, v, 90)
+            v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
+            populateWeather(ctx, v, w)
+            populateTws(ctx, v, tws)
+            setSyncStatus(ctx, v, w)
+            v.setOnClickPendingIntent(R.id.weather_card, broadcastPi(ctx, "com.aifu.animewidget.REFRESH_WEATHER", 99))
         }
     }
 
     private fun buildAvatarClock(ctx: Context) {
         val w = WeatherFetcher.get(ctx)
-        updateWidgets(ctx, AvatarClockWidgetProvider::class.java, R.layout.widget_avatar_clock) { v ->
+        updateWidgets(ctx, AvatarClockWidgetProvider::class.java, R.layout.widget_avatar_clock) { v, compact ->
             v.setImageViewBitmap(R.id.avatar, AvatarManager.getAvatarBitmap(ctx))
             v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
             setSyncStatus(ctx, v, w)
@@ -185,7 +249,7 @@ object WidgetUpdater {
     }
 
     private fun buildAvatarOnly(ctx: Context) {
-        updateWidgets(ctx, AvatarOnlyWidgetProvider::class.java, R.layout.widget_avatar_only) { v ->
+        updateWidgets(ctx, AvatarOnlyWidgetProvider::class.java, R.layout.widget_avatar_only) { v, compact ->
             v.setImageViewBitmap(R.id.avatar, AvatarManager.getAvatarBitmap(ctx))
             v.setOnClickPendingIntent(R.id.avatar, activityPi(ctx, 41))
         }
@@ -193,7 +257,7 @@ object WidgetUpdater {
 
     private fun buildWeatherOnly(ctx: Context) {
         val w = WeatherFetcher.get(ctx)
-        updateWidgets(ctx, WeatherWidgetProvider::class.java, R.layout.widget_weather_only) { v ->
+        updateWidgets(ctx, WeatherWidgetProvider::class.java, R.layout.widget_weather_only) { v, compact ->
             populateWeather(ctx, v, w)
             v.setOnClickPendingIntent(R.id.weather_card, broadcastPi(ctx, "com.aifu.animewidget.REFRESH_WEATHER", 51))
         }
@@ -201,16 +265,57 @@ object WidgetUpdater {
 
     private fun buildTwsOnly(ctx: Context) {
         val tws = TwsBatteryReader.get(ctx)
-        updateWidgets(ctx, TwsWidgetProvider::class.java, R.layout.widget_tws_only) { v ->
+        updateWidgets(ctx, TwsWidgetProvider::class.java, R.layout.widget_tws_only) { v, compact ->
             populateTws(ctx, v, tws)
             v.setOnClickPendingIntent(R.id.tws_card, activityPi(ctx, 55))
         }
     }
 
     private fun buildMediaOnly(ctx: Context) {
-        updateWidgets(ctx, MediaWidgetProvider::class.java, R.layout.widget_media_only) { v ->
-            populateMedia(ctx, v, 60)
+        updateWidgets(ctx, MediaWidgetProvider::class.java, R.layout.widget_media_only) { v, compact ->
+            populateMedia(ctx, v, 60, compact)
         }
+    }
+
+    private fun buildMediaBox(ctx: Context) {
+        updateWidgets(ctx, MediaBoxWidgetProvider::class.java, R.layout.widget_media_box) { v, compact ->
+            populateQsMediaBox(ctx, v, 80)
+        }
+    }
+
+    private fun populateQsMediaBox(ctx: Context, v: RemoteViews, baseCode: Int) {
+        val hasMedia = MediaState.controller != null && MediaState.metadata != null
+        v.setTextViewText(R.id.track_title, if (hasMedia) MediaState.title else LangManager.t(ctx, "no_media"))
+        v.setTextViewText(R.id.track_artist, if (hasMedia) MediaState.artist else LangManager.t(ctx, "open_music"))
+
+        val tws = TwsBatteryReader.get(ctx)
+        v.setImageViewResource(R.id.chip_output, if (tws.connected) R.drawable.ic_earbuds else R.drawable.ic_phone)
+        v.setInt(R.id.chip_output, "setColorFilter", Color.WHITE)
+
+        if (hasMedia && MediaState.isPlaying) {
+            v.setInt(R.id.qs_media_box, "setBackgroundResource", R.drawable.bg_media_glass)
+            v.setInt(R.id.media_overlay, "setBackgroundResource", R.drawable.bg_media_scrim)
+            v.setViewVisibility(R.id.media_art, View.VISIBLE)
+            v.setImageViewBitmap(R.id.media_art, MediaState.scaledArtwork(ctx))
+        } else {
+            v.setInt(R.id.qs_media_box, "setBackgroundResource", R.drawable.bg_qs_media)
+            v.setInt(R.id.media_overlay, "setBackgroundResource", R.drawable.bg_media_scrim_idle)
+            v.setViewVisibility(R.id.media_art, View.GONE)
+        }
+
+        val playRes = if (MediaState.isPlaying) R.drawable.ic_pause else R.drawable.ic_play
+        v.setImageViewResource(R.id.play_btn, playRes)
+        v.setInt(R.id.play_btn, "setColorFilter", Color.WHITE)
+        v.setInt(R.id.btn_prev, "setColorFilter", Color.WHITE)
+        v.setInt(R.id.btn_next, "setColorFilter", Color.WHITE)
+
+        val openMain = activityPi(ctx, baseCode + 9)
+        v.setOnClickPendingIntent(R.id.chip_output, openMain)
+        v.setOnClickPendingIntent(R.id.play_btn, broadcastPi(ctx, "com.aifu.animewidget.TOGGLE", baseCode + 1))
+        v.setOnClickPendingIntent(R.id.btn_prev, broadcastPi(ctx, "com.aifu.animewidget.PREV", baseCode + 2))
+        v.setOnClickPendingIntent(R.id.btn_next, broadcastPi(ctx, "com.aifu.animewidget.NEXT", baseCode + 3))
+        v.setOnClickPendingIntent(R.id.seek_open_area, broadcastPi(ctx, "com.aifu.animewidget.OPEN_SEEK", baseCode + 4))
+        v.setOnClickPendingIntent(R.id.qs_media_box, broadcastPi(ctx, "com.aifu.animewidget.OPEN_MEDIA", baseCode + 5))
     }
 
     private fun populateWeather(ctx: Context, v: RemoteViews, w: WeatherFetcher.Weather) {
@@ -261,10 +366,20 @@ object WidgetUpdater {
         }
     }
 
-    private fun populateMedia(ctx: Context, v: RemoteViews, baseCode: Int) {
+    private fun populateMedia(ctx: Context, v: RemoteViews, baseCode: Int, compact: Boolean) {
         val hasMedia = MediaState.controller != null && MediaState.metadata != null
         v.setTextViewText(R.id.track_title, if (hasMedia) MediaState.title else LangManager.t(ctx, "no_media"))
         v.setTextViewText(R.id.track_artist, if (hasMedia) MediaState.artist else LangManager.t(ctx, "open_music"))
+
+        if (compact) {
+            v.setViewVisibility(R.id.waveform, View.GONE)
+            v.setViewVisibility(R.id.track_artist, View.GONE)
+            v.setTextViewTextSize(R.id.track_title, TypedValue.COMPLEX_UNIT_SP, 13f)
+        } else {
+            v.setViewVisibility(R.id.waveform, View.VISIBLE)
+            v.setViewVisibility(R.id.track_artist, View.VISIBLE)
+            v.setTextViewTextSize(R.id.track_title, TypedValue.COMPLEX_UNIT_SP, 15f)
+        }
 
         if (hasMedia && MediaState.isPlaying) {
             v.setInt(R.id.media_card, "setBackgroundResource", R.drawable.bg_media_glass)
@@ -292,8 +407,10 @@ object WidgetUpdater {
         v.setInt(R.id.btn_prev, "setColorFilter", Color.WHITE)
         v.setInt(R.id.btn_next, "setColorFilter", Color.WHITE)
 
-        v.setImageViewBitmap(R.id.waveform,
-            WaveformRenderer.render(MediaState.progressFraction, MediaState.isPlaying, SystemClock.elapsedRealtime()))
+        if (!compact) {
+            v.setImageViewBitmap(R.id.waveform,
+                WaveformRenderer.render(MediaState.progressFraction, MediaState.isPlaying, SystemClock.elapsedRealtime()))
+        }
 
         v.setOnClickPendingIntent(R.id.chip_output, activityPi(ctx, baseCode))
         v.setOnClickPendingIntent(R.id.play_btn, broadcastPi(ctx, "com.aifu.animewidget.TOGGLE", baseCode + 1))
