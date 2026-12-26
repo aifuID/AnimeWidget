@@ -9,8 +9,8 @@ android {
         applicationId = "com.aifu.animewidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.1.0"
+        versionCode = 7
+        versionName = "1.1.1"
     }
     signingConfigs {
         create("release") {

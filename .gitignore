@@ -12,3 +12,7 @@
 # Keystore & Secrets (JANGAN DI-PUSH)
 *.jks
 keystore.b64
+
+# Local helper scripts
+banner_tmp/
+make_banner*.py
