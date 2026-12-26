@@ -72,12 +72,12 @@ object WidgetUpdater {
         val showMedia = isMediaEnabled(ctx)
         val rootBg = HudBgManager.getBitmap(ctx)
 
+        v.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.bg_widget_glass)
+        v.setViewPadding(R.id.content_wrap, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
+        v.setViewPadding(R.id.top_panel, 0, 0, 0, 0)
+        v.setInt(R.id.top_panel, "setBackgroundColor", Color.TRANSPARENT)
+        v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
         if (showMedia) {
-            v.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.bg_widget_glass)
-            v.setViewPadding(R.id.content_wrap, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
-            v.setViewPadding(R.id.top_panel, 0, 0, 0, 0)
-            v.setInt(R.id.top_panel, "setBackgroundColor", Color.TRANSPARENT)
-            v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
             v.setViewVisibility(R.id.compact_wall_bg, View.GONE)
             v.setViewVisibility(R.id.compact_dim, View.GONE)
             v.setViewVisibility(R.id.root_dim, View.VISIBLE)
@@ -88,13 +88,9 @@ object WidgetUpdater {
                 v.setViewVisibility(R.id.root_wall_bg, View.GONE)
             }
         } else {
-            v.setInt(R.id.widget_root, "setBackgroundColor", Color.TRANSPARENT)
-            v.setViewPadding(R.id.content_wrap, 0, 0, 0, 0)
             v.setViewVisibility(R.id.root_wall_bg, View.GONE)
             v.setViewVisibility(R.id.root_dim, View.GONE)
             v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_widget_glass)
-            v.setViewPadding(R.id.top_panel, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
-            v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
             if (rootBg != null) {
                 v.setViewVisibility(R.id.compact_wall_bg, View.VISIBLE)
                 v.setImageViewBitmap(R.id.compact_wall_bg, rootBg)
@@ -136,6 +132,22 @@ object WidgetUpdater {
             v.setTextViewText(R.id.tws_l_text, "L --%")
             v.setTextViewText(R.id.tws_r_text, "R --%")
             v.setTextViewText(R.id.tws_footer, "Tidak terhubung")
+        }
+
+        val wUpdated = w.updated
+        if (wUpdated > 0L) {
+            val tStr = SimpleDateFormat("HH:mm", Locale("id", "ID")).format(Date(wUpdated))
+            val ageMin = (System.currentTimeMillis() - wUpdated) / 60000L
+            if (MediaState.isPlaying) {
+                v.setTextViewText(R.id.synced_label, "Memutar • " + MediaState.artist.take(18))
+                v.setTextColor(R.id.sync_dot, Color.parseColor("#6DD58C"))
+            } else {
+                v.setTextViewText(R.id.synced_label, "Sinkron • " + tStr)
+                v.setTextColor(R.id.sync_dot, Color.parseColor(if (ageMin <= 15) "#6DD58C" else "#FFD54F"))
+            }
+        } else {
+            v.setTextViewText(R.id.synced_label, "Menunggu sinkron")
+            v.setTextColor(R.id.sync_dot, Color.parseColor("#FFB4AB"))
         }
 
         val openMain = activityPi(ctx, 1)

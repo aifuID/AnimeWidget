@@ -37,8 +37,8 @@
             <ImageView
                 android:id="@+id/compact_wall_bg"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_margin="-8dp"
+                android:layout_height="124dp"
+                android:layout_gravity="center"
                 android:scaleType="centerCrop"
                 android:visibility="gone"
                 android:contentDescription="@null"/>
@@ -46,8 +46,8 @@
             <ImageView
                 android:id="@+id/compact_dim"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_margin="-8dp"
+                android:layout_height="124dp"
+                android:layout_gravity="center"
                 android:background="#4D000000"
                 android:visibility="gone"
                 android:contentDescription="@null"/>
@@ -125,6 +125,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:id="@+id/sync_dot"
                                 android:text="●"
                                 android:textColor="#6DD58C"
                                 android:textSize="9sp"/>
