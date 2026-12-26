@@ -37,7 +37,7 @@ class AboutActivity : ComponentActivity() {
                 val conn = URL(url).openConnection()
                 conn.connectTimeout = 8000
                 conn.readTimeout = 10000
-                conn.setRequestProperty("User-Agent", "AnimeWidget/1.1")
+                conn.setRequestProperty("User-Agent", "AnimeWidget/1.0")
                 val opts = BitmapFactory.Options().apply {
                     inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888
                 }

@@ -20,9 +20,9 @@ class OtaActivity : ComponentActivity() {
         findViewById<TextView>(R.id.btnBack).setOnClickListener { finish() }
 
         val cur = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1"
-        } catch (_: Exception) { "1.1" }
-        findViewById<TextView>(R.id.currentVersion).text = cur
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0"
+        } catch (_: Exception) { "1.0" }
+        findViewById<TextView>(R.id.currentVersion).text = "v$cur"
 
         findViewById<Button>(R.id.btnOtaCheck).setOnClickListener { checkOta() }
     }
@@ -33,10 +33,10 @@ class OtaActivity : ComponentActivity() {
             val res = OtaUpdater.check(this@OtaActivity)
             runOnUiThread {
                 otaStatus.text = res.message
-                if (res.hasUpdate && res.apkUrl != null) {
+                if (res.apkUrl != null && (res.hasUpdate || res.message.contains("unduh ulang"))) {
                     try {
                         OtaUpdater.download(this@OtaActivity, res.apkUrl, res.latestTag)
-                        Toast.makeText(this@OtaActivity, "Mulai mengunduh APK ${res.latestTag}...", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@OtaActivity, "Mulai mengunduh APK ${res.latestTag}... cek notifikasi Download", Toast.LENGTH_LONG).show()
                     } catch (_: Exception) {
                         Toast.makeText(this@OtaActivity, "Gagal download, buka manual", Toast.LENGTH_SHORT).show()
                     }

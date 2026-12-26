@@ -31,8 +31,8 @@ class MainActivity : ComponentActivity() {
         }
 
         val ver = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1"
-        } catch (_: Exception) { "1.1" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0"
+        } catch (_: Exception) { "1.0" }
         findViewById<TextView>(R.id.aboutSub).text = "Versi $ver • Kredit & tautan"
     }
 

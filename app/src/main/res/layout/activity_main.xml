@@ -72,9 +72,9 @@
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Background Glass" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+                    android:text="Custom Background Wallpaper" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:text="Upload background custom &amp; atur posisi/zoom"
+                    android:layout_marginTop="2dp" android:text="Upload wallpaper custom &amp; atur posisi/zoom"
                     android:textColor="#CAC4D0" android:textSize="12sp"/>
             </LinearLayout>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -143,7 +143,7 @@
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="Anime HUD Widget" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
                 <TextView android:id="@+id/aboutSub" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:text="Versi 1.1 • Kredit &amp; tautan"
+                    android:layout_marginTop="2dp" android:text="Versi 1.0 • Kredit &amp; tautan"
                     android:textColor="#CAC4D0" android:textSize="12sp"/>
             </LinearLayout>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"

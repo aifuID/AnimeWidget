@@ -16,14 +16,14 @@ object OtaUpdater {
 
     suspend fun check(ctx: Context): Result = withContext(Dispatchers.IO) {
         val current = try {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.1"
-        } catch (_: Exception) { "1.1" }
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0"
+        } catch (_: Exception) { "1.0" }
 
         try {
             val conn = URL(REPO_API).openConnection() as HttpURLConnection
             conn.connectTimeout = 8000
             conn.readTimeout = 10000
-            conn.setRequestProperty("User-Agent", "AnimeWidget/1.1")
+            conn.setRequestProperty("User-Agent", "AnimeWidget/1.0")
             conn.setRequestProperty("Accept", "application/vnd.github+json")
             val code = conn.responseCode
             if (code != 200) {
@@ -48,11 +48,13 @@ object OtaUpdater {
             val cleanCurrent = current.trimStart('v', 'V')
             val hasUpdate = cleanLatest.isNotBlank() && cleanLatest != cleanCurrent
             if (hasUpdate && apkUrl != null) {
-                Result(true, tag, apkUrl, "Update tersedia: $tag (terpasang: $current)")
+                Result(true, tag, apkUrl, "Update tersedia: $tag (terpasang: v$current)")
             } else if (hasUpdate && apkUrl == null) {
                 Result(true, tag, null, "Rilis $tag ada tapi belum ada file APK.")
+            } else if (apkUrl != null) {
+                Result(false, tag.ifBlank { "v$current" }, apkUrl, "Kamu sudah pakai versi terbaru (v$current). Ketuk tombol lagi untuk unduh ulang APK.")
             } else {
-                Result(false, tag.ifBlank { current }, null, "Kamu sudah pakai versi terbaru ($current).")
+                Result(false, tag.ifBlank { "v$current" }, null, "Kamu sudah pakai versi terbaru (v$current).")
             }
         } catch (e: Exception) {
             Result(false, current, null, "Gagal cek OTA: ${e.message ?: "network error"}")
@@ -66,7 +68,7 @@ object OtaUpdater {
             .setTitle("Anime HUD Widget $tag")
             .setDescription("Mengunduh update APK...")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalFilesDir(ctx, Environment.DIRECTORY_DOWNLOADS, "AnimeWidget-$tag.apk")
+            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "AnimeWidget-$tag.apk")
             .setMimeType("application/vnd.android.package-archive")
         dm.enqueue(req)
     }
