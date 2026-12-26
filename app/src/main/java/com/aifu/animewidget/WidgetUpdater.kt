@@ -309,12 +309,17 @@ object WidgetUpdater {
         v.setInt(R.id.btn_prev, "setColorFilter", Color.WHITE)
         v.setInt(R.id.btn_next, "setColorFilter", Color.WHITE)
 
+        val pos = MediaState.positionMs
+        val dur = MediaState.durationMs
+        v.setTextViewText(R.id.media_time_current, formatTime(pos))
+        v.setTextViewText(R.id.media_time_total, formatTime(dur))
+
         val openMain = activityPi(ctx, baseCode + 9)
         v.setOnClickPendingIntent(R.id.chip_output, openMain)
         v.setOnClickPendingIntent(R.id.play_btn, broadcastPi(ctx, "com.aifu.animewidget.TOGGLE", baseCode + 1))
         v.setOnClickPendingIntent(R.id.btn_prev, broadcastPi(ctx, "com.aifu.animewidget.PREV", baseCode + 2))
         v.setOnClickPendingIntent(R.id.btn_next, broadcastPi(ctx, "com.aifu.animewidget.NEXT", baseCode + 3))
-        v.setOnClickPendingIntent(R.id.seek_open_area, broadcastPi(ctx, "com.aifu.animewidget.OPEN_SEEK", baseCode + 4))
+        // Sengaja TIDAK ada seek_open_area / scrub gesture
         v.setOnClickPendingIntent(R.id.qs_media_box, broadcastPi(ctx, "com.aifu.animewidget.OPEN_MEDIA", baseCode + 5))
     }
 
@@ -371,12 +376,11 @@ object WidgetUpdater {
         v.setTextViewText(R.id.track_title, if (hasMedia) MediaState.title else LangManager.t(ctx, "no_media"))
         v.setTextViewText(R.id.track_artist, if (hasMedia) MediaState.artist else LangManager.t(ctx, "open_music"))
 
+        v.setViewVisibility(R.id.waveform, View.VISIBLE)
         if (compact) {
-            v.setViewVisibility(R.id.waveform, View.GONE)
             v.setViewVisibility(R.id.track_artist, View.GONE)
             v.setTextViewTextSize(R.id.track_title, TypedValue.COMPLEX_UNIT_SP, 13f)
         } else {
-            v.setViewVisibility(R.id.waveform, View.VISIBLE)
             v.setViewVisibility(R.id.track_artist, View.VISIBLE)
             v.setTextViewTextSize(R.id.track_title, TypedValue.COMPLEX_UNIT_SP, 15f)
         }
@@ -407,10 +411,8 @@ object WidgetUpdater {
         v.setInt(R.id.btn_prev, "setColorFilter", Color.WHITE)
         v.setInt(R.id.btn_next, "setColorFilter", Color.WHITE)
 
-        if (!compact) {
-            v.setImageViewBitmap(R.id.waveform,
-                WaveformRenderer.render(MediaState.progressFraction, MediaState.isPlaying, SystemClock.elapsedRealtime()))
-        }
+        v.setImageViewBitmap(R.id.waveform,
+            WaveformRenderer.render(MediaState.progressFraction, MediaState.isPlaying, SystemClock.elapsedRealtime()))
 
         v.setOnClickPendingIntent(R.id.chip_output, activityPi(ctx, baseCode))
         v.setOnClickPendingIntent(R.id.play_btn, broadcastPi(ctx, "com.aifu.animewidget.TOGGLE", baseCode + 1))
@@ -419,17 +421,16 @@ object WidgetUpdater {
         v.setOnClickPendingIntent(R.id.btn_next, broadcastPi(ctx, "com.aifu.animewidget.NEXT", baseCode + 4))
         v.setOnClickPendingIntent(R.id.btn_like, broadcastPi(ctx, "com.aifu.animewidget.LIKE", baseCode + 5))
         v.setOnClickPendingIntent(R.id.btn_shuffle, broadcastPi(ctx, "com.aifu.animewidget.SHUFFLE", baseCode + 6))
-        v.setOnClickPendingIntent(R.id.seek_open_area, broadcastPi(ctx, "com.aifu.animewidget.OPEN_SEEK", baseCode + 7))
         v.setOnClickPendingIntent(R.id.media_art, broadcastPi(ctx, "com.aifu.animewidget.OPEN_MEDIA", baseCode + 8))
+        // Sengaja TIDAK set OPEN_SEEK / wave_zone scrub
+    }
 
-        val zoneIds = intArrayOf(R.id.wave_zone_0, R.id.wave_zone_1, R.id.wave_zone_2, R.id.wave_zone_3, R.id.wave_zone_4)
-        for (i in zoneIds.indices) {
-            val frac = (i * 0.5f + 0.25f) / zoneIds.size
-            val intent = Intent(ctx, MediaControlReceiver::class.java).setAction("com.aifu.animewidget.SEEK")
-            intent.putExtra("seek_fraction", frac)
-            val pi = PendingIntent.getBroadcast(ctx, baseCode + 10 + i, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            v.setOnClickPendingIntent(zoneIds[i], pi)
-        }
+    private fun formatTime(ms: Long): String {
+        if (ms <= 0L) return "00:00"
+        val totalSec = ms / 1000L
+        val m = totalSec / 60L
+        val sec = totalSec % 60L
+        return String.format(Locale.US, "%02d:%02d", m, sec)
     }
 
     private fun activityPi(ctx: Context, req: Int): PendingIntent {

@@ -1,134 +1,460 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_glass" android:clipToOutline="true" android:padding="8dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-        android:orientation="horizontal" android:baselineAligned="false">
-        <FrameLayout android:id="@+id/qs_media_box" android:layout_width="108dp" android:layout_height="108dp"
-            android:layout_gravity="center_vertical" android:background="@drawable/bg_qs_media" android:clipToOutline="true">
-            <ImageView android:id="@+id/media_art" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:scaleType="centerCrop" android:visibility="gone" android:contentDescription="Artwork"/>
-            <LinearLayout android:id="@+id/media_overlay" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:orientation="vertical" android:background="@drawable/bg_media_scrim_idle" android:padding="6dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:gravity="center_vertical">
-                    <TextView android:id="@+id/track_title" android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_weight="1" android:includeFontPadding="false" android:text="No media"
-                        android:textColor="#FFFFFF" android:textSize="9.5sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
-                    <ImageView android:id="@+id/chip_output" android:layout_width="11dp" android:layout_height="11dp"
-                        android:layout_marginStart="2dp" android:src="@drawable/ic_phone" android:contentDescription="@null"/>
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_glass"
+    android:clipToOutline="true"
+    android:padding="6dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:baselineAligned="false">
+
+        <FrameLayout
+            android:id="@+id/qs_media_box"
+            android:layout_width="114dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="center_vertical"
+            android:background="@drawable/bg_qs_media"
+            android:clipToOutline="true">
+
+            <ImageView
+                android:id="@+id/media_art"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                android:contentDescription="Artwork"/>
+
+            <LinearLayout
+                android:id="@+id/media_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:background="@drawable/bg_media_scrim_idle"
+                android:paddingStart="7dp"
+                android:paddingEnd="7dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="5dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:id="@+id/track_title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:includeFontPadding="false"
+                        android:text="No media"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="end"/>
+                    <ImageView
+                        android:id="@+id/chip_output"
+                        android:layout_width="11dp"
+                        android:layout_height="11dp"
+                        android:layout_marginStart="2dp"
+                        android:src="@drawable/ic_phone"
+                        android:contentDescription="@null"/>
                 </LinearLayout>
-                <TextView android:id="@+id/track_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp" android:includeFontPadding="false" android:text="Open music app"
-                    android:textColor="#D9E6F0FF" android:textSize="7.5sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
-                <LinearLayout android:id="@+id/seek_open_area" android:layout_width="match_parent" android:layout_height="0dp"
-                    android:layout_weight="1" android:orientation="vertical"/>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:gravity="center_vertical">
-                    <ImageView android:id="@+id/btn_prev" android:layout_width="0dp" android:layout_height="22dp" android:layout_weight="1"
-                        android:padding="4dp" android:src="@drawable/ic_prev" android:contentDescription="Prev"/>
-                    <ImageView android:id="@+id/play_btn" android:layout_width="24dp" android:layout_height="24dp"
-                        android:background="@drawable/bg_circle_glass" android:padding="5dp" android:src="@drawable/ic_play" android:contentDescription="Play"/>
-                    <ImageView android:id="@+id/btn_next" android:layout_width="0dp" android:layout_height="22dp" android:layout_weight="1"
-                        android:padding="4dp" android:src="@drawable/ic_next" android:contentDescription="Next"/>
+
+                <TextView
+                    android:id="@+id/track_artist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:includeFontPadding="false"
+                    android:text="Open music app"
+                    android:textColor="#D9E6F0FF"
+                    android:textSize="8sp"
+                    android:textStyle="normal"
+                    android:maxLines="1"
+                    android:ellipsize="end"/>
+
+                <LinearLayout
+                    android:id="@+id/seek_open_area"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="3dp">
+
+                    <ImageView
+                        android:id="@+id/btn_prev"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_weight="1"
+                        android:padding="4dp"
+                        android:src="@drawable/ic_prev"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="Prev"/>
+
+                    <ImageView
+                        android:id="@+id/play_btn"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:padding="5dp"
+                        android:src="@drawable/ic_play"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="Play"/>
+
+                    <ImageView
+                        android:id="@+id/btn_next"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_weight="1"
+                        android:padding="4dp"
+                        android:src="@drawable/ic_next"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="Next"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:id="@+id/media_time_current"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:includeFontPadding="false"
+                        android:text="00:00"
+                        android:textColor="#E6FFFFFF"
+                        android:textSize="7.5sp"
+                        android:textStyle="bold"/>
+                    <TextView
+                        android:id="@+id/media_time_total"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="00:00"
+                        android:textColor="#E6FFFFFF"
+                        android:textSize="7.5sp"
+                        android:textStyle="bold"/>
                 </LinearLayout>
             </LinearLayout>
         </FrameLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.6"
-            android:layout_marginStart="8dp" android:orientation="vertical" android:gravity="center">
-            <TextClock android:id="@+id/clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:fontFamily="sans-serif"
-                android:includeFontPadding="false" android:singleLine="true" android:textColor="#FFFFFF"
-                android:textSize="34sp" android:textStyle="bold"/>
-            <TextView android:id="@+id/date" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:maxLines="1"/>
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical">
-                <TextView android:id="@+id/sync_dot" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="●" android:textColor="#6DD58C" android:textSize="8.5sp"/>
-                <TextView android:id="@+id/synced_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp" android:text="Synced" android:textColor="#F0FFFFFF"
-                    android:textSize="9.5sp" android:textStyle="bold" android:maxLines="1"/>
+
+        <!-- JAM -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.6"
+            android:layout_marginStart="8dp"
+            android:orientation="vertical"
+            android:gravity="center">
+            <TextClock
+                android:id="@+id/clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="#FFFFFF"
+                android:textSize="34sp"
+                android:textStyle="bold"/>
+            <TextView
+                android:id="@+id/date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:maxLines="1"/>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:id="@+id/sync_dot"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="●"
+                    android:textColor="#6DD58C"
+                    android:textSize="8.5sp"/>
+                <TextView
+                    android:id="@+id/synced_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="3dp"
+                    android:text="Synced"
+                    android:textColor="#F0FFFFFF"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"/>
             </LinearLayout>
         </LinearLayout>
-        <LinearLayout android:id="@+id/weather_card" android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_weight="1.0" android:layout_marginEnd="4dp" android:background="@drawable/bg_subpanel_glass"
-            android:orientation="vertical" android:gravity="center_vertical" android:padding="6dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:gravity="center_vertical">
-                <ImageView android:id="@+id/weather_icon" android:layout_width="22dp" android:layout_height="22dp"
-                    android:src="@drawable/ic_weather_cloud" android:contentDescription="@null"/>
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginStart="4dp" android:orientation="vertical">
-                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:orientation="horizontal" android:gravity="bottom">
-                        <TextView android:id="@+id/weather_temp" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="--°" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold"/>
-                        <TextView android:id="@+id/weather_range" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginStart="3dp" android:text="--° --°" android:textColor="#E6FFFFFF" android:textSize="8sp" android:textStyle="bold"/>
+
+        <!-- CUACA -->
+        <LinearLayout
+            android:id="@+id/weather_card"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.0"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_subpanel_glass"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:padding="6dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <ImageView
+                    android:id="@+id/weather_icon"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_weather_cloud"
+                    android:contentDescription="@null"/>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="bottom">
+                        <TextView
+                            android:id="@+id/weather_temp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="--°"
+                            android:textColor="#FFFFFF"
+                            android:textSize="17sp"
+                            android:textStyle="bold"/>
+                        <TextView
+                            android:id="@+id/weather_range"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="3dp"
+                            android:text="--° --°"
+                            android:textColor="#E6FFFFFF"
+                            android:textSize="8sp"
+                            android:textStyle="bold"/>
                     </LinearLayout>
-                    <TextView android:id="@+id/weather_desc" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="Loading" android:textColor="#FFFFFF" android:textSize="9sp" android:textStyle="bold"
-                        android:maxLines="1" android:ellipsize="end"/>
+                    <TextView
+                        android:id="@+id/weather_desc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Loading"
+                        android:textColor="#FFFFFF"
+                        android:textSize="9sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="end"/>
                 </LinearLayout>
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical">
-                <ImageView android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/ic_location" android:contentDescription="@null"/>
-                <TextView android:id="@+id/weather_loc" android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:layout_marginStart="2dp" android:text="Location..." android:textColor="#F0FFFFFF"
-                    android:textSize="8.5sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <ImageView
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:src="@drawable/ic_location"
+                    android:contentDescription="@null"/>
+                <TextView
+                    android:id="@+id/weather_loc"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="2dp"
+                    android:text="Location..."
+                    android:textColor="#F0FFFFFF"
+                    android:textSize="8.5sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end"/>
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="3dp" android:orientation="horizontal">
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginEnd="2dp" android:background="@drawable/bg_pill_glass" android:orientation="horizontal"
-                    android:gravity="center_vertical" android:padding="3dp">
-                    <ImageView android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/ic_humidity" android:contentDescription="@null"/>
-                    <TextView android:id="@+id/weather_hum" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginStart="2dp" android:text="--%" android:textColor="#FFFFFF" android:textSize="8sp" android:textStyle="bold"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:orientation="horizontal">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="2dp"
+                    android:background="@drawable/bg_pill_glass"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="3dp">
+                    <ImageView
+                        android:layout_width="9dp"
+                        android:layout_height="9dp"
+                        android:src="@drawable/ic_humidity"
+                        android:contentDescription="@null"/>
+                    <TextView
+                        android:id="@+id/weather_hum"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="2dp"
+                        android:text="--%"
+                        android:textColor="#FFFFFF"
+                        android:textSize="8sp"
+                        android:textStyle="bold"/>
                 </LinearLayout>
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:background="@drawable/bg_pill_glass" android:orientation="horizontal" android:gravity="center_vertical" android:padding="3dp">
-                    <ImageView android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/ic_wind" android:contentDescription="@null"/>
-                    <TextView android:id="@+id/weather_wind" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginStart="2dp" android:text="-- km/h" android:textColor="#FFFFFF" android:textSize="8sp" android:textStyle="bold"/>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_glass"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="3dp">
+                    <ImageView
+                        android:layout_width="9dp"
+                        android:layout_height="9dp"
+                        android:src="@drawable/ic_wind"
+                        android:contentDescription="@null"/>
+                    <TextView
+                        android:id="@+id/weather_wind"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="2dp"
+                        android:text="-- km/h"
+                        android:textColor="#FFFFFF"
+                        android:textSize="8sp"
+                        android:textStyle="bold"/>
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
-        <LinearLayout android:id="@+id/tws_card" android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_weight="1.0" android:background="@drawable/bg_subpanel_glass" android:orientation="vertical"
-            android:gravity="center_vertical" android:padding="6dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:gravity="center_vertical">
-                <ImageView android:layout_width="12dp" android:layout_height="12dp" android:src="@drawable/ic_earbuds" android:contentDescription="@null"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp"
-                    android:text="TWS" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
-                <TextView android:id="@+id/tws_on" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp" android:background="@drawable/bg_pill_glass" android:padding="2dp"
-                    android:text="Off" android:textColor="#F0FFFFFF" android:textSize="8.5sp" android:textStyle="bold"/>
+
+        <!-- TWS -->
+        <LinearLayout
+            android:id="@+id/tws_card"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.0"
+            android:background="@drawable/bg_subpanel_glass"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:padding="6dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_earbuds"
+                    android:contentDescription="@null"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="3dp"
+                    android:text="TWS"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:id="@+id/tws_on"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_pill_glass"
+                    android:paddingStart="5dp"
+                    android:paddingEnd="5dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:text="Off"
+                    android:textColor="#F0FFFFFF"
+                    android:textSize="8.5sp"
+                    android:textStyle="bold"/>
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" android:orientation="horizontal">
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginEnd="4dp" android:orientation="vertical">
-                    <ProgressBar android:id="@+id/tws_l_bar" style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="match_parent" android:layout_height="7dp" android:max="100"
-                        android:progress="0" android:progressDrawable="@drawable/progress_cyan"/>
-                    <TextView android:id="@+id/tws_l_text" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginTop="1.5dp" android:text="L --%" android:textColor="#FFFFFF" android:textSize="9.5sp" android:textStyle="bold"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
+                    android:orientation="vertical">
+                    <ProgressBar
+                        android:id="@+id/tws_l_bar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="7dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressDrawable="@drawable/progress_cyan"/>
+                    <TextView
+                        android:id="@+id/tws_l_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1.5dp"
+                        android:text="L --%"
+                        android:textColor="#FFFFFF"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold"/>
                 </LinearLayout>
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                    <ProgressBar android:id="@+id/tws_r_bar" style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="match_parent" android:layout_height="7dp" android:max="100"
-                        android:progress="0" android:progressDrawable="@drawable/progress_cyan"/>
-                    <TextView android:id="@+id/tws_r_text" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginTop="1.5dp" android:text="R --%" android:textColor="#FFFFFF" android:textSize="9.5sp" android:textStyle="bold"/>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <ProgressBar
+                        android:id="@+id/tws_r_bar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="7dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressDrawable="@drawable/progress_cyan"/>
+                    <TextView
+                        android:id="@+id/tws_r_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1.5dp"
+                        android:text="R --%"
+                        android:textColor="#FFFFFF"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold"/>
                 </LinearLayout>
             </LinearLayout>
-            <TextView android:id="@+id/tws_footer" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="3dp" android:text="Disconnected" android:textColor="#E6FFFFFF"
-                android:textSize="9sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+            <TextView
+                android:id="@+id/tws_footer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="Disconnected"
+                android:textColor="#E6FFFFFF"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end"/>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

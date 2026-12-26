@@ -50,8 +50,8 @@ object OtaUpdater {
         val mode = getMode(ctx)
         val includePrerelease = mode.includePrerelease
         val current = try {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.1.3"
-        } catch (_: Exception) { "1.1.3" }
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.1.4"
+        } catch (_: Exception) { "1.1.4" }
 
         try {
             val url = if (includePrerelease) REPO_API_ALL else REPO_API_LATEST
