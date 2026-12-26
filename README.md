@@ -6,9 +6,29 @@
 <p align="center"><b>Material 3 Dark Anime HUD Widget + Media Player + TWS Battery</b></p>
 
 <p align="center">
-  <a href="https://github.com/aifuID/AnimeWidget/releases"><b>Download / OTA</b></a> •
-  <a href="https://t.me/FunArAi"><b>Telegram</b></a>
+  <a href="https://github.com/aifuID/AnimeWidget/releases/latest">
+    <img src="https://img.shields.io/github/v/release/aifuID/AnimeWidget?style=for-the-badge&color=4DB6AC&label=Latest%20Release" alt="Latest Release"/>
+  </a>
+  <a href="https://github.com/aifuID/AnimeWidget/actions">
+    <img src="https://img.shields.io/github/actions/workflow/status/aifuID/AnimeWidget/build.yml?style=for-the-badge&label=Build%20APK" alt="Build APK"/>
+  </a>
+  <img src="https://img.shields.io/badge/Platform-Android%208%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8+"/>
+  <img src="https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin"/>
 </p>
+
+<p align="center">
+  <a href="https://github.com/aifuID/AnimeWidget/releases/latest"><b>📥 Download APK (OTA)</b></a> •
+  <a href="https://github.com/aifuID/AnimeWidget/actions"><b>⚙️ Build Actions</b></a> •
+  <a href="https://t.me/FunArAi"><b>✈️ Telegram</b></a>
+</p>
+
+---
+
+## 🛡️ Official Signed Release & Secure OTA
+- **Release Keystore:** APK resmi ditandatangani menggunakan keystore release privat (bukan debug key).
+- **Safe OTA Updates:** Semua pembaruan versi ke depan (`v1.1`, `v1.2`, dst) memakai signature yang sama sehingga bisa di-install langsung di atas versi lama.
+- **CI/CD Automated:** GitHub Actions otomatis build Release APK, memberi nama `Anime-HUB-Widget.apk`, serta menerbitkan GitHub Release + changelog per commit.
+- **Play Protect Friendly:** Tidak meminta izin sensitif yang tidak perlu (hanya Notification Listener & Bluetooth opsional untuk TWS).
 
 ---
 
@@ -21,8 +41,8 @@
 - 🎵 **Media Player Controls** — Play/Pause, Prev, Next, Like, Shuffle, seek bar & waveform
 - 🎧 **TWS / Earbuds Battery** — Left & Right battery bars + connection status
 - ⚙️ **Morph-Style Settings Hub** — Clean sub-menus with vector icons
-- 🚀 **GitHub OTA Updates** — Check & download `Anime-HUB-Widget.apk` directly from GitHub Releases
-- 📱 **Adaptive Launcher Icon** — Custom icon without default white frame
+- 🚀 **In-App OTA Updater** — Check & download `Anime-HUB-Widget.apk` directly from GitHub Releases
+- 📱 **Adaptive Launcher Icon** — Custom artwork icon without default white frame
 
 ---
 
@@ -58,19 +78,21 @@
 
 ---
 
-## 🚀 Installation & OTA
-1. Download **`Anime-HUB-Widget.apk`** from the **Releases** tab or **Actions → Build APK & Release** artifact.
-2. Install the APK (updates can be installed over the old version as long as the signature matches).
-3. Open the app → grant **Notification Access** & **Bluetooth** permission (optional, for TWS).
-4. Upload your Avatar & Custom Background Wallpaper.
-5. Add the widget to your home screen.
-6. For future updates: open **Settings → Update OTA → Check OTA Update**.
+## 🚀 Installation & OTA Guide
+
+1. Download **`Anime-HUB-Widget.apk`** from the **[Releases](https://github.com/aifuID/AnimeWidget/releases/latest)** tab.
+2. **Migrating from an older debug build?** Uninstall the old app first (signature changed to official release key), then install the new APK.
+3. Install the APK.
+4. Open the app → grant **Notification Access** & **Bluetooth** permission (optional, for TWS battery).
+5. Upload your **Avatar** & **Custom Background Wallpaper**.
+6. Add the **Anime HUD Widget** to your home screen.
+7. For future updates: open **Settings → Update OTA → Check OTA Update**. Updates install smoothly over the existing version without losing data.
 
 ---
 
 ## 👑 Credits
-- **Founder / Lead Developer:** aifu-ID
+- **Founder / Lead Developer:** [aifu-ID](https://github.com/aifuID)
 - **Developer / Maintainer:** aifu-ID
 - **AI Assistant / Co-developer:** DeepSeek
-- **GitHub:** [aifuID/AnimeWidget](https://github.com/aifuID/AnimeWidget)
+- **Repository:** [aifuID/AnimeWidget](https://github.com/aifuID/AnimeWidget)
 - **Telegram:** [t.me/FunArAi](https://t.me/FunArAi)
