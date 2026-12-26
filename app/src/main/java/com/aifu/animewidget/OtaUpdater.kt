@@ -110,7 +110,21 @@ object OtaUpdater {
             if (tag.isBlank()) return@withContext Result(false, current, null, LangManager.t(ctx, "ota_no_apk"))
 
             val hasUpdate = isNewer(tag, current)
-            if (hasUpdate && apkUrl != null) {
+            val currentAheadOfStable = !includePrerelease && compareVer(current, tag) > 0
+
+            if (currentAheadOfStable && apkUrl != null) {
+                Result(
+                    true, tag, apkUrl,
+                    LangManager.t(ctx, "ota_stable_suggest", tag, current),
+                    false
+                )
+            } else if (currentAheadOfStable) {
+                Result(
+                    true, tag, null,
+                    LangManager.t(ctx, "ota_stable_suggest", tag, current),
+                    false
+                )
+            } else if (hasUpdate && apkUrl != null) {
                 val msg = if (isPre) LangManager.t(ctx, "ota_available_pre", tag, current)
                           else LangManager.t(ctx, "ota_available", tag, current)
                 Result(true, tag, apkUrl, msg, isPre)
@@ -143,6 +157,15 @@ object OtaUpdater {
             nums.getOrNull(2)?.toIntOrNull() ?: 0,
             parts.getOrNull(1) ?: ""
         )
+    }
+
+    private fun compareVer(a: String, b: String): Int {
+        val pa = parseVer(a)
+        val pb = parseVer(b)
+        if (pa.major != pb.major) return pa.major.compareTo(pb.major)
+        if (pa.minor != pb.minor) return pa.minor.compareTo(pb.minor)
+        if (pa.patch != pb.patch) return pa.patch.compareTo(pb.patch)
+        return pa.pre.compareTo(pb.pre)
     }
 
     private fun isNewer(latestTag: String, currentVer: String): Boolean {
