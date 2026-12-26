@@ -47,7 +47,7 @@ object AvatarManager {
             val e = if (f.exists()) BitmapFactory.decodeFile(f.absolutePath) else null
             if (e != null) BitmapUtils.centerCrop(e, 512, 512) else AvatarRenderer.drawPreset(0)
         }
-        val out = roundCorners(raw, 68f)
+        val out = roundCorners(raw, 96f)
         cached = out
         return out
     }
@@ -76,7 +76,7 @@ object AvatarManager {
         srcCache = src
         if (reset) ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
             .putInt("x",50).putInt("y",50).putInt("zoom",100).apply()
-        val out = roundCorners(renderCropped(ctx, src), 68f)
+        val out = roundCorners(renderCropped(ctx, src), 96f)
         FileOutputStream(File(ctx.filesDir, FILE)).use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
         cached = out
     }

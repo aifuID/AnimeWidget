@@ -1,3 +1,7 @@
+## [v1.1.6] — «Polish Avatar, HUD & Custom BG» (Pre-release) (2026-12-27)
+- Rounded avatar, Avatar Only fitCenter, zoom 60-300%, HUD wind fix, custom bg on all widgets
+---
+
 # 📜 Changelog — Anime HUD Widget
 
 ## [v1.1.4] — «QS Media Box & 2-Button OTA» (Pre-release) (2026-12-26)

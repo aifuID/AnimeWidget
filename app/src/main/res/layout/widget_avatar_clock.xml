@@ -2,12 +2,31 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/bg_widget_glass" android:clipToOutline="true" android:padding="6dp">
+            <ImageView
+                android:id="@+id/root_wall_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="-8dp"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                android:contentDescription="@null"/>
+
+            <ImageView
+                android:id="@+id/root_dim"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="-8dp"
+                android:background="#4D000000"
+                android:visibility="gone"
+                android:contentDescription="@null"/>
+
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
         android:orientation="horizontal" android:gravity="center_vertical">
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_weight="1.0" android:layout_marginEnd="8dp">
+            android:layout_weight="1.0" android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_avatar" android:clipToOutline="true">
             <ImageView android:id="@+id/avatar" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:background="@drawable/bg_avatar" android:scaleType="centerCrop" android:contentDescription="Avatar"/>
+                android:scaleType="centerCrop" android:contentDescription="Avatar"/>
         </FrameLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.6"
             android:orientation="vertical" android:gravity="center">

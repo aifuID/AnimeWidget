@@ -152,6 +152,18 @@ object WidgetUpdater {
         }
     }
 
+    private fun applyCustomBg(ctx: Context, v: RemoteViews) {
+        val bg = HudBgManager.getBitmap(ctx)
+        if (bg != null) {
+            v.setViewVisibility(R.id.root_wall_bg, View.VISIBLE)
+            v.setImageViewBitmap(R.id.root_wall_bg, bg)
+            v.setViewVisibility(R.id.root_dim, View.VISIBLE)
+        } else {
+            v.setViewVisibility(R.id.root_wall_bg, View.GONE)
+            v.setViewVisibility(R.id.root_dim, View.GONE)
+        }
+    }
+
     private fun dp(ctx: Context, v: Int): Int = (ctx.resources.displayMetrics.density * v).toInt()
 
     private fun updateWidgets(ctx: Context, provider: Class<*>, layoutId: Int, build: (RemoteViews, Boolean) -> Unit) {
@@ -244,6 +256,7 @@ object WidgetUpdater {
         val w = WeatherFetcher.get(ctx)
         val tws = TwsBatteryReader.get(ctx)
         updateWidgets(ctx, HudMediaBoxWidgetProvider::class.java, R.layout.widget_hud_media_box) { v, compact ->
+            applyCustomBg(ctx, v)
             populateQsMediaBox(ctx, v, 90)
             v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
             populateWeather(ctx, v, w)
@@ -256,6 +269,7 @@ object WidgetUpdater {
     private fun buildAvatarClock(ctx: Context) {
         val w = WeatherFetcher.get(ctx)
         updateWidgets(ctx, AvatarClockWidgetProvider::class.java, R.layout.widget_avatar_clock) { v, compact ->
+            applyCustomBg(ctx, v)
             v.setImageViewBitmap(R.id.avatar, AvatarManager.getAvatarBitmap(ctx))
             v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
             setSyncStatus(ctx, v, w)
@@ -266,6 +280,7 @@ object WidgetUpdater {
 
     private fun buildAvatarOnly(ctx: Context) {
         updateWidgets(ctx, AvatarOnlyWidgetProvider::class.java, R.layout.widget_avatar_only) { v, compact ->
+            applyCustomBg(ctx, v)
             v.setImageViewBitmap(R.id.avatar, AvatarManager.getAvatarBitmap(ctx))
             v.setOnClickPendingIntent(R.id.avatar, activityPi(ctx, 41))
         }
@@ -274,6 +289,7 @@ object WidgetUpdater {
     private fun buildWeatherOnly(ctx: Context) {
         val w = WeatherFetcher.get(ctx)
         updateWidgets(ctx, WeatherWidgetProvider::class.java, R.layout.widget_weather_only) { v, compact ->
+            applyCustomBg(ctx, v)
             populateWeather(ctx, v, w)
             v.setOnClickPendingIntent(R.id.weather_card, broadcastPi(ctx, "com.aifu.animewidget.REFRESH_WEATHER", 51))
         }
@@ -282,6 +298,7 @@ object WidgetUpdater {
     private fun buildTwsOnly(ctx: Context) {
         val tws = TwsBatteryReader.get(ctx)
         updateWidgets(ctx, TwsWidgetProvider::class.java, R.layout.widget_tws_only) { v, compact ->
+            applyCustomBg(ctx, v)
             populateTws(ctx, v, tws)
             v.setOnClickPendingIntent(R.id.tws_card, activityPi(ctx, 55))
         }
@@ -289,12 +306,14 @@ object WidgetUpdater {
 
     private fun buildMediaOnly(ctx: Context) {
         updateWidgets(ctx, MediaWidgetProvider::class.java, R.layout.widget_media_only) { v, compact ->
+            applyCustomBg(ctx, v)
             populateMedia(ctx, v, 60, compact)
         }
     }
 
     private fun buildMediaBox(ctx: Context) {
         updateWidgets(ctx, MediaBoxWidgetProvider::class.java, R.layout.widget_media_box) { v, compact ->
+            applyCustomBg(ctx, v)
             populateQsMediaBox(ctx, v, 80)
         }
     }
@@ -314,7 +333,7 @@ object WidgetUpdater {
             v.setViewVisibility(R.id.media_art, View.VISIBLE)
             v.setImageViewBitmap(R.id.media_art, MediaState.scaledArtwork(ctx))
         } else {
-            v.setInt(R.id.qs_media_box, "setBackgroundResource", R.drawable.bg_qs_media)
+            v.setInt(R.id.qs_media_box, "setBackgroundResource", R.drawable.bg_media_idle_glass)
             v.setInt(R.id.media_overlay, "setBackgroundResource", R.drawable.bg_media_scrim_idle)
             v.setViewVisibility(R.id.media_art, View.GONE)
         }
