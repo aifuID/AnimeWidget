@@ -5,6 +5,7 @@ on:
       - '**.md'
       - 'assets/**'
       - 'banner_tmp/**'
+      - 'release-notes/**'
   workflow_dispatch:
 
 jobs:
@@ -56,15 +57,21 @@ jobs:
             cp "RELEASE_NOTES.md" RELEASE_NOTES_CURRENT.md
           fi
 
-      - name: Delete old assets (if any)
+      - name: Purge duplicate releases/drafts for this tag
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete-asset ${{ github.ref_name }} app-debug.apk -y || true
-          gh release delete-asset ${{ github.ref_name }} Anime-HUB-Widget.apk -y || true
+          TAG="${GITHUB_REF_NAME}"
+          gh api "repos/${{ github.repository }}/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | .id" | while read -r id; do
+              if [ -n "$id" ]; then
+                echo "Deleting existing release id $id for tag $TAG"
+                gh api -X DELETE "repos/${{ github.repository }}/releases/$id" || true
+              fi
+            done
 
-      - name: Create / Update GitHub Release (OTA)
+      - name: Create GitHub Release (OTA)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
@@ -73,11 +80,5 @@ jobs:
           body_path: RELEASE_NOTES_CURRENT.md
           files: Anime-HUB-Widget.apk
           overwrite_files: true
-          prerelease: ${{ contains(github.ref_name, 'pre') || contains(github.ref_name, 'rc') || github.ref_name == 'v1.1.0' || github.ref_name == 'v1.1.1' }}
-          make_latest: ${{ !(contains(github.ref_name, 'pre') || contains(github.ref_name, 'rc') || github.ref_name == 'v1.1.0' || github.ref_name == 'v1.1.1') }}
-
-      - name: Force Update Release Body
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit ${{ github.ref_name }} --notes-file RELEASE_NOTES_CURRENT.md -R ${{ github.repository }} || true
+          prerelease: ${{ github.ref_name == 'v1.1.1' || github.ref_name == 'v1.1.0' || contains(github.ref_name, 'pre') || contains(github.ref_name, 'rc') }}
+          make_latest: ${{ !(github.ref_name == 'v1.1.1' || github.ref_name == 'v1.1.0' || contains(github.ref_name, 'pre') || contains(github.ref_name, 'rc')) }}
