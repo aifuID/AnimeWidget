@@ -26,7 +26,7 @@ class AboutActivity : ComponentActivity() {
             openUrl("https://t.me/FunArAi")
         }
 
-        loadGithubAvatar("https://github.com/aifuID.png")
+        loadGithubAvatar("https://github.com/aifuID.png?size=256")
     }
 
     private fun loadGithubAvatar(url: String) {
@@ -35,10 +35,13 @@ class AboutActivity : ComponentActivity() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val conn = URL(url).openConnection()
-                conn.connectTimeout = 6000
-                conn.readTimeout = 8000
+                conn.connectTimeout = 8000
+                conn.readTimeout = 10000
                 conn.setRequestProperty("User-Agent", "AnimeWidget/1.1")
-                val bmp = conn.getInputStream().use { BitmapFactory.decodeStream(it) }
+                val opts = BitmapFactory.Options().apply {
+                    inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888
+                }
+                val bmp = conn.getInputStream().use { BitmapFactory.decodeStream(it, null, opts) }
                 if (bmp != null) {
                     runOnUiThread {
                         founder.setImageBitmap(bmp)

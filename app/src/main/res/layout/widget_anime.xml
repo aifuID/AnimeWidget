@@ -52,7 +52,6 @@
                 android:visibility="gone"
                 android:contentDescription="@null"/>
 
-
             <LinearLayout
                 android:id="@+id/top_row"
                 android:layout_width="match_parent"
@@ -121,11 +120,11 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:orientation="horizontal"
-                            android:gravity="center">
+                            android:gravity="center_vertical">
                             <TextView
+                                android:id="@+id/sync_dot"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:id="@+id/sync_dot"
                                 android:text="●"
                                 android:textColor="#6DD58C"
                                 android:textSize="9sp"/>
@@ -136,7 +135,7 @@
                                 android:layout_marginStart="3dp"
                                 android:text="Tersinkron"
                                 android:textColor="#F0FFFFFF"
-                                android:textSize="12sp"
+                                android:textSize="10.5sp"
                                 android:textStyle="bold"
                                 android:maxLines="1"/>
                         </LinearLayout>
@@ -151,7 +150,7 @@
                     android:layout_marginEnd="4dp"
                     android:background="@drawable/bg_subpanel_glass"
                     android:orientation="vertical"
-                    android:gravity="center"
+                    android:gravity="center_vertical"
                     android:padding="6dp">
 
                     <LinearLayout
@@ -499,7 +498,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:minHeight="40dp"
+                    android:minHeight="36dp"
                     android:orientation="vertical"
                     android:gravity="center_vertical">
                     <TextView
@@ -552,52 +551,52 @@
 
                 <RelativeLayout
                     android:layout_width="match_parent"
-                    android:layout_height="34dp">
+                    android:layout_height="44dp">
 
                     <ImageView
                         android:id="@+id/btn_like"
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:padding="4dp"
+                        android:padding="5dp"
                         android:src="@drawable/ic_thumb"
                         android:scaleType="fitCenter"
                         android:contentDescription="Like"/>
 
                     <LinearLayout
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_centerInParent="true"
                         android:orientation="horizontal"
                         android:gravity="center_vertical">
 
                         <ImageView
                             android:id="@+id/btn_prev"
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:padding="5dp"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:padding="6dp"
                             android:src="@drawable/ic_prev"
                             android:scaleType="fitCenter"
                             android:contentDescription="Prev"/>
 
                         <ImageView
                             android:id="@+id/play_btn"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:layout_marginStart="7dp"
-                            android:layout_marginEnd="7dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="8dp"
+                            android:layout_marginEnd="8dp"
                             android:background="@drawable/bg_play_glass"
-                            android:padding="7dp"
+                            android:padding="9dp"
                             android:src="@drawable/ic_play"
                             android:scaleType="fitCenter"
                             android:contentDescription="Play"/>
 
                         <ImageView
                             android:id="@+id/btn_next"
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:padding="5dp"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:padding="6dp"
                             android:src="@drawable/ic_next"
                             android:scaleType="fitCenter"
                             android:contentDescription="Next"/>
@@ -605,8 +604,8 @@
 
                     <ImageView
                         android:id="@+id/btn_shuffle"
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
                         android:padding="5dp"
