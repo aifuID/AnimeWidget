@@ -123,6 +123,9 @@ object WidgetUpdater {
         val wf = WaveformRenderer.render(
             MediaState.progressFraction, MediaState.isPlaying, SystemClock.elapsedRealtime()
         )
+        val cur = formatTime(MediaState.positionMs)
+        val tot = formatTime(MediaState.durationMs)
+
         for ((cls, layout) in listOf(
             HudWidgetProvider::class.java to R.layout.widget_anime,
             MediaWidgetProvider::class.java to R.layout.widget_media_only
@@ -131,6 +134,19 @@ object WidgetUpdater {
             if (ids != null && ids.isNotEmpty()) {
                 val partial = RemoteViews(ctx.packageName, layout)
                 partial.setImageViewBitmap(R.id.waveform, wf)
+                try { mgr.partiallyUpdateAppWidget(ids, partial) } catch (_: Exception) {}
+            }
+        }
+
+        for ((cls, layout) in listOf(
+            MediaBoxWidgetProvider::class.java to R.layout.widget_media_box,
+            HudMediaBoxWidgetProvider::class.java to R.layout.widget_hud_media_box
+        )) {
+            val ids = mgr.getAppWidgetIds(ComponentName(ctx, cls))
+            if (ids != null && ids.isNotEmpty()) {
+                val partial = RemoteViews(ctx.packageName, layout)
+                partial.setTextViewText(R.id.media_time_current, cur)
+                partial.setTextViewText(R.id.media_time_total, tot)
                 try { mgr.partiallyUpdateAppWidget(ids, partial) } catch (_: Exception) {}
             }
         }

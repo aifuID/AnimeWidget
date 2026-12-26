@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon.jpg" width="130" alt="Anime HUD Widget Icon"/>
+  <img src="assets/icon-HUB/icon.jpg" width="130" alt="Anime HUD Widget Icon"/>
 </p>
 
 <h1 align="center">Anime HUD Widget</h1>
