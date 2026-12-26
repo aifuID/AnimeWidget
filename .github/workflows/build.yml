@@ -46,6 +46,16 @@ jobs:
           name: Anime-HUB-Widget-release-apk
           path: Anime-HUB-Widget.apk
 
+      - name: Resolve Release Notes for Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [ -f "release-notes/${TAG}.md" ]; then
+            cp "release-notes/${TAG}.md" RELEASE_NOTES_CURRENT.md
+          else
+            cp "RELEASE_NOTES.md" RELEASE_NOTES_CURRENT.md
+          fi
+
       - name: Delete old assets (if any)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
@@ -60,7 +70,7 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: Anime HUB Widget ${{ github.ref_name }}
-          body_path: RELEASE_NOTES.md
+          body_path: RELEASE_NOTES_CURRENT.md
           files: Anime-HUB-Widget.apk
           overwrite_files: true
 
@@ -68,4 +78,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit ${{ github.ref_name }} --notes-file RELEASE_NOTES.md -R ${{ github.repository }} || true
+        run: gh release edit ${{ github.ref_name }} --notes-file RELEASE_NOTES_CURRENT.md -R ${{ github.repository }} || true
