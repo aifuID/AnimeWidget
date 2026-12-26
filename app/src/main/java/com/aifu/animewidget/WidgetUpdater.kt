@@ -114,7 +114,7 @@ object WidgetUpdater {
         v.setImageViewResource(R.id.weather_icon, WeatherIcons.resForCode(w.code))
         v.setTextViewText(R.id.weather_temp, if (w.updated == 0L) "--°" else "${w.temp}°")
         v.setTextViewText(R.id.weather_range, if (w.updated == 0L) "--° --°" else "${w.rangeMin}° ${w.rangeMax}°")
-        v.setTextViewText(R.id.weather_desc, w.desc)
+        v.setTextViewText(R.id.weather_desc, if (w.updated == 0L) LangManager.t(ctx, "w_loading") else LangManager.weatherDesc(ctx, w.code))
         v.setTextViewText(R.id.weather_loc, w.loc)
         v.setTextViewText(R.id.weather_hum, if (w.updated == 0L) "--%" else "${w.humidity}%")
         v.setTextViewText(R.id.weather_wind, if (w.updated == 0L) "-- km/j" else "${w.wind} km/j")
@@ -135,7 +135,7 @@ object WidgetUpdater {
             v.setProgressBar(R.id.tws_r_bar, 100, 0, false)
             v.setTextViewText(R.id.tws_l_text, "L --%")
             v.setTextViewText(R.id.tws_r_text, "R --%")
-            v.setTextViewText(R.id.tws_footer, "Tidak terhubung")
+            v.setTextViewText(R.id.tws_footer, LangManager.t(ctx, "tws_disconnected"))
         }
 
         val wUpdated = w.updated
@@ -143,14 +143,14 @@ object WidgetUpdater {
             val tStr = SimpleDateFormat("HH:mm", Locale("id", "ID")).format(Date(wUpdated))
             val ageMin = (System.currentTimeMillis() - wUpdated) / 60000L
             if (MediaState.isPlaying) {
-                v.setTextViewText(R.id.synced_label, "Memutar • " + MediaState.artist.take(18))
+                v.setTextViewText(R.id.synced_label, LangManager.t(ctx, "playing", MediaState.artist.take(18)))
                 v.setTextColor(R.id.sync_dot, Color.parseColor("#6DD58C"))
             } else {
-                v.setTextViewText(R.id.synced_label, "Sinkron • " + tStr)
+                v.setTextViewText(R.id.synced_label, LangManager.t(ctx, "sync_time", tStr))
                 v.setTextColor(R.id.sync_dot, Color.parseColor(if (ageMin <= 15) "#6DD58C" else "#FFD54F"))
             }
         } else {
-            v.setTextViewText(R.id.synced_label, "Menunggu sinkron")
+            v.setTextViewText(R.id.synced_label, LangManager.t(ctx, "waiting_sync"))
             v.setTextColor(R.id.sync_dot, Color.parseColor("#FFB4AB"))
         }
 
@@ -166,10 +166,10 @@ object WidgetUpdater {
 
         v.setViewVisibility(R.id.media_card, View.VISIBLE)
 
-        v.setTextViewText(R.id.track_title, MediaState.title)
-        v.setTextViewText(R.id.track_artist, MediaState.artist)
-
         val hasMedia = MediaState.controller != null && MediaState.metadata != null
+        v.setTextViewText(R.id.track_title, if (hasMedia) MediaState.title else LangManager.t(ctx, "no_media"))
+        v.setTextViewText(R.id.track_artist, if (hasMedia) MediaState.artist else LangManager.t(ctx, "open_music"))
+
         if (hasMedia && MediaState.isPlaying) {
             v.setInt(R.id.media_card, "setBackgroundResource", R.drawable.bg_media_glass)
             v.setInt(R.id.media_overlay, "setBackgroundResource", R.drawable.bg_media_scrim)

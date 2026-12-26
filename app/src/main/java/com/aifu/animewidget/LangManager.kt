@@ -1,0 +1,363 @@
+package com.aifu.animewidget
+
+import android.content.Context
+
+object LangManager {
+    private const val PREF = "app_prefs"
+    private const val KEY = "lang"
+
+    val codes = arrayOf("en", "id", "ja", "zh")
+    val labels = arrayOf("English", "Bahasa Indonesia", "日本語 (Japanese)", "中文 (Chinese)")
+
+    fun getLang(ctx: Context): String =
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY, "en") ?: "en"
+
+    fun setLang(ctx: Context, code: String) {
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(KEY, code).apply()
+    }
+
+    fun t(ctx: Context, key: String, vararg args: Any): String {
+        val lang = getLang(ctx)
+        val table = when (lang) {
+            "id" -> ID
+            "ja" -> JA
+            "zh" -> ZH
+            else -> EN
+        }
+        val raw = table[key] ?: EN[key] ?: key
+        return if (args.isEmpty()) raw else try {
+            String.format(raw, *args)
+        } catch (_: Exception) { raw }
+    }
+
+    fun weatherDesc(ctx: Context, code: Int): String {
+        val key = when (code) {
+            0 -> "w_clear"
+            1 -> "w_partly"
+            2 -> "w_cloudy"
+            3 -> "w_overcast"
+            45, 48 -> "w_fog"
+            51, 53, 55 -> "w_drizzle"
+            56, 57 -> "w_freezing_drizzle"
+            61, 63 -> "w_rain_light"
+            65 -> "w_rain_heavy"
+            66, 67 -> "w_freezing_rain"
+            71, 73, 75, 77 -> "w_snow"
+            80, 81 -> "w_rain_shower"
+            82 -> "w_rain_heavy_shower"
+            85, 86 -> "w_snow_shower"
+            95 -> "w_thunder"
+            96, 99 -> "w_hail"
+            else -> "w_cloudy"
+        }
+        return t(ctx, key)
+    }
+
+    private val EN = mapOf(
+        "settings" to "Settings",
+        "sec_general" to "General",
+        "row_display" to "Widget Display",
+        "row_display_sub" to "Show/hide media player & update widget",
+        "row_avatar" to "Avatar",
+        "row_avatar_sub" to "Upload custom avatar from gallery or URL",
+        "sec_appearance" to "Appearance",
+        "row_bg" to "Custom Background Wallpaper",
+        "row_bg_sub" to "Upload custom wallpaper & adjust position/zoom",
+        "row_lang" to "Language",
+        "row_lang_sub" to "Choose app language (EN / ID / JA / ZH)",
+        "sec_access" to "Permissions & Access",
+        "row_access" to "Notification & Bluetooth Access",
+        "row_access_sub" to "Permissions for media player and TWS battery",
+        "sec_update" to "Updates",
+        "row_ota" to "OTA Update",
+        "row_ota_sub" to "Check latest APK from GitHub Releases",
+        "sec_about" to "About",
+        "row_about_sub" to "Version %s • Credits & links",
+        "lang_title" to "Select Language",
+        "lang_changed" to "Language updated",
+        "display_title" to "Widget Display",
+        "switch_media" to "Show Media Player in widget",
+        "display_hint" to "If disabled, widget only shows avatar, clock, weather, and TWS.",
+        "btn_update_widget" to "Update Widget Now",
+        "avatar_title" to "Avatar",
+        "btn_gallery" to "Upload from Gallery",
+        "btn_url" to "Apply Image URL",
+        "bg_title" to "Custom Background Wallpaper",
+        "bg_hint" to "Drag 1 finger to move, pinch 2 fingers to zoom.",
+        "btn_upload_bg" to "Upload Custom Wallpaper (Sharp)",
+        "btn_clear_bg" to "Remove Custom Wallpaper",
+        "access_title" to "Access & Permissions",
+        "notif_active" to "Notification Access: Active ✅",
+        "notif_inactive" to "Notification Access: Inactive",
+        "btn_notif" to "Open Notification Access",
+        "btn_bt" to "Allow Bluetooth (optional)",
+        "btn_bt_ok" to "Bluetooth: Allowed ✅",
+        "ota_title" to "OTA Update",
+        "ota_current" to "Installed Version",
+        "ota_idle" to "Not checked yet. Tap button below.",
+        "btn_ota_check" to "Check OTA Update",
+        "ota_checking" to "Checking updates on GitHub...",
+        "about_title" to "About",
+        "about_founders" to "Founders",
+        "about_team" to "Team members",
+        "about_links" to "Official links",
+        "synced" to "Synced",
+        "sync_time" to "Synced • %s",
+        "playing" to "Playing • %s",
+        "waiting_sync" to "Waiting for sync",
+        "no_media" to "No media",
+        "open_music" to "Open music app",
+        "tws_off" to "Off",
+        "tws_on" to "On",
+        "tws_disconnected" to "Disconnected",
+        "phone_this" to "This phone",
+        "w_loading" to "Loading",
+        "w_clear" to "Clear",
+        "w_partly" to "Partly Cloudy",
+        "w_cloudy" to "Cloudy",
+        "w_overcast" to "Overcast",
+        "w_fog" to "Fog",
+        "w_drizzle" to "Drizzle",
+        "w_freezing_drizzle" to "Freezing Drizzle",
+        "w_rain_light" to "Light Rain",
+        "w_rain_heavy" to "Heavy Rain",
+        "w_freezing_rain" to "Freezing Rain",
+        "w_snow" to "Snow",
+        "w_rain_shower" to "Rain Showers",
+        "w_rain_heavy_shower" to "Heavy Showers",
+        "w_snow_shower" to "Snow Showers",
+        "w_thunder" to "Thunderstorm",
+        "w_hail" to "Thunderstorm with Hail"
+    )
+
+    private val ID = mapOf(
+        "settings" to "Setelan",
+        "sec_general" to "Umum",
+        "row_display" to "Tampilan Widget",
+        "row_display_sub" to "Tampilkan/sembunyikan media player & update widget",
+        "row_avatar" to "Avatar",
+        "row_avatar_sub" to "Upload avatar custom dari galeri atau URL",
+        "sec_appearance" to "Tampilan",
+        "row_bg" to "Custom Background Wallpaper",
+        "row_bg_sub" to "Upload wallpaper custom & atur posisi/zoom",
+        "row_lang" to "Bahasa",
+        "row_lang_sub" to "Pilih bahasa aplikasi (EN / ID / JA / ZH)",
+        "sec_access" to "Izin & Akses",
+        "row_access" to "Akses Notifikasi & Bluetooth",
+        "row_access_sub" to "Izin untuk media player dan baterai TWS",
+        "sec_update" to "Pembaruan",
+        "row_ota" to "Update OTA",
+        "row_ota_sub" to "Cek update APK terbaru dari GitHub",
+        "sec_about" to "Tentang",
+        "row_about_sub" to "Versi %s • Kredit & tautan",
+        "lang_title" to "Pilih Bahasa",
+        "lang_changed" to "Bahasa diperbarui",
+        "display_title" to "Tampilan Widget",
+        "switch_media" to "Tampilkan Media Player di widget",
+        "display_hint" to "Jika dimatikan, widget hanya menampilkan avatar, jam, cuaca, dan TWS.",
+        "btn_update_widget" to "Update Widget Sekarang",
+        "avatar_title" to "Avatar",
+        "btn_gallery" to "Upload dari Galeri",
+        "btn_url" to "Terapkan URL Gambar",
+        "bg_title" to "Custom Background Wallpaper",
+        "bg_hint" to "Geser 1 jari untuk posisi, cubit 2 jari untuk zoom.",
+        "btn_upload_bg" to "Upload Wallpaper Custom (Tajam)",
+        "btn_clear_bg" to "Hapus Wallpaper Custom",
+        "access_title" to "Akses & Izin",
+        "notif_active" to "Akses notifikasi: Aktif ✅",
+        "notif_inactive" to "Akses notifikasi: Belum aktif",
+        "btn_notif" to "Buka Akses Notifikasi",
+        "btn_bt" to "Izinkan Bluetooth (opsional)",
+        "btn_bt_ok" to "Bluetooth: Diizinkan ✅",
+        "ota_title" to "Update OTA",
+        "ota_current" to "Versi Terpasang",
+        "ota_idle" to "Belum dicek. Tekan tombol di bawah.",
+        "btn_ota_check" to "Cek Update OTA",
+        "ota_checking" to "Mengecek update ke GitHub...",
+        "about_title" to "Tentang",
+        "about_founders" to "Founders",
+        "about_team" to "Team members",
+        "about_links" to "Tautan resmi",
+        "synced" to "Tersinkron",
+        "sync_time" to "Sinkron • %s",
+        "playing" to "Memutar • %s",
+        "waiting_sync" to "Menunggu sinkron",
+        "no_media" to "Tidak ada media",
+        "open_music" to "Buka aplikasi musik",
+        "tws_off" to "Off",
+        "tws_on" to "On",
+        "tws_disconnected" to "Tidak terhubung",
+        "phone_this" to "Ponsel ini",
+        "w_loading" to "Memuat",
+        "w_clear" to "Cerah",
+        "w_partly" to "Cerah Berawan",
+        "w_cloudy" to "Berawan",
+        "w_overcast" to "Mendung",
+        "w_fog" to "Berkabut",
+        "w_drizzle" to "Gerimis",
+        "w_freezing_drizzle" to "Gerimis Beku",
+        "w_rain_light" to "Hujan Ringan",
+        "w_rain_heavy" to "Hujan Lebat",
+        "w_freezing_rain" to "Hujan Beku",
+        "w_snow" to "Salju",
+        "w_rain_shower" to "Hujan Lokal",
+        "w_rain_heavy_shower" to "Hujan Deras",
+        "w_snow_shower" to "Hujan Salju",
+        "w_thunder" to "Badai Petir",
+        "w_hail" to "Badai Es"
+    )
+
+    private val JA = mapOf(
+        "settings" to "設定",
+        "sec_general" to "一般",
+        "row_display" to "ウィジェット表示",
+        "row_display_sub" to "メディアプレーヤーの表示切替とウィジェット更新",
+        "row_avatar" to "アバター",
+        "row_avatar_sub" to "ギャラリーまたはURLからカスタムアバターを設定",
+        "sec_appearance" to "外観",
+        "row_bg" to "カスタム背景壁紙",
+        "row_bg_sub" to "カスタム壁紙のアップロードと位置・ズーム調整",
+        "row_lang" to "言語",
+        "row_lang_sub" to "アプリの言語を選択 (EN / ID / JA / ZH)",
+        "sec_access" to "権限とアクセス",
+        "row_access" to "通知とBluetoothへのアクセス",
+        "row_access_sub" to "メディアプレーヤーとTWSバッテリー用の権限",
+        "sec_update" to "アップデート",
+        "row_ota" to "OTAアップデート",
+        "row_ota_sub" to "GitHubから最新のAPKを確認",
+        "sec_about" to "情報",
+        "row_about_sub" to "バージョン %s • クレジットとリンク",
+        "lang_title" to "言語を選択",
+        "lang_changed" to "言語を更新しました",
+        "display_title" to "ウィジェット表示",
+        "switch_media" to "ウィジェットにメディアプレーヤーを表示",
+        "display_hint" to "オフにすると、アバター・時計・天気・TWSのみ表示されます。",
+        "btn_update_widget" to "今すぐウィジェットを更新",
+        "avatar_title" to "アバター",
+        "btn_gallery" to "ギャラリーからアップロード",
+        "btn_url" to "画像URLを適用",
+        "bg_title" to "カスタム背景壁紙",
+        "bg_hint" to "1本指で移動、2本指でピンチズーム。",
+        "btn_upload_bg" to "カスタム壁紙をアップロード",
+        "btn_clear_bg" to "カスタム壁紙を削除",
+        "access_title" to "アクセスと権限",
+        "notif_active" to "通知アクセス：有効 ✅",
+        "notif_inactive" to "通知アクセス：無効",
+        "btn_notif" to "通知アクセスを開く",
+        "btn_bt" to "Bluetoothを許可（任意）",
+        "btn_bt_ok" to "Bluetooth：許可済み ✅",
+        "ota_title" to "OTAアップデート",
+        "ota_current" to "インストール済みバージョン",
+        "ota_idle" to "未確認です。下のボタンを押してください。",
+        "btn_ota_check" to "OTAアップデートを確認",
+        "ota_checking" to "GitHubでアップデートを確認中...",
+        "about_title" to "情報",
+        "about_founders" to "創設者",
+        "about_team" to "チームメンバー",
+        "about_links" to "公式リンク",
+        "synced" to "同期済み",
+        "sync_time" to "同期 • %s",
+        "playing" to "再生中 • %s",
+        "waiting_sync" to "同期待機中",
+        "no_media" to "メディアなし",
+        "open_music" to "音楽アプリを開く",
+        "tws_off" to "オフ",
+        "tws_on" to "オン",
+        "tws_disconnected" to "未接続",
+        "phone_this" to "この端末",
+        "w_loading" to "読み込み中",
+        "w_clear" to "晴れ",
+        "w_partly" to "晴れ時々曇り",
+        "w_cloudy" to "曇り",
+        "w_overcast" to "本曇り",
+        "w_fog" to "霧",
+        "w_drizzle" to "霧雨",
+        "w_freezing_drizzle" to "着氷性霧雨",
+        "w_rain_light" to "小雨",
+        "w_rain_heavy" to "大雨",
+        "w_freezing_rain" to "着氷性の雨",
+        "w_snow" to "雪",
+        "w_rain_shower" to "にわか雨",
+        "w_rain_heavy_shower" to "強いにわか雨",
+        "w_snow_shower" to "にわか雪",
+        "w_thunder" to "雷雨",
+        "w_hail" to "雹を伴う雷雨"
+    )
+
+    private val ZH = mapOf(
+        "settings" to "设置",
+        "sec_general" to "通用",
+        "row_display" to "小部件显示",
+        "row_display_sub" to "显示/隐藏媒体播放器并更新小部件",
+        "row_avatar" to "头像",
+        "row_avatar_sub" to "从相册或URL上传自定义头像",
+        "sec_appearance" to "外观",
+        "row_bg" to "自定义背景壁纸",
+        "row_bg_sub" to "上传自定义壁纸并调整位置/缩放",
+        "row_lang" to "语言",
+        "row_lang_sub" to "选择应用语言 (EN / ID / JA / ZH)",
+        "sec_access" to "权限与访问",
+        "row_access" to "通知和蓝牙访问",
+        "row_access_sub" to "媒体播放器和TWS电量权限",
+        "sec_update" to "更新",
+        "row_ota" to "OTA 更新",
+        "row_ota_sub" to "从 GitHub 检查最新 APK",
+        "sec_about" to "关于",
+        "row_about_sub" to "版本 %s • 致谢与链接",
+        "lang_title" to "选择语言",
+        "lang_changed" to "语言已更新",
+        "display_title" to "小部件显示",
+        "switch_media" to "在小部件中显示媒体播放器",
+        "display_hint" to "关闭后，小部件仅显示头像、时钟、天气和TWS。",
+        "btn_update_widget" to "立即更新小部件",
+        "avatar_title" to "头像",
+        "btn_gallery" to "从相册上传",
+        "btn_url" to "应用图片 URL",
+        "bg_title" to "自定义背景壁纸",
+        "bg_hint" to "单指拖动移动，双指捏合缩放。",
+        "btn_upload_bg" to "上传自定义壁纸（高清）",
+        "btn_clear_bg" to "删除自定义壁纸",
+        "access_title" to "访问与权限",
+        "notif_active" to "通知访问：已启用 ✅",
+        "notif_inactive" to "通知访问：未启用",
+        "btn_notif" to "打开通知访问",
+        "btn_bt" to "允许蓝牙（可选）",
+        "btn_bt_ok" to "蓝牙：已允许 ✅",
+        "ota_title" to "OTA 更新",
+        "ota_current" to "已安装版本",
+        "ota_idle" to "尚未检查。请点击下方按钮。",
+        "btn_ota_check" to "检查 OTA 更新",
+        "ota_checking" to "正在检查 GitHub 更新...",
+        "about_title" to "关于",
+        "about_founders" to "创始人",
+        "about_team" to "团队成员",
+        "about_links" to "官方链接",
+        "synced" to "已同步",
+        "sync_time" to "已同步 • %s",
+        "playing" to "正在播放 • %s",
+        "waiting_sync" to "等待同步",
+        "no_media" to "无媒体",
+        "open_music" to "打开音乐应用",
+        "tws_off" to "关闭",
+        "tws_on" to "开启",
+        "tws_disconnected" to "未连接",
+        "phone_this" to "本机",
+        "w_loading" to "加载中",
+        "w_clear" to "晴",
+        "w_partly" to "晴间多云",
+        "w_cloudy" to "多云",
+        "w_overcast" to "阴",
+        "w_fog" to "雾",
+        "w_drizzle" to "毛毛雨",
+        "w_freezing_drizzle" to "冻毛毛雨",
+        "w_rain_light" to "小雨",
+        "w_rain_heavy" to "大雨",
+        "w_freezing_rain" to "冻雨",
+        "w_snow" to "雪",
+        "w_rain_shower" to "阵雨",
+        "w_rain_heavy_shower" to "强阵雨",
+        "w_snow_shower" to "阵雪",
+        "w_thunder" to "雷暴",
+        "w_hail" to "雷暴伴冰雹"
+    )
+}
