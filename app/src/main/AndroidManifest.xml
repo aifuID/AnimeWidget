@@ -4,8 +4,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
 
     <application
         android:allowBackup="true"
@@ -15,10 +15,7 @@
         android:label="@string/app_name"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:launchMode="singleTop">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -31,32 +28,43 @@
         <activity android:name=".DisplayActivity" android:exported="false"/>
         <activity android:name=".OtaActivity" android:exported="false"/>
         <activity android:name=".AboutActivity" android:exported="false"/>
-
-        <activity
-            android:name=".SeekActivity"
-            android:exported="false"
+        <activity android:name=".SeekActivity" android:exported="false"
             android:theme="@android:style/Theme.Material.Dialog.NoActionBar"
             android:excludeFromRecents="true"/>
 
-        <receiver
-            android:name=".HudWidgetProvider"
-            android:exported="true"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/anime_widget_info"/>
+        <receiver android:name=".HudWidgetProvider" android:exported="true" android:label="Anime HUD Widget">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/anime_widget_info"/>
         </receiver>
 
-        <receiver
-            android:name=".MediaControlReceiver"
-            android:exported="false"/>
+        <receiver android:name=".AvatarClockWidgetProvider" android:exported="true" android:label="Anime Avatar &amp; Clock">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_avatar_clock_info"/>
+        </receiver>
 
-        <receiver
-            android:name=".TwsStateReceiver"
-            android:exported="true">
+        <receiver android:name=".AvatarOnlyWidgetProvider" android:exported="true" android:label="Anime Avatar Only">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_avatar_only_info"/>
+        </receiver>
+
+        <receiver android:name=".WeatherWidgetProvider" android:exported="true" android:label="Anime Weather">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_weather_info"/>
+        </receiver>
+
+        <receiver android:name=".TwsWidgetProvider" android:exported="true" android:label="Anime TWS">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tws_info"/>
+        </receiver>
+
+        <receiver android:name=".MediaWidgetProvider" android:exported="true" android:label="Anime Media Player">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_media_info"/>
+        </receiver>
+
+        <receiver android:name=".MediaControlReceiver" android:exported="false"/>
+
+        <receiver android:name=".TwsStateReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED"/>
                 <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED"/>
@@ -67,9 +75,7 @@
             </intent-filter>
         </receiver>
 
-        <service
-            android:name=".MediaNotificationListenerService"
-            android:exported="true"
+        <service android:name=".MediaNotificationListenerService" android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>

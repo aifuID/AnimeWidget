@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_glass" android:clipToOutline="true" android:padding="8dp">
+    <LinearLayout android:id="@+id/tws_card" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/bg_subpanel_glass" android:orientation="vertical" android:gravity="center_vertical" android:padding="8dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/ic_earbuds" android:contentDescription="@null"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+                android:text="TWS" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/tws_on" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="6dp" android:background="@drawable/bg_pill_glass" android:padding="4dp"
+                android:text="Off" android:textColor="#F0FFFFFF" android:textSize="9sp" android:textStyle="bold"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginEnd="4dp" android:orientation="vertical">
+                <ProgressBar android:id="@+id/tws_l_bar" style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent" android:layout_height="7dp" android:max="100"
+                    android:progress="0" android:progressDrawable="@drawable/progress_cyan"/>
+                <TextView android:id="@+id/tws_l_text" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:text="L --%" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <ProgressBar android:id="@+id/tws_r_bar" style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent" android:layout_height="7dp" android:max="100"
+                    android:progress="0" android:progressDrawable="@drawable/progress_cyan"/>
+                <TextView android:id="@+id/tws_r_text" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:text="R --%" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/tws_footer" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="Disconnected" android:textColor="#E6FFFFFF"
+            android:textSize="9.5sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+    </LinearLayout>
+</FrameLayout>
