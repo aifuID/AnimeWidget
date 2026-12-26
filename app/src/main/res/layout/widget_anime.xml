@@ -259,7 +259,7 @@
                                 android:src="@drawable/ic_humidity"
                                 android:contentDescription="@null"/>
                             <TextView
-                                android:id="@+id/weather_hum"
+                                android:singleLine="true" android:id="@+id/weather_hum"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="2dp"
@@ -286,7 +286,7 @@
                                 android:src="@drawable/ic_wind"
                                 android:contentDescription="@null"/>
                             <TextView
-                                android:id="@+id/weather_wind"
+                                android:singleLine="true" android:id="@+id/weather_wind"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="2dp"
