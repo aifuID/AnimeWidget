@@ -24,6 +24,17 @@
 
 ---
 
+## 🌐 Supported Languages (4 International Languages)
+
+Anime HUD Widget includes a built-in language switcher inside **Settings → Language**. Changing the language updates both the settings UI and the home-screen widget instantly.
+
+- 🇬🇧 **English (EN)**
+- 🇮🇩 **Bahasa Indonesia (ID)**
+- 🇯🇵 **日本語 / Japanese (JA)**
+- 🇨🇳 **中文 / Chinese Simplified (ZH)**
+
+---
+
 ## 🛡️ Official Signed Release & Secure OTA
 - **Release Keystore:** Official APK is signed with a private release keystore (not a debug key).
 - **Safe OTA Updates:** Future updates (`v1.1`, `v1.2`, etc.) share the same signature, allowing seamless in-place upgrades over older builds.

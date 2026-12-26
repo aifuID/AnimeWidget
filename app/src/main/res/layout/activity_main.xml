@@ -13,178 +13,420 @@
         android:paddingTop="24dp"
         android:paddingBottom="28dp">
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        <TextView
             android:id="@+id/tvSettingsTitle"
-            android:text="Settings" android:textColor="#FFFFFF" android:textSize="26sp" android:textStyle="bold"/>
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Settings"
+            android:textColor="#FFFFFF"
+            android:textSize="26sp"
+            android:textStyle="bold"/>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="22dp" android:id="@+id/tvSecGeneral"
-            android:text="General" android:textColor="#CAC4D0"
-            android:textSize="13sp" android:textStyle="bold"/>
+        <TextView
+            android:id="@+id/tvSecGeneral"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="General"
+            android:textColor="#CAC4D0"
+            android:textSize="13sp"
+            android:textStyle="bold"/>
 
-        <LinearLayout android:id="@+id/rowDisplay" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_card" android:gravity="center_vertical"
-            android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:layout_width="40dp" android:layout_height="40dp"
-                android:background="@drawable/bg_icon_circle" android:padding="8dp"
-                android:src="@drawable/ic_set_display" android:contentDescription="@null"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        <LinearLayout
+            android:id="@+id/rowDisplay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_circle"
+                android:padding="8dp"
+                android:src="@drawable/ic_set_display"
+                android:contentDescription="@null"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+                <TextView
                     android:id="@+id/tvDisplayTitle"
-                    android:text="Widget Display" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:id="@+id/tvDisplaySub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Widget Display"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:id="@+id/tvDisplaySub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
                     android:text="Show/hide media player &amp; update widget"
-                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp"/>
             </LinearLayout>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="›"
+                android:textColor="#CAC4D0"
+                android:textSize="22sp"/>
         </LinearLayout>
 
-        <LinearLayout android:id="@+id/rowAvatar" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_card" android:gravity="center_vertical"
-            android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:layout_width="40dp" android:layout_height="40dp"
-                android:background="@drawable/bg_icon_circle" android:padding="8dp"
-                android:src="@drawable/ic_set_avatar" android:contentDescription="@null"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        <LinearLayout
+            android:id="@+id/rowAvatar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_circle"
+                android:padding="8dp"
+                android:src="@drawable/ic_set_avatar"
+                android:contentDescription="@null"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+                <TextView
                     android:id="@+id/tvAvatarTitle"
-                    android:text="Avatar" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:id="@+id/tvAvatarSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Avatar"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:id="@+id/tvAvatarSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
                     android:text="Upload custom avatar from gallery or URL"
-                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp"/>
             </LinearLayout>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="›"
+                android:textColor="#CAC4D0"
+                android:textSize="22sp"/>
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="22dp" android:id="@+id/tvSecAppearance"
-            android:text="Appearance" android:textColor="#CAC4D0"
-            android:textSize="13sp" android:textStyle="bold"/>
+        <TextView
+            android:id="@+id/tvSecAppearance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="Appearance"
+            android:textColor="#CAC4D0"
+            android:textSize="13sp"
+            android:textStyle="bold"/>
 
-        <LinearLayout android:id="@+id/rowBackground" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_card" android:gravity="center_vertical"
-            android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:layout_width="40dp" android:layout_height="40dp"
-                android:background="@drawable/bg_icon_circle" android:padding="8dp"
-                android:src="@drawable/ic_set_bg" android:contentDescription="@null"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        <LinearLayout
+            android:id="@+id/rowBackground"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_circle"
+                android:padding="8dp"
+                android:src="@drawable/ic_set_bg"
+                android:contentDescription="@null"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+                <TextView
                     android:id="@+id/tvBgTitle"
-                    android:text="Custom Background Wallpaper" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:id="@+id/tvBgSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Custom Background Wallpaper"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:id="@+id/tvBgSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
                     android:text="Upload custom wallpaper &amp; adjust position/zoom"
-                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp"/>
             </LinearLayout>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="›"
+                android:textColor="#CAC4D0"
+                android:textSize="22sp"/>
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="22dp" 
-        <LinearLayout android:id="@+id/rowLanguage" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_card" android:gravity="center_vertical"
-            android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:layout_width="40dp" android:layout_height="40dp"
-                android:background="@drawable/bg_icon_circle" android:padding="8dp"
-                android:src="@drawable/ic_set_lang" android:contentDescription="@null"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-                <TextView android:id="@+id/tvLangTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Language" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:id="@+id/tvLangSub" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:text="Choose app language (EN / ID / JA / ZH)"
-                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+        <LinearLayout
+            android:id="@+id/rowLanguage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_circle"
+                android:padding="8dp"
+                android:src="@drawable/ic_set_lang"
+                android:contentDescription="@null"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/tvLangTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Language"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:id="@+id/tvLangSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Choose app language (EN / ID / JA / ZH)"
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp"/>
             </LinearLayout>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="›"
+                android:textColor="#CAC4D0"
+                android:textSize="22sp"/>
         </LinearLayout>
 
-android:id="@+id/tvSecAccess"
-            android:text="Permissions &amp; Access" android:textColor="#CAC4D0"
-            android:textSize="13sp" android:textStyle="bold"/>
+        <TextView
+            android:id="@+id/tvSecAccess"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="Permissions &amp; Access"
+            android:textColor="#CAC4D0"
+            android:textSize="13sp"
+            android:textStyle="bold"/>
 
-        <LinearLayout android:id="@+id/rowAccess" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_card" android:gravity="center_vertical"
-            android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:layout_width="40dp" android:layout_height="40dp"
-                android:background="@drawable/bg_icon_circle" android:padding="8dp"
-                android:src="@drawable/ic_set_access" android:contentDescription="@null"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        <LinearLayout
+            android:id="@+id/rowAccess"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_circle"
+                android:padding="8dp"
+                android:src="@drawable/ic_set_access"
+                android:contentDescription="@null"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+                <TextView
                     android:id="@+id/tvAccessTitle"
-                    android:text="Notification &amp; Bluetooth Access" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:id="@+id/tvAccessSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Notification &amp; Bluetooth Access"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:id="@+id/tvAccessSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
                     android:text="Permissions for media player and TWS battery"
-                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp"/>
             </LinearLayout>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="›"
+                android:textColor="#CAC4D0"
+                android:textSize="22sp"/>
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="22dp" android:id="@+id/tvSecUpdate"
-            android:text="Updates" android:textColor="#CAC4D0"
-            android:textSize="13sp" android:textStyle="bold"/>
+        <TextView
+            android:id="@+id/tvSecUpdate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="Updates"
+            android:textColor="#CAC4D0"
+            android:textSize="13sp"
+            android:textStyle="bold"/>
 
-        <LinearLayout android:id="@+id/rowOta" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_card" android:gravity="center_vertical"
-            android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:layout_width="40dp" android:layout_height="40dp"
-                android:background="@drawable/bg_icon_circle" android:padding="8dp"
-                android:src="@drawable/ic_set_ota" android:contentDescription="@null"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        <LinearLayout
+            android:id="@+id/rowOta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_circle"
+                android:padding="8dp"
+                android:src="@drawable/ic_set_ota"
+                android:contentDescription="@null"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+                <TextView
                     android:id="@+id/tvOtaTitle"
-                    android:text="OTA Update" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:id="@+id/tvOtaSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="OTA Update"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:id="@+id/tvOtaSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
                     android:text="Check latest APK from GitHub Releases"
-                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp"/>
             </LinearLayout>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="›"
+                android:textColor="#CAC4D0"
+                android:textSize="22sp"/>
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="22dp" android:id="@+id/tvSecAbout"
-            android:text="About" android:textColor="#CAC4D0"
-            android:textSize="13sp" android:textStyle="bold"/>
+        <TextView
+            android:id="@+id/tvSecAbout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="About"
+            android:textColor="#CAC4D0"
+            android:textSize="13sp"
+            android:textStyle="bold"/>
 
-        <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_card" android:gravity="center_vertical"
-            android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:layout_width="40dp" android:layout_height="40dp"
-                android:background="@drawable/bg_icon_circle" android:padding="8dp"
-                android:src="@drawable/ic_set_about" android:contentDescription="@null"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        <LinearLayout
+            android:id="@+id/rowAbout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_circle"
+                android:padding="8dp"
+                android:src="@drawable/ic_set_about"
+                android:contentDescription="@null"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+                <TextView
                     android:id="@+id/tvAboutTitle"
-                    android:text="Anime HUD Widget" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:id="@+id/aboutSub" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:text="Versi 1.1 • Kredit &amp; tautan"
-                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Anime HUD Widget"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:id="@+id/aboutSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Version 1.1 • Credits &amp; links"
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp"/>
             </LinearLayout>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="›"
+                android:textColor="#CAC4D0"
+                android:textSize="22sp"/>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
