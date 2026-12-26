@@ -70,29 +70,20 @@ object WidgetUpdater {
         val v = RemoteViews(ctx.packageName, R.layout.widget_anime)
 
         val showMedia = isMediaEnabled(ctx)
-        val rootBg = if (showMedia) HudBgManager.getBitmap(ctx) else null
+        val rootBg = HudBgManager.getBitmap(ctx)
 
-        if (showMedia) {
-            v.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.bg_widget_glass)
-            v.setViewPadding(R.id.content_wrap, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
-            v.setViewPadding(R.id.top_panel, 0, 0, 0, 0)
-            v.setInt(R.id.top_panel, "setBackgroundColor", Color.TRANSPARENT)
-            v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
+        v.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.bg_widget_glass)
+        v.setViewPadding(R.id.content_wrap, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
+        v.setViewPadding(R.id.top_panel, 0, 0, 0, 0)
+        v.setInt(R.id.top_panel, "setBackgroundColor", Color.TRANSPARENT)
+        v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
+        if (rootBg != null) {
+            v.setViewVisibility(R.id.root_wall_bg, View.VISIBLE)
+            v.setImageViewBitmap(R.id.root_wall_bg, rootBg)
             v.setViewVisibility(R.id.root_dim, View.VISIBLE)
-            if (rootBg != null) {
-                v.setViewVisibility(R.id.root_wall_bg, View.VISIBLE)
-                v.setImageViewBitmap(R.id.root_wall_bg, rootBg)
-            } else {
-                v.setViewVisibility(R.id.root_wall_bg, View.GONE)
-            }
         } else {
-            v.setInt(R.id.widget_root, "setBackgroundColor", Color.TRANSPARENT)
-            v.setViewPadding(R.id.content_wrap, 0, 0, 0, 0)
             v.setViewVisibility(R.id.root_wall_bg, View.GONE)
-            v.setViewVisibility(R.id.root_dim, View.GONE)
-            v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_widget_glass)
-            v.setViewPadding(R.id.top_panel, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
-            v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
+            v.setViewVisibility(R.id.root_dim, if (showMedia) View.VISIBLE else View.GONE)
         }
 
         val avFull = AvatarManager.getAvatarBitmap(ctx)
