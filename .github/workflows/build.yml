@@ -24,28 +24,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
-      - run: gradle assembleDebug --no-daemon
+
+      - name: Decode Keystore
+        run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > release.jks
+
+      - name: Build Signed Release APK
+        run: gradle assembleRelease --no-daemon
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
       - name: Rename APK to Anime-HUB-Widget.apk
-        run: cp app/build/outputs/apk/debug/app-debug.apk Anime-HUB-Widget.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Anime-HUB-Widget.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Anime-HUB-Widget-apk
+          name: Anime-HUB-Widget-release-apk
           path: Anime-HUB-Widget.apk
 
-      - name: Delete old app-debug.apk asset (if any)
+      - name: Delete old assets (if any)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete-asset ${{ github.ref_name }} app-debug.apk -y || true
-
-      - name: Force Update Release Body
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit ${{ github.ref_name }} --notes-file RELEASE_NOTES.md -R ${{ github.repository }} || true
+          gh release delete-asset ${{ github.ref_name }} Anime-HUB-Widget.apk -y || true
 
       - name: Create / Update GitHub Release (OTA)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -56,3 +61,9 @@ jobs:
           body_path: RELEASE_NOTES.md
           files: Anime-HUB-Widget.apk
           overwrite_files: true
+
+      - name: Force Update Release Body
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit ${{ github.ref_name }} --notes-file RELEASE_NOTES.md -R ${{ github.repository }} || true
