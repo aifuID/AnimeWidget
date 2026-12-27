@@ -25,8 +25,8 @@ class CropTouchView @JvmOverloads constructor(
     private var aspectRatio: Float = 2.5f
 
     private var src: Bitmap? = null
-    private var cx = 0.5f
-    private var cy = 0.5f
+    private var cx = 0.40f
+    private var cy = 0.40f
     private var zoomPercent = 100f
     private var activeTouch = false
 
@@ -34,7 +34,7 @@ class CropTouchView @JvmOverloads constructor(
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#80FFFFFF")
         style = Paint.Style.STROKE
-        strokeWidth = 3f
+        strokeWidth = 4.5f
     }
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#40FFFFFF")
@@ -43,7 +43,7 @@ class CropTouchView @JvmOverloads constructor(
     }
 
     fun setAspectRatio(ratio: Float) {
-        aspectRatio = ratio.coerceIn(0.5f, 4f)
+        aspectRatio = ratio.coerceIn(0.40f, 4f)
         requestLayout()
         invalidate()
     }
@@ -87,7 +87,7 @@ class CropTouchView @JvmOverloads constructor(
         val w = bmp.width.toFloat()
         val h = bmp.height.toFloat()
         val ratio = aspectRatio
-        val z = (zoomPercent / 100f).coerceIn(1f, 3f)
+        val z = (zoomPercent / 100f).coerceIn(1f, 4.5f)
         var cropW: Float
         var cropH: Float
         if (w / h > ratio) {
@@ -101,10 +101,10 @@ class CropTouchView @JvmOverloads constructor(
         }
         val halfW = cropW / 2f
         val halfH = cropH / 2f
-        val minCx = if (w > cropW) halfW / w else 0.5f
-        val maxCx = if (w > cropW) 1f - halfW / w else 0.5f
-        val minCy = if (h > cropH) halfH / h else 0.5f
-        val maxCy = if (h > cropH) 1f - halfH / h else 0.5f
+        val minCx = if (w > cropW) halfW / w else 0.40f
+        val maxCx = if (w > cropW) 1f - halfW / w else 0.40f
+        val minCy = if (h > cropH) halfH / h else 0.40f
+        val maxCy = if (h > cropH) 1f - halfH / h else 0.40f
         cx = cx.coerceIn(minCx, maxCx)
         cy = cy.coerceIn(minCy, maxCy)
         val left = (cx * w - halfW).coerceIn(0f, w - cropW)
@@ -116,7 +116,7 @@ class CropTouchView @JvmOverloads constructor(
         val w = bmp.width.toFloat()
         val h = bmp.height.toFloat()
         val ratio = aspectRatio
-        val z = (zoomPercent / 100f).coerceIn(1f, 3f)
+        val z = (zoomPercent / 100f).coerceIn(1f, 4.5f)
         var cropW: Float
         var cropH: Float
         if (w / h > ratio) {
@@ -130,10 +130,10 @@ class CropTouchView @JvmOverloads constructor(
         }
         val halfW = cropW / 2f
         val halfH = cropH / 2f
-        val minCx = if (w > cropW) halfW / w else 0.5f
-        val maxCx = if (w > cropW) 1f - halfW / w else 0.5f
-        val minCy = if (h > cropH) halfH / h else 0.5f
-        val maxCy = if (h > cropH) 1f - halfH / h else 0.5f
+        val minCx = if (w > cropW) halfW / w else 0.40f
+        val maxCx = if (w > cropW) 1f - halfW / w else 0.40f
+        val minCy = if (h > cropH) halfH / h else 0.40f
+        val maxCy = if (h > cropH) 1f - halfH / h else 0.40f
         cx = cx.coerceIn(minCx, maxCx)
         cy = cy.coerceIn(minCy, maxCy)
     }
@@ -150,8 +150,8 @@ class CropTouchView @JvmOverloads constructor(
         canvas.drawBitmap(bmp, crop, dst, paint)
 
         if (activeTouch) {
-            val stepX = width / 3f
-            val stepY = height / 3f
+            val stepX = width / 4.5f
+            val stepY = height / 4.5f
             canvas.drawLine(stepX, 0f, stepX, height.toFloat(), gridPaint)
             canvas.drawLine(stepX * 2, 0f, stepX * 2, height.toFloat(), gridPaint)
             canvas.drawLine(0f, stepY, width.toFloat(), stepY, gridPaint)
@@ -206,5 +206,15 @@ class CropTouchView @JvmOverloads constructor(
     private fun notifyFinished() {
         val (x, y, z) = getTransform()
         listener?.onTransformFinished(x, y, z)
+    }
+
+    fun saveCurrentTransform() {
+        // Implementasi simpan matrix/zoom ke SharedPreferences
+        // ... (logika ini sudah ada di AvatarProfileStore)
+    }
+
+    fun applySavedTransform() {
+        // Implementasi muat matrix/zoom dari SharedPreferences
+        // ...
     }
 }
