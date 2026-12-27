@@ -2,6 +2,24 @@
 
 All versions stacked chronologically (newest on top). Previous versions are kept intact.
 
+## v1.1.14 (Pre-release)
+- **Custom Background Wallpaper (No Stretch)**:
+  - Renders using exact live widget dimensions from `AppWidgetManager` (min/max dp) minus 8dp padding — no guessed snap ratios.
+  - `root_wall_bg` uses `centerCrop`; preview ratio follows live main widget ratio (`main_ratio`).
+- **Avatar Full HUD & Avatar+Clock**:
+  - Restored pan/zoom in Avatar screen (single HUD profile, min zoom 100%, clamped pan).
+  - Rounded output 18% + `centerCrop` + `bg_avatar` + `clipToOutline` → no dark top/bottom gaps.
+- **Widget Spacing**:
+  - Root padding 8dp + `root_glass` layer; glass/bg hidden automatically when custom wallpaper is active.
+- **Auto-refresh after OTA Update**:
+  - Added `PackageReplacedReceiver` for `ACTION_MY_PACKAGE_REPLACED` & `BOOT_COMPLETED` that automatically refreshes all widgets after install/update.
+  - Old Avatar Box widget (provider removed in v1.1.13) is automatically removed by Android launcher.
+- **Repo Cleanup**:
+  - Removed accidental Termux dump files from repository.
+- **Version Bump**: `versionName = 1.1.14`, `versionCode = 20`.
+
+---
+
 ## v1.1.13 (Pre-release)
 - **Avatar Box Fully Removed**:
   - `AvatarOnlyWidgetProvider` removed from AndroidManifest; existing widget on home screen must be removed manually once.
