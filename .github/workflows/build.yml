@@ -7,6 +7,15 @@ on:
       - 'banner_tmp/**'
       - 'release-notes/**'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag rilis (kosongkan jika pakai ref tag)'
+        required: false
+        default: ''
+      release_type:
+        description: 'Mode rilis: auto | prerelease | release'
+        required: false
+        default: 'auto'
 
 jobs:
   build:
@@ -50,22 +59,60 @@ jobs:
           name: Anime-HUB-Widget-release-apk
           path: Anime-HUB-Widget.apk
 
-      - name: Resolve Release Notes for Tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Resolve Release Tag, Channel & Notes
+        id: meta
+        shell: bash
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          INPUT_MODE: ${{ github.event.inputs.release_type }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
+          TAG=""
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${{ github.ref_name }}"
+          fi
+
+          if [ -z "$TAG" ]; then
+            echo "is_tag=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          MODE="${INPUT_MODE:-auto}"
+          IS_PRE="false"
+          if [ "$MODE" = "prerelease" ]; then
+            IS_PRE="true"
+          elif [ "$MODE" = "release" ]; then
+            IS_PRE="false"
+          else
+            if [[ "$TAG" =~ -(pre|rc|beta|alpha|dev)([.-]?[0-9]+)?$ ]] || [[ "$TAG" == *"pre"* ]] || [[ "$TAG" == *"rc"* ]]; then
+              IS_PRE="true"
+            fi
+          fi
+
+          if [ "$IS_PRE" = "true" ]; then
+            CHANNEL="prerelease"
+          else
+            CHANNEL="stable"
+          fi
+
           if [ -f "release-notes/${TAG}.md" ]; then
             cp "release-notes/${TAG}.md" RELEASE_NOTES_CURRENT.md
           else
             cp "RELEASE_NOTES.md" RELEASE_NOTES_CURRENT.md
           fi
 
+          echo "is_tag=true" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=${IS_PRE}" >> "$GITHUB_OUTPUT"
+          echo "channel=${CHANNEL}" >> "$GITHUB_OUTPUT"
+
       - name: Purge duplicate releases/drafts for this tag
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.meta.outputs.is_tag == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
           gh api "repos/${{ github.repository }}/releases" --paginate \
             --jq ".[] | select(.tag_name == \"$TAG\") | .id" | while read -r id; do
             if [ -n "$id" ]; then
@@ -75,24 +122,25 @@ jobs:
           done
 
       - name: Create GitHub Release (OTA)
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.meta.outputs.is_tag == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Anime HUB Widget ${{ github.ref_name }}
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Anime HUB Widget ${{ steps.meta.outputs.tag }}
           body_path: RELEASE_NOTES_CURRENT.md
           files: Anime-HUB-Widget.apk
           overwrite_files: true
-          prerelease: ${{ github.ref_name == 'v1.1.15' || github.ref_name == 'v1.1.6' || github.ref_name == 'v1.1.5' || github.ref_name == 'v1.1.4' || github.ref_name == 'v1.1.3' || contains(github.ref_name, 'pre') || contains(github.ref_name, 'rc') }}
-          make_latest: ${{ !(github.ref_name == 'v1.1.15' || github.ref_name == 'v1.1.6' || github.ref_name == 'v1.1.5' || github.ref_name == 'v1.1.4' || github.ref_name == 'v1.1.3' || contains(github.ref_name, 'pre') || contains(github.ref_name, 'rc')) }}
+          prerelease: ${{ steps.meta.outputs.is_prerelease == 'true' }}
+          make_latest: ${{ steps.meta.outputs.is_prerelease != 'true' }}
 
       - name: Mirror Release APK & ota_manifest.json to Google Drive
-        if: success() && startsWith(github.ref, 'refs/tags/v')
+        if: success() && steps.meta.outputs.is_tag == 'true'
         continue-on-error: true
         shell: bash
         env:
           RCLONE_CONF_B64: ${{ secrets.RCLONE_CONF_B64 }}
-          IS_PRE: ${{ github.ref_name == 'v1.1.15' || github.ref_name == 'v1.1.6' || github.ref_name == 'v1.1.5' || github.ref_name == 'v1.1.4' || github.ref_name == 'v1.1.3' || contains(github.ref_name, 'pre') || contains(github.ref_name, 'rc') }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          CHANNEL: ${{ steps.meta.outputs.channel }}
         run: |
           if [ -z "$RCLONE_CONF_B64" ]; then
             echo "RCLONE_CONF_B64 belum di-set, lewati mirror APK ke Drive."
@@ -106,10 +154,7 @@ jobs:
           printf '%s' "$RCLONE_CONF_B64" | tr -d '\r\n ' | base64 -d > "$CONF"
           chmod 600 "$CONF"
 
-          TAG="${GITHUB_REF_NAME}"
-          if [ "$IS_PRE" = "true" ]; then CHANNEL="prerelease"; else CHANNEL="stable"; fi
           ARCHIVE_NAME="Anime-HUB-Widget-${TAG}.apk"
-
           rclone --config "$CONF" copyto Anime-HUB-Widget.apk "gdrive:AnimeWidget_Public/archive/${ARCHIVE_NAME}"
           rclone --config "$CONF" copyto Anime-HUB-Widget.apk "gdrive:AnimeWidget_Public/${CHANNEL}/Anime-HUB-Widget.apk"
 
