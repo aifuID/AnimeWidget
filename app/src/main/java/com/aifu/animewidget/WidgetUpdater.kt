@@ -232,12 +232,17 @@ object WidgetUpdater {
                 v.setViewVisibility(R.id.compact_dim, View.GONE)
                 v.setViewVisibility(R.id.root_dim, View.VISIBLE)
                 if (rootBg != null) {
+                    v.setViewVisibility(R.id.root_glass, View.GONE)
                     v.setViewVisibility(R.id.root_wall_bg, View.VISIBLE)
                     v.setImageViewBitmap(R.id.root_wall_bg, rootBg)
-                } else v.setViewVisibility(R.id.root_wall_bg, View.GONE)
+                } else {
+                    v.setViewVisibility(R.id.root_glass, View.VISIBLE)
+                    v.setViewVisibility(R.id.root_wall_bg, View.GONE)
+                }
             } else {
                 v.setInt(R.id.widget_root, "setBackgroundColor", Color.TRANSPARENT)
                 v.setViewPadding(R.id.content_wrap, 0, 0, 0, 0)
+                v.setViewVisibility(R.id.root_glass, View.GONE)
                 v.setViewVisibility(R.id.root_wall_bg, View.GONE)
                 v.setViewVisibility(R.id.root_dim, View.GONE)
                 v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_widget_glass)
@@ -429,6 +434,7 @@ object WidgetUpdater {
         val hasMedia = MediaState.controller != null && MediaState.metadata != null
         v.setTextViewText(R.id.track_title, if (hasMedia) MediaState.title else LangManager.t(ctx, "no_media"))
         v.setTextViewText(R.id.track_artist, if (hasMedia) MediaState.artist else LangManager.t(ctx, "open_music"))
+        v.setTextViewText(R.id.chip_output_text, LangManager.t(ctx, "phone_this"))
 
         v.setViewVisibility(R.id.waveform, View.VISIBLE)
         if (compact) {
