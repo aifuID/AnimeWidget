@@ -1,0 +1,20 @@
+# Actions Error Log — v1.1.15
+- Run ID: 52069699288
+- Run URL: https://github.com/aifuID/AnimeWidget/actions/runs/52069699288
+- Head branch: v1.1.15
+- Head SHA: c7e6e1af52e50a3d7d4e9a8a595ddc8204fa6f2f
+- Conclusion: failure
+- Saved at: 2026-12-27 06:37 UTC
+
+## Failed Jobs / Steps
+- Job `build` / Step `Build Signed Release APK` (number 9)
+
+## Key Error Lines
+```
+(no matching error lines)
+```
+
+## Full Log Excerpt (truncated)
+```
+(log zip kosong / gagal diunduh)
+```
