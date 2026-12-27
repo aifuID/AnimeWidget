@@ -20,7 +20,12 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(this, DisplayActivity::class.java))
         }
         findViewById<LinearLayout>(R.id.rowAvatar).setOnClickListener {
-            startActivity(Intent(this, AvatarActivity::class.java))
+            AvatarProfileStore.setActiveProfile(this, AvatarProfileStore.PROFILE_HUD)
+            startActivity(Intent(this, AvatarActivity::class.java).putExtra("profile", AvatarProfileStore.PROFILE_HUD))
+        }
+        findViewById<LinearLayout>(R.id.rowAvatarOnly)?.setOnClickListener {
+            AvatarProfileStore.setActiveProfile(this, AvatarProfileStore.PROFILE_ONLY)
+            startActivity(Intent(this, AvatarActivity::class.java).putExtra("profile", AvatarProfileStore.PROFILE_ONLY))
         }
         findViewById<LinearLayout>(R.id.rowBackground).setOnClickListener {
             startActivity(Intent(this, BackgroundActivity::class.java))
