@@ -67,7 +67,7 @@ object OtaUpdater {
             val body = conn.inputStream.bufferedReader().use { it.readText() }
             var tag = ""
             var apkUrl: String? = null
-            var isPre = false
+            var isPre = rel.optBoolean("prerelease", false) || isPreReleaseTag(rel.optString("tag_name", ""))
 
             if (includePrerelease) {
                 val arr = JSONArray(body)
@@ -88,7 +88,7 @@ object OtaUpdater {
                     }
                     if (foundApk != null) {
                         tag = t; apkUrl = foundApk
-                        isPre = ((rel.optBoolean("prerelease", false) || isPreReleaseTag(rel.optString("tag_name", ""))) || isPreReleaseTag((rel.optBoolean("prerelease", false) || isPreReleaseTag(rel.optString("tag_name", "")))))
+                        isPre = rel.optBoolean("prerelease", false) || isPreReleaseTag(rel.optString("tag_name", ""))
                         break
                     }
                 }
