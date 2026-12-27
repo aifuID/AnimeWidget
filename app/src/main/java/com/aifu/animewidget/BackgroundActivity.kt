@@ -1,84 +1,71 @@
 package com.aifu.animewidget
 
-import android.app.Activity
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Matrix
 import android.net.Uri
 import android.os.Bundle
-import android.widget.Button
-import android.widget.ImageView
 import android.widget.Toast
-import java.io.File
-import java.io.FileOutputStream
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
-class BackgroundActivity : Activity() {
+class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
     private lateinit var cropView: CropTouchView
-    private var currentBitmap: Bitmap? = null
+
+    private val pickImage = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runIo({ HudBgManager.saveFromUri(this, uri) }) {
+                refreshPreview()
+                WidgetUpdater.updateAllAsync(this, false)
+                toast("Background saved")
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_crop_touch)
+        setContentView(R.layout.activity_background)
 
-        cropView = findViewById(R.id.crop_touch_view)
-        val btnUpload = findViewById<Button>(R.id.btn_pick_image)
-        val btnRemove = findViewById<Button>(R.id.btn_reset_crop)
+        cropView = findViewById(R.id.backgroundCrop)
+        cropView.setAspectRatio(2.5f)
+        cropView.listener = this
 
-        btnUpload.text = "Upload Wallpaper Custom"
-        btnRemove.text = "Hapus Wallpaper Custom"
-
-        // Muat wallpaper yang sudah ada kalau ada
-        loadWallpaper()
-
-        btnUpload.setOnClickListener {
-            // Intent buat pilih gambar dari galeri
-            val intent = android.content.Intent(android.content.Intent.ACTION_GET_CONTENT).apply {
-                type = "image/*"
-            }
-            startActivityForResult(intent, 1001)
+        findViewById<android.view.View>(R.id.btnBack).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.btnGallery).setOnClickListener {
+            pickImage.launch(arrayOf("image/*"))
         }
-
-        btnRemove.setOnClickListener {
-            WallpaperStore.clearWallpaper(this)
-            Toast.makeText(this, "Wallpaper dihapus", Toast.LENGTH_SHORT).show()
-            loadWallpaper()
-        }
+        // Jika ada btnUrl, bisa ditambahkan di sini
+        refreshPreview()
     }
 
-    private fun loadWallpaper() {
-        val bmp = WallpaperStore.loadWallpaper(this)
-        currentBitmap = bmp
-        cropView.setImageBitmap(bmp)
-        // Terapkan state pan/zoom yang tersimpan
-        cropView.applySavedTransform()
+    override fun onResume() {
+        super.onResume()
+        refreshPreview()
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 1001 && resultCode == RESULT_OK && data?.data != null) {
-            val uri = data.data!!
-            val bmp = loadBitmapFromUri(uri) ?: return
-            WallpaperStore.saveWallpaper(this, bmp)
-            currentBitmap = bmp
-            cropView.setImageBitmap(bmp)
-            Toast.makeText(this, "Wallpaper disimpan", Toast.LENGTH_SHORT).show()
+    override fun onTransformChanged(cx: Int, cy: Int, zoom: Int) {
+        HudBgManager.setTransform(this, cx, cy, zoom)
+    }
+
+    override fun onTransformFinished(cx: Int, cy: Int, zoom: Int) {
+        HudBgManager.setTransform(this, cx, cy, zoom)
+        WidgetUpdater.updateAllAsync(this, false)
+    }
+
+    private fun refreshPreview() {
+        val b = HudBgManager.getSourceBitmap(this)
+        val (x, y, z) = HudBgManager.getTransform(this)
+        cropView.setBitmap(b, x, y, z)
+    }
+
+    private fun runIo(work: () -> Unit, then: () -> Unit) {
+        CoroutineScope(Dispatchers.IO).launch {
+            work()
+            runOnUiThread { then() }
         }
     }
 
-    private fun loadBitmapFromUri(uri: Uri): Bitmap? {
-        return try {
-            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    override fun onPause() {
-        super.onPause()
-        // Simpan posisi/zoom terakhir sebelum keluar
-        cropView.saveCurrentTransform()
-        // Trigger update semua widget
-        WidgetUpdater.updateAllWidgets(this)
+    private fun toast(s: String) {
+        Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
     }
 }

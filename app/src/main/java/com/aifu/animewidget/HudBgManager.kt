@@ -107,4 +107,16 @@ object HudBgManager {
             ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o2) }
         } catch (_: Exception) { null }
     }
+
+    fun getRoundedBitmap(ctx: Context): Bitmap? {
+        val src = getBitmap(ctx) ?: return null
+        val radius = 22f * ctx.resources.displayMetrics.density
+        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val shader = android.graphics.BitmapShader(src, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)
+        paint.shader = shader
+        canvas.drawRoundRect(android.graphics.RectF(0f, 0f, src.width.toFloat(), src.height.toFloat()), radius, radius, paint)
+        return out
+    }
 }

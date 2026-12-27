@@ -153,7 +153,7 @@ object WidgetUpdater {
     }
 
     private fun applyCustomBg(ctx: Context, v: RemoteViews) {
-        val bg = HudBgManager.getBitmap(ctx)
+        val bg = HudBgManager.getRoundedBitmap(ctx)
         if (bg != null) {
             v.setViewVisibility(R.id.root_wall_bg, View.VISIBLE)
             v.setImageViewBitmap(R.id.root_wall_bg, bg)
@@ -198,7 +198,7 @@ object WidgetUpdater {
 
     private fun buildFull(ctx: Context) {
         val showMedia = isMediaEnabled(ctx)
-        val rootBg = HudBgManager.getBitmap(ctx)
+        val rootBg = HudBgManager.getRoundedBitmap(ctx)
         val w = WeatherFetcher.get(ctx)
         val tws = TwsBatteryReader.get(ctx)
 
