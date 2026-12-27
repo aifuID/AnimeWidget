@@ -88,7 +88,7 @@ object OtaUpdater {
                     }
                     if (foundApk != null) {
                         tag = t; apkUrl = foundApk
-                        isPre = rel.optBoolean("prerelease", false)
+                        isPre = ((rel.optBoolean("prerelease", false) || isPreReleaseTag(rel.optString("tag_name", ""))) || isPreReleaseTag((rel.optBoolean("prerelease", false) || isPreReleaseTag(rel.optString("tag_name", "")))))
                         break
                     }
                 }
@@ -187,5 +187,12 @@ object OtaUpdater {
             .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "AnimeWidget-$tag.apk")
             .setMimeType("application/vnd.android.package-archive")
         dm.enqueue(req)
+    }
+
+    private fun isPreReleaseTag(tag: String?): Boolean {
+        val t = (tag ?: "").lowercase().trim()
+        if (t.contains("-pre") || t.contains("pre-release") || t.contains("beta") || t.contains("alpha") || t.contains("rc")) return true
+        // v1.1.4 / v1.1.6 / v1.1.7 -> 3 segmen dianggap pre-release; stable cuma v1.1 (2 segmen)
+        return Regex("^v?\\d+\\.\\d+\\.\\d+").containsMatchIn(t)
     }
 }
