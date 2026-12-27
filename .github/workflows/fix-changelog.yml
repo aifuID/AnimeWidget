@@ -1,0 +1,64 @@
+name: Update Release Changelog
+
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: "Tag rilis yang mau diperbaiki (pisahkan spasi, misal: v1.1.19 v1.1.18)"
+        required: true
+        default: "v1.1.19"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  update-notes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update release notes from git log
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAGS: ${{ inputs.tags }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+
+          for TAG in $TAGS; do
+            if ! git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+              echo "Tag ${TAG} tidak ditemukan."
+              exit 1
+            fi
+
+            HASH=$(git rev-parse --short "${TAG}^{commit}")
+            PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || echo "")
+
+            IS_PRE=$(gh release view "$TAG" --json isPrerelease -q .isPrerelease)
+            if [ "$IS_PRE" = "true" ]; then
+              CHANNEL="prerelease"
+            else
+              CHANNEL="stable"
+            fi
+
+            {
+              printf '## Anime HUB Widget %s\n\n' "$TAG"
+              printf -- '- Channel: `%s`\n' "$CHANNEL"
+              printf -- '- Commit: `%s`\n\n' "$HASH"
+              printf '### Changelog\n'
+              if [ -n "$PREV_TAG" ]; then
+                git log --no-merges --pretty=tformat:'- %s (`%h`)' "${PREV_TAG}..${TAG}"
+                printf '\n**Full Changelog:** `%s...%s`\n' "$PREV_TAG" "$TAG"
+              else
+                git log --no-merges --pretty=tformat:'- %s (`%h`)' "$TAG"
+              fi
+            } > /tmp/notes.md
+
+            cat /tmp/notes.md
+            gh release edit "$TAG" --notes-file /tmp/notes.md
+            echo "Selesai update changelog ${TAG}"
+          done
