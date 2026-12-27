@@ -1,3 +1,7 @@
+## v1.1.8 (Pre-release)
+🎆 **Anime HUD Widget — v1.1.8**
+
+
 # Anime HUD Widget — Changelog & Fix Log
 
 ## v1.1.7 (Pre-release, versionCode 13)
