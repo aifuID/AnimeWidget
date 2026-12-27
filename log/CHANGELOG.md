@@ -2,6 +2,17 @@
 
 All versions stacked chronologically (newest on top). Previous versions are kept intact.
 
+## v1.1.10 (Pre-release)
+- **Avatar Fill Fix (Full HUD & Avatar Box)**:
+  - All widget avatar `ImageView`s now use `centerCrop` so images fill the widget slot (no side/top/bottom gaps on 2×1 & 1×2, no stretching).
+  - `AvatarProfileStore` enforces minimum zoom 100% and clamps pan inside cover bounds, preventing transparent/black margins after zooming or dragging.
+- **Separate Avatar Profiles**:
+  - Full HUD / Avatar+Clock use `hud` profile.
+  - Avatar Box (Only) uses `only` profile (falls back to `hud` if empty).
+- **Version Bump**: `versionName = 1.1.10`, `versionCode = 16`.
+
+---
+
 ## v1.1.9 (Pre-release)
 - **2 Separate Avatar Menus in Settings**:
   1. **Avatar Full HUD** → controls Full HUD & Avatar+Clock (Avatar + Clock + Weather + TWS).
