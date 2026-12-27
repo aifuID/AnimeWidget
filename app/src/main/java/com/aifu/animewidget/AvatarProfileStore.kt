@@ -53,15 +53,21 @@ object AvatarProfileStore {
         return null
     }
 
-    fun saveFromUri(ctx: Context, uri: Uri): Boolean = try {
-        val bmp = ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } ?: return false
-        saveSourceBitmap(ctx, getActiveProfile(ctx), bmp); true
-    } catch (_: Throwable) { false }
+    fun saveFromUri(ctx: Context, uri: Uri): Boolean {
+        return try {
+            val bmp = ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } ?: return false
+            saveSourceBitmap(ctx, getActiveProfile(ctx), bmp)
+            true
+        } catch (_: Throwable) { false }
+    }
 
-    fun saveFromUrl(ctx: Context, urlStr: String): Boolean = try {
-        val bmp = URL(urlStr).openStream().use { BitmapFactory.decodeStream(it) } ?: return false
-        saveSourceBitmap(ctx, getActiveProfile(ctx), bmp); true
-    } catch (_: Throwable) { false }
+    fun saveFromUrl(ctx: Context, urlStr: String): Boolean {
+        return try {
+            val bmp = URL(urlStr).openStream().use { BitmapFactory.decodeStream(it) } ?: return false
+            saveSourceBitmap(ctx, getActiveProfile(ctx), bmp)
+            true
+        } catch (_: Throwable) { false }
+    }
 
     fun getTransform(ctx: Context, profile: String): Triple<Int, Int, Int> {
         val p = normalizeProfile(profile)

@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.content.res.Configuration
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -179,14 +180,14 @@ object WidgetUpdater {
             val maxW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
             val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
             val maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-            val isLandscape = maxW > minW && minW > 0
             val currentHeight = if (isLandscape) minH else maxH
             val compact = currentHeight in 1..95
         val d = ctx.resources.displayMetrics.density
+        val isLandscape = ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val curW = if (isLandscape) maxW else minW
         val curH = if (isLandscape) minH else maxH
-        val wDp = if (curW > 0) curW else 160
-        val hDp = if (curH > 0) curH else 100
+        val wDp = if (curW > 0) curW else if (maxW > 0) maxW else if (minW > 0) minW else 160
+        val hDp = if (curH > 0) curH else if (maxH > 0) maxH else if (minH > 0) minH else 100
         val padPx = (8 * d).toInt()
         val innerW = ((wDp * d).toInt() - padPx * 2).coerceAtLeast(60)
         val innerH = ((hDp * d).toInt() - padPx * 2).coerceAtLeast(60)
