@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_glass" android:clipToOutline="true">
+    android:background="@drawable/bg_widget_glass" android:clipToOutline="true" android:padding="4dp">
             <ImageView
                 android:id="@+id/root_wall_bg"
                 android:layout_width="match_parent"
@@ -21,5 +21,5 @@
                 android:contentDescription="@null" android:scaleType="fitXY"/>
 
     <ImageView android:id="@+id/avatar" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="fitCenter" android:background="@android:color/transparent" android:contentDescription="Avatar" android:layout_margin="4dp"/>
+        android:scaleType="centerCrop" android:background="@drawable/bg_avatar" android:contentDescription="Avatar" android:layout_margin="4dp" android:clipToOutline="true"/>
 </FrameLayout>

@@ -58,41 +58,22 @@ object HudBgManager {
         val src = getSourceBitmap(ctx) ?: return null
         renderCache?.let { if (!it.isRecycled) return it }
         val (x, y, zoom) = getTransform(ctx)
-        val targetW = 1200
-        val targetH = 480
-        val targetRatio = targetW.toFloat() / targetH
+        val size = 1024
+        val targetRatio = 1f
         val z = (zoom / 100f).coerceIn(1f, 3f)
-
-        var cropW: Float
-        var cropH: Float
-        if (src.width.toFloat() / src.height > targetRatio) {
-            cropH = src.height / z
-            cropW = cropH * targetRatio
-            if (cropW > src.width) { cropW = src.width.toFloat(); cropH = cropW / targetRatio }
-        } else {
-            cropW = src.width / z
-            cropH = cropW / targetRatio
-            if (cropH > src.height) { cropH = src.height.toFloat(); cropW = cropH * targetRatio }
-        }
-        val halfW = cropW / 2f
-        val halfH = cropH / 2f
-        val minCx = if (src.width > cropW) halfW / src.width else 0.5f
-        val maxCx = if (src.width > cropW) 1f - halfW / src.width else 0.5f
-        val minCy = if (src.height > cropH) halfH / src.height else 0.5f
-        val maxCy = if (src.height > cropH) 1f - halfH / src.height else 0.5f
-        val clampedCx = (x / 100f).coerceIn(minCx, maxCx)
-        val clampedCy = (y / 100f).coerceIn(minCy, maxCy)
-        val left = (clampedCx * src.width - halfW).coerceIn(0f, src.width - cropW)
-        val top = (clampedCy * src.height - halfH).coerceIn(0f, src.height - cropH)
-
-        val out = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
-        c.drawBitmap(
-            src,
-            Rect(left.toInt(), top.toInt(), (left + cropW).toInt().coerceAtMost(src.width), (top + cropH).toInt().coerceAtMost(src.height)),
-            Rect(0, 0, targetW, targetH),
-            Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
-        )
+        val baseCover = maxOf(size.toFloat() / src.width, size.toFloat() / src.height) * z
+        val scaledW = src.width * baseCover
+        val scaledH = src.height * baseCover
+        val px = (x / 100f).coerceIn(-1f, 1f)
+        val py = (y / 100f).coerceIn(-1f, 1f)
+        val dx = (size - scaledW) / 2f + px * ((scaledW - size) / 2f)
+        val dy = (size - scaledH) / 2f + py * ((scaledH - size) / 2f)
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val matrix = android.graphics.Matrix()
+        matrix.setScale(baseCover, baseCover)
+        matrix.postTranslate(dx, dy)
+        canvas.drawBitmap(src, matrix, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
         renderCache = out
         return out
     }
@@ -112,7 +93,7 @@ object HudBgManager {
         val src = getBitmap(ctx) ?: return null
         val w = src.width
         val h = src.height
-        val radius = minOf(w, h) * 0.12f
+        val radius = minOf(w, h) * 0.16f
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -122,7 +103,35 @@ object HudBgManager {
     }
 
     fun getRoundedBitmapForSize(ctx: Context, w: Int, h: Int): Bitmap? {
-        // Pakai bitmap asli 1200x480 (cover 2.5:1) lalu bungkus rounded; widget akan fitXY/fitCenter
-        return getRoundedBitmap(ctx)
+        val src = getSourceBitmap(ctx) ?: return null
+        val tw = maxOf(1, w)
+        val th = maxOf(1, h)
+        val (x, y, zoom) = getTransform(ctx)
+        val z = (zoom / 100f).coerceIn(1f, 3f)
+        val baseCover = maxOf(tw.toFloat() / src.width, th.toFloat() / src.height) * z
+        val scaledW = src.width * baseCover
+        val scaledH = src.height * baseCover
+        val px = (x / 100f).coerceIn(-1f, 1f)
+        val py = (y / 100f).coerceIn(-1f, 1f)
+        val dx = (tw - scaledW) / 2f + px * ((scaledW - tw) / 2f)
+        val dy = (th - scaledH) / 2f + py * ((scaledH - th) / 2f)
+        val out = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val matrix = android.graphics.Matrix()
+        matrix.setScale(baseCover, baseCover)
+        matrix.postTranslate(dx, dy)
+        canvas.drawBitmap(src, matrix, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+
+        val dimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        dimPaint.color = 0x4D000000
+        canvas.drawRect(0f, 0f, tw.toFloat(), th.toFloat(), dimPaint)
+
+        val radius = minOf(tw, th) * 0.16f
+        val rounded = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888)
+        val c2 = Canvas(rounded)
+        val p2 = Paint(Paint.ANTI_ALIAS_FLAG)
+        p2.shader = android.graphics.BitmapShader(out, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)
+        c2.drawRoundRect(android.graphics.RectF(0f, 0f, tw.toFloat(), th.toFloat()), radius, radius, p2)
+        return rounded
     }
 }

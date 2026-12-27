@@ -181,10 +181,16 @@ object WidgetUpdater {
             val currentHeight = if (isLandscape) minH else maxH
             val compact = currentHeight in 1..95
             val d = ctx.resources.displayMetrics.density
-            val curW = if (isLandscape) maxW else minW
-            val curH = if (isLandscape) minH else maxH
-            val wPx = ((if (curW > 0) curW else minW.coerceAtLeast(120)) * d).toInt().coerceIn(80, 1600)
-            val hPx = ((if (curH > 0) curH else maxH.coerceAtLeast(120)) * d).toInt().coerceIn(80, 1600)
+            var wDp = if (minW > 0) minW else if (maxW > 0) maxW else 120
+            var hDp = if (maxH > 0) maxH else if (minH > 0) minH else 60
+            if (wDp <= 0) wDp = 120
+            if (hDp <= 0) hDp = 60
+            val rawRatio = wDp.toFloat() / hDp.toFloat()
+            val candidates = floatArrayOf(0.5f, 0.75f, 1f, 1.5f, 2f, 3f, 4f)
+            val snapRatio = candidates.minByOrNull { kotlin.math.abs(it - rawRatio) } ?: 1f
+            val base = 720
+            val wPx = (base * kotlin.math.max(1f, snapRatio)).toInt().coerceIn(120, 1600)
+            val hPx = if (snapRatio >= 1f) base else (base / snapRatio).toInt().coerceIn(120, 1600)
             val v = RemoteViews(ctx.packageName, layoutId)
             build(v, compact, wPx, hPx)
             mgr.updateAppWidget(id, v)
@@ -486,9 +492,8 @@ object WidgetUpdater {
 }
 
 private fun renderAvatarProfile(ctx: android.content.Context, profile: String): android.graphics.Bitmap? {
-    val radius = 20f * ctx.resources.displayMetrics.density
     return try {
-        AvatarProfileStore.renderAvatar(ctx, profile, 512, 512, radius)
+        AvatarProfileStore.renderAvatar(ctx, profile, 512, 512, 512f * 0.18f)
     } catch (_: Throwable) {
         null
     }

@@ -120,6 +120,7 @@ object AvatarProfileStore {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         canvas.drawBitmap(src, matrix, paint)
 
-        return if (roundRadius > 0f) roundBitmap(out, roundRadius) else out
+        val r = if (roundRadius > 0f) maxOf(roundRadius, minOf(w, h) * 0.18f) else 0f
+        return if (r > 0f) roundBitmap(out, r) else out
     }
 }
