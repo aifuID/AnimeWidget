@@ -100,21 +100,26 @@ object AvatarProfileStore {
         val src = loadSourceBitmap(ctx, profile) ?: return null
         val w = max(1, targetW); val h = max(1, targetH)
         val p = normalizeProfile(profile)
-        val (cx, cy, z) = getTransform(ctx, p)
-        val baseCover = max(w.toFloat() / src.width, h.toFloat() / src.height)
-        val userZoom = (z / 100f).coerceIn(MIN_ZOOM, MAX_ZOOM)
-        val scale = baseCover * userZoom
-        val scaledW = src.width * scale; val scaledH = src.height * scale
-        val px = ((cx - 50) / 50f).coerceIn(-1f, 1f)
-        val py = ((cy - 50) / 50f).coerceIn(-1f, 1f)
-        val overflowX = max(0f, (scaledW - w) / 2f)
-        val overflowY = max(0f, (scaledH - h) / 2f)
-        val dx = (w - scaledW) / 2f + px * overflowX
-        val dy = (h - scaledH) / 2f + py * overflowY
+        val (cxPct, cyPct, zPct) = getTransform(ctx, p)
+        val ratio = w.toFloat() / h.toFloat()
+        val z = (zPct / 100f).coerceIn(MIN_ZOOM, MAX_ZOOM)
+        val sw = src.width.toFloat(); val sh = src.height.toFloat()
+        var cropW: Float; var cropH: Float
+        if (sw / sh > ratio) {
+            cropH = sh / z; cropW = cropH * ratio
+            if (cropW > sw) { cropW = sw; cropH = cropW / ratio }
+        } else {
+            cropW = sw / z; cropH = cropW / ratio
+            if (cropH > sh) { cropH = sh; cropW = cropH * ratio }
+        }
+        val halfW = cropW / 2f; val halfH = cropH / 2f
+        val cx = (cxPct / 100f).coerceIn(0f, 1f); val cy = (cyPct / 100f).coerceIn(0f, 1f)
+        val left = (cx * sw - halfW).coerceIn(0f, max(0f, sw - cropW))
+        val top = (cy * sh - halfH).coerceIn(0f, max(0f, sh - cropH))
+        val srcRect = Rect(left.toInt(), top.toInt(), (left + cropW).toInt().coerceAtMost(src.width), (top + cropH).toInt().coerceAtMost(src.height))
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        val matrix = Matrix(); matrix.setScale(scale, scale); matrix.postTranslate(dx, dy)
-        canvas.drawBitmap(src, matrix, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+        canvas.drawBitmap(src, srcRect, Rect(0, 0, w, h), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
         val r = if (roundRadius > 0f) max(roundRadius, minOf(w, h) * 0.18f) else 0f
         return if (r > 0f) roundBitmap(out, r) else out
     }

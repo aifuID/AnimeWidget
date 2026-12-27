@@ -76,21 +76,37 @@ object HudBgManager {
     private fun render(ctx: Context, src: Bitmap, w: Int, h: Int): Bitmap? {
         val tw = maxOf(1, w)
         val th = maxOf(1, h)
+        val ratio = tw.toFloat() / th.toFloat()
         val (x, y, zoom) = getTransform(ctx)
         val z = (zoom / 100f).coerceIn(1f, 4f)
-        val baseCover = maxOf(tw.toFloat() / src.width, th.toFloat() / src.height) * z
-        val scaledW = src.width * baseCover
-        val scaledH = src.height * baseCover
-        val px = ((x - 50) / 50f).coerceIn(-1f, 1f)
-        val py = ((y - 50) / 50f).coerceIn(-1f, 1f)
-        val dx = (tw - scaledW) / 2f + px * ((scaledW - tw) / 2f)
-        val dy = (th - scaledH) / 2f + py * ((scaledH - th) / 2f)
+        val sw = src.width.toFloat()
+        val sh = src.height.toFloat()
+        var cropW: Float
+        var cropH: Float
+        if (sw / sh > ratio) {
+            cropH = sh / z
+            cropW = cropH * ratio
+            if (cropW > sw) { cropW = sw; cropH = cropW / ratio }
+        } else {
+            cropW = sw / z
+            cropH = cropW / ratio
+            if (cropH > sh) { cropH = sh; cropW = cropH * ratio }
+        }
+        val halfW = cropW / 2f
+        val halfH = cropH / 2f
+        val cx = (x / 100f).coerceIn(0f, 1f)
+        val cy = (y / 100f).coerceIn(0f, 1f)
+        val left = (cx * sw - halfW).coerceIn(0f, (sw - cropW).coerceAtLeast(0f))
+        val top = (cy * sh - halfH).coerceIn(0f, (sh - cropH).coerceAtLeast(0f))
+        val srcRect = Rect(
+            left.toInt(),
+            top.toInt(),
+            (left + cropW).toInt().coerceAtMost(src.width),
+            (top + cropH).toInt().coerceAtMost(src.height)
+        )
         val out = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        val matrix = Matrix()
-        matrix.setScale(baseCover, baseCover)
-        matrix.postTranslate(dx, dy)
-        canvas.drawBitmap(src, matrix, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+        canvas.drawBitmap(src, srcRect, Rect(0, 0, tw, th), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
 
         val dimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         dimPaint.color = 0x4D000000
