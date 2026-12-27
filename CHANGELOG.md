@@ -38,4 +38,3 @@
 📄 Full notes: [`release-notes/v1.1.2.md`](release-notes/v1.1.2.md)
 
 ---
-

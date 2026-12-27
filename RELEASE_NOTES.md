@@ -35,7 +35,7 @@
   🔗 Commit: [`6a3a3cf`](https://github.com/aifuID/AnimeWidget/commit/6a3a3cf)
 
 - **🟢 124dp Compact BG + Dynamic Sync Dot + About Icons**  
-  Compact BG locked to 124dp; dynamic green sync dot (time / playing track); GitHub, DeepSeek & Telegram icons added.  
+  Compact BG locked to 124dp; dynamic green sync dot (time / playing track); GitHub, Gemini & Telegram icons added.  
   🔗 Commit: [`cccdbee`](https://github.com/aifuID/AnimeWidget/commit/cccdbee)
 
 - **⭕ Transparent Compact Root + Circular Play Button + HD Avatar**  
@@ -47,22 +47,3 @@
   🔗 Commit: [`1124c99`](https://github.com/aifuID/AnimeWidget/commit/1124c99)
 
 ---
-
-## 📦 Installation & OTA
-
-1. Download **`Anime-HUB-Widget.apk`** from the **Assets** section below.
-2. Install APK (direct update over older builds is supported with matching signature).
-3. Open app → grant **Notification Access** & **Bluetooth** (optional for TWS).
-4. Upload your Avatar & Custom Background Wallpaper.
-5. Place the widget on your home screen.
-6. Future updates: **Settings → Update OTA → Check OTA Update**.
-
----
-
-## 👑 Credits
-
-- **Founder / Lead Developer:** aifu-ID
-- **Developer / Maintainer:** aifu-ID
-- **AI Assistant / Co-developer:** DeepSeek
-- **GitHub:** [aifuID/AnimeWidget](https://github.com/aifuID/AnimeWidget)
-- **Telegram:** [t.me/FunArAi](https://t.me/FunArAi)
