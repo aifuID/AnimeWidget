@@ -19,7 +19,7 @@
             android:textColor="#938F99" android:textSize="11sp"/>
 
         <com.aifu.animewidget.CropTouchView android:id="@+id/hudBgPreview"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_width="match_parent" android:layout_height="240dp"
             android:layout_marginTop="10dp" android:background="#1D1B20"/>
 
         <Button android:id="@+id/btnHudBg" android:layout_width="match_parent"
