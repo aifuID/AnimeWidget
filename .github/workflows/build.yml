@@ -79,13 +79,19 @@ jobs:
           fi
 
           MODE="${INPUT_MODE:-auto}"
+          CORE_VER="${TAG#v}"
+          CORE_VER="${CORE_VER%%-*}"
+          DOT_COUNT=$(awk -F. '{print NF-1}' <<< "$CORE_VER")
+
           IS_PRE="false"
           if [ "$MODE" = "prerelease" ]; then
             IS_PRE="true"
           elif [ "$MODE" = "release" ]; then
             IS_PRE="false"
           else
-            if [[ "$TAG" =~ -(pre|rc|beta|alpha|dev)([.-]?[0-9]+)?$ ]] || [[ "$TAG" == *"pre"* ]] || [[ "$TAG" == *"rc"* ]]; then
+            # v1.0, v1.1, v1.2 (1 titik) -> Release (stable)
+            # v1.1.2, v1.1.3, v1.1.15 (>=2 titik) atau suffix pre/rc/beta/alpha -> Pre-release
+            if [ "$DOT_COUNT" -ge 2 ] || [[ "$TAG" =~ -(pre|rc|beta|alpha|dev)([.-]?[0-9]+)?$ ]] || [[ "$TAG" == *"pre"* ]] || [[ "$TAG" == *"rc"* ]]; then
               IS_PRE="true"
             fi
           fi
