@@ -88,22 +88,3 @@ Anime HUD Widget includes a built-in language switcher inside **Settings → Lan
 </table>
 
 ---
-
-## 🚀 Installation & OTA Guide
-
-1. Download **`Anime-HUB-Widget.apk`** from the **[Releases](https://github.com/aifuID/AnimeWidget/releases/latest)** tab.
-2. **Migrating from an older debug build?** Uninstall the old app first (signature changed to official release key), then install the new APK.
-3. Install the APK.
-4. Open the app → grant **Notification Access** & **Bluetooth** permission (optional, for TWS battery).
-5. Upload your **Avatar** & **Custom Background Wallpaper**.
-6. Add the **Anime HUD Widget** to your home screen.
-7. For future updates: open **Settings → Update OTA → Check OTA Update**. Updates install smoothly over the existing version without losing data.
-
----
-
-## 👑 Credits
-- **Founder / Lead Developer:** [aifu-ID](https://github.com/aifuID)
-- **Developer / Maintainer:** aifu-ID
-- **AI Assistant / Co-developer:** DeepSeek
-- **Repository:** [aifuID/AnimeWidget](https://github.com/aifuID/AnimeWidget)
-- **Telegram:** [t.me/FunArAi](https://t.me/FunArAi)
