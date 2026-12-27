@@ -10,7 +10,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 21
-        versionName = "1.1.15"
+        versionName = System.getenv("RELEASE_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.1.15"
     }
     signingConfigs {
         create("release") {

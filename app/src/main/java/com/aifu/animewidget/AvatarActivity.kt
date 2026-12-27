@@ -5,6 +5,7 @@ import android.widget.*
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.*
+import android.widget.Button
 
 class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
     private lateinit var avatarCrop: CropTouchView
@@ -13,7 +14,20 @@ class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) runIo({ AvatarProfileStore.saveFromUri(this, uri) }) {
-            refreshPreview(); WidgetUpdater.updateAllAsync(this, false); toast("Avatar saved")
+            findViewById<Button>(R.id.btnApplyAvatar)?.apply {
+            text = LangManager.t(this@AvatarActivity, "btn_apply_avatar").let {
+                if (it == "btn_apply_avatar") "Terapkan Avatar" else it
+            }
+            setOnClickListener {
+                val (cx, cy, z) = avatarCrop.getTransform()
+                AvatarProfileStore.setTransform(this@AvatarActivity, profile, cx, cy, z)
+                WidgetUpdater.updateAllAsync(this@AvatarActivity, false)
+                toast(LangManager.t(this@AvatarActivity, "avatar_applied").let {
+                    if (it == "avatar_applied") "Avatar diterapkan ke widget" else it
+                })
+            }
+        }
+        refreshPreview(); WidgetUpdater.updateAllAsync(this, false); toast("Avatar saved")
         }
     }
 
@@ -50,7 +64,6 @@ class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
 
     override fun onTransformFinished(cx: Int, cy: Int, zoom: Int) {
         AvatarProfileStore.setTransform(this, profile, cx, cy, zoom)
-        WidgetUpdater.updateAllAsync(this, false)
     }
 
     private fun refreshPreview() {

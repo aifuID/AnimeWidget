@@ -9,6 +9,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.URL
 import kotlin.math.max
+import android.graphics.Rect
 
 object AvatarProfileStore {
     const val PROFILE_HUD = "hud"
@@ -102,7 +103,7 @@ object AvatarProfileStore {
         val p = normalizeProfile(profile)
         val (cxPct, cyPct, zPct) = getTransform(ctx, p)
         val ratio = w.toFloat() / h.toFloat()
-        val z = (zPct / 100f).coerceIn(MIN_ZOOM, MAX_ZOOM)
+        val z = (zPct / 100f).coerceIn(1f, MAX_ZOOM)
         val sw = src.width.toFloat(); val sh = src.height.toFloat()
         var cropW: Float; var cropH: Float
         if (sw / sh > ratio) {

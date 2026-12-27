@@ -13,7 +13,7 @@ object LangManager {
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY, "en") ?: "en"
 
     fun setLang(ctx: Context, code: String) {
-        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(KEY, code).apply()
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(KEY, code).commit()
     }
 
     fun t(ctx: Context, key: String, vararg args: Any): String {

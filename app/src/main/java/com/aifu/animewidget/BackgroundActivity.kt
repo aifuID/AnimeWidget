@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import android.widget.Button
 
 class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
     private lateinit var cropView: CropTouchView
@@ -15,7 +16,20 @@ class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
     private val pickImage = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runIo({ HudBgManager.saveFromUri(this, uri) }) {
-                refreshPreview()
+                findViewById<Button>(R.id.btnApplyBg)?.apply {
+            text = LangManager.t(this@BackgroundActivity, "btn_apply_bg").let {
+                if (it == "btn_apply_bg") "Terapkan Wallpaper" else it
+            }
+            setOnClickListener {
+                val (cx, cy, z) = cropView.getTransform()
+                HudBgManager.setTransform(this@BackgroundActivity, cx, cy, z)
+                WidgetUpdater.updateAllAsync(this@BackgroundActivity, false)
+                toast(LangManager.t(this@BackgroundActivity, "bg_applied").let {
+                    if (it == "bg_applied") "Wallpaper diterapkan ke widget" else it
+                })
+            }
+        }
+        refreshPreview()
                 WidgetUpdater.updateAllAsync(this, false)
                 toast("Background saved")
             }
@@ -56,7 +70,6 @@ class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
 
     override fun onTransformFinished(cx: Int, cy: Int, zoom: Int) {
         HudBgManager.setTransform(this, cx, cy, zoom)
-        WidgetUpdater.updateAllAsync(this, false)
     }
 
     private fun refreshPreview() {

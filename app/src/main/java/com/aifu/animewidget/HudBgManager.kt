@@ -5,6 +5,8 @@ import android.graphics.*
 import android.net.Uri
 import java.io.File
 import java.io.FileOutputStream
+import android.graphics.Rect
+import kotlin.math.max
 
 object HudBgManager {
     private const val SRC = "hud_bg_src.png"
@@ -98,12 +100,11 @@ object HudBgManager {
         val cy = (y / 100f).coerceIn(0f, 1f)
         val left = (cx * sw - halfW).coerceIn(0f, (sw - cropW).coerceAtLeast(0f))
         val top = (cy * sh - halfH).coerceIn(0f, (sh - cropH).coerceAtLeast(0f))
-        val srcRect = Rect(
-            left.toInt(),
-            top.toInt(),
-            (left + cropW).toInt().coerceAtMost(src.width),
-            (top + cropH).toInt().coerceAtMost(src.height)
-        )
+        val l = left.toInt().coerceIn(0, max(0, src.width - 1))
+        val t = top.toInt().coerceIn(0, max(0, src.height - 1))
+        val r = (left + cropW).toInt().coerceIn(l + 1, src.width)
+        val b = (top + cropH).toInt().coerceIn(t + 1, src.height)
+        val srcRect = Rect(l, t, r, b)
         val out = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         canvas.drawBitmap(src, srcRect, Rect(0, 0, tw, th), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
