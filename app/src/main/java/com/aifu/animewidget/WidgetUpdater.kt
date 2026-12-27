@@ -159,9 +159,11 @@ object WidgetUpdater {
             v.setViewVisibility(R.id.root_wall_bg, View.VISIBLE)
             v.setImageViewBitmap(R.id.root_wall_bg, bg)
             v.setViewVisibility(R.id.root_dim, View.GONE)
+            try { v.setViewVisibility(R.id.root_glass, View.GONE) } catch (_: Throwable) {}
         } else {
             v.setViewVisibility(R.id.root_wall_bg, View.GONE)
             v.setViewVisibility(R.id.root_dim, View.GONE)
+            try { v.setViewVisibility(R.id.root_glass, View.VISIBLE) } catch (_: Throwable) {}
         }
     }
 
