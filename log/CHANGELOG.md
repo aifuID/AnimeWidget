@@ -2,6 +2,20 @@
 
 All versions stacked chronologically (newest on top). Previous versions are kept intact.
 
+## v1.1.11 (Pre-release)
+- **Avatar Fix (Full HUD + Avatar Box)**:
+  - All avatar `ImageView`s use `fitCenter` with rounded 512×512 output.
+  - `AvatarProfileStore.renderAvatar` now reads transform (`cx/cy/z`) with clamped pan & min zoom 100% (resets broken legacy zoom values).
+  - Avatar Box remains locked to 2×1 / 1×2 target cells + resizable.
+- **Custom Background Wallpaper Rounded on ALL Widgets**:
+  - `HudBgManager.getRoundedBitmapForSize(ctx, w, h)` renders wallpaper per actual widget size (no more stretching on 1×1 / 2×1 / 1×2 / 2×2).
+  - Rounded corners baked into bitmap (radius 12% of min side) + dim overlay baked (replaces unreliable `clipToOutline` / `root_dim`).
+  - Root padding moved off root container so wallpaper is full-bleed edge-to-edge.
+- **2 Independent Avatar Settings**: Avatar (Full HUD) & Avatar Box (Only) remain separate profiles.
+- **Version Bump**: `versionName = 1.1.11`, `versionCode = 17`.
+
+---
+
 ## v1.1.10 (Pre-release)
 - **Avatar Fill Fix (Full HUD & Avatar Box)**:
   - All widget avatar `ImageView`s now use `centerCrop` so images fill the widget slot (no side/top/bottom gaps on 2×1 & 1×2, no stretching).
