@@ -16,3 +16,4 @@ keystore.b64
 # Local helper scripts
 banner_tmp/
 make_banner*.py
+build_output.log

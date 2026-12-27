@@ -180,12 +180,11 @@ object WidgetUpdater {
             val maxW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
             val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
             val maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-            val currentHeight = if (isLandscape) minH else maxH
-            val compact = currentHeight in 1..95
-        val d = ctx.resources.displayMetrics.density
-        val isLandscape = ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val curW = if (isLandscape) maxW else minW
-        val curH = if (isLandscape) minH else maxH
+            val isLandscape = ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            val curW = if (isLandscape) maxW else minW
+            val curH = if (isLandscape) minH else maxH
+            val compact = curH in 1..95
+            val d = ctx.resources.displayMetrics.density
         val wDp = if (curW > 0) curW else if (maxW > 0) maxW else if (minW > 0) minW else 160
         val hDp = if (curH > 0) curH else if (maxH > 0) maxH else if (minH > 0) minH else 100
         val padPx = (8 * d).toInt()
