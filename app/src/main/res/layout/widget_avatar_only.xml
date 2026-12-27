@@ -6,8 +6,8 @@
                 android:id="@+id/root_wall_bg"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_margin="-8dp"
-                android:scaleType="centerCrop"
+                android:layout_margin="0dp"
+                android:scaleType="fitXY"
                 android:visibility="gone"
                 android:contentDescription="@null"/>
 
@@ -15,11 +15,11 @@
                 android:id="@+id/root_dim"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_margin="-8dp"
-                android:background="#4D000000"
+                android:layout_margin="0dp"
+                android:background="@drawable/bg_widget_dim_round"
                 android:visibility="gone"
-                android:contentDescription="@null"/>
+                android:contentDescription="@null" android:scaleType="fitXY"/>
 
     <ImageView android:id="@+id/avatar" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="centerCrop" android:background="@android:color/transparent" android:contentDescription="Avatar"/>
+        android:scaleType="fitCenter" android:background="@android:color/transparent" android:contentDescription="Avatar"/>
 </FrameLayout>

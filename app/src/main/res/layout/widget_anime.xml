@@ -10,7 +10,7 @@
         android:id="@+id/root_wall_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="centerCrop"
+        android:scaleType="fitXY"
         android:visibility="gone"
         android:contentDescription="@null"/>
 
@@ -18,8 +18,8 @@
         android:id="@+id/root_dim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#4D000000"
-        android:contentDescription="@null"/>
+        android:background="@drawable/bg_widget_dim_round"
+        android:contentDescription="@null" android:scaleType="fitXY"/>
 
     <LinearLayout
         android:id="@+id/content_wrap"
@@ -73,7 +73,7 @@
                         android:layout_height="116dp"
                         android:layout_gravity="center_vertical"
                         android:background="@drawable/bg_avatar"
-                        android:scaleType="centerCrop"
+                        android:scaleType="fitCenter"
                         android:contentDescription="Avatar"/>
 
                     <LinearLayout
