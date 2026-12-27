@@ -51,7 +51,7 @@ class CropTouchView @JvmOverloads constructor(
     private val scaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
         override fun onScale(detector: ScaleGestureDetector): Boolean {
             val bmp = src ?: return false
-            zoomPercent = (zoomPercent * detector.scaleFactor).coerceIn(40f, 450f)
+            zoomPercent = (zoomPercent * detector.scaleFactor).coerceIn(100f, 450f)
             clampCenter(bmp)
             invalidate()
             notifyChanged()
@@ -69,7 +69,7 @@ class CropTouchView @JvmOverloads constructor(
         src = bmp
         cx = (xPercent / 100f).coerceIn(0f, 1f)
         cy = (yPercent / 100f).coerceIn(0f, 1f)
-        zoomPercent = zoom.coerceIn(40, 450).toFloat()
+        zoomPercent = zoom.coerceIn(100, 450).toFloat()
         bmp?.let { clampCenter(it) }
         invalidate()
     }
