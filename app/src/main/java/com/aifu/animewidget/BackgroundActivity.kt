@@ -1,8 +1,7 @@
 package com.aifu.animewidget
 
-import android.net.Uri
 import android.os.Bundle
-import android.widget.Button
+import android.view.View
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,13 +30,11 @@ class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
         cropView.setAspectRatio(2.5f)
         cropView.listener = this
 
-        findViewById<Button>(R.id.btnBack).setOnClickListener { finish() }
-
-        findViewById<Button>(R.id.btnHudBg).setOnClickListener {
+        findViewById<View>(R.id.btnBack)?.setOnClickListener { finish() }
+        findViewById<View>(R.id.btnHudBg)?.setOnClickListener {
             pickImage.launch(arrayOf("image/*"))
         }
-
-        findViewById<Button>(R.id.btnHudBgClear).setOnClickListener {
+        findViewById<View>(R.id.btnHudBgClear)?.setOnClickListener {
             HudBgManager.clear(this)
             refreshPreview()
             WidgetUpdater.updateAllAsync(this, false)
@@ -64,7 +61,10 @@ class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
     private fun refreshPreview() {
         val bmp = HudBgManager.getSourceBitmap(this)
         val (x, y, z) = HudBgManager.getTransform(this)
-        cropView.setBitmap(bmp, x, y, z)
+        try {
+            if (bmp != null) cropView.setBitmap(bmp, x, y, z)
+            else cropView.setBitmap(null, x, y, z)
+        } catch (_: Throwable) {}
     }
 
     private fun runIo(work: () -> Unit, then: () -> Unit) {
