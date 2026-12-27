@@ -180,8 +180,13 @@ object WidgetUpdater {
             val isLandscape = maxW > minW && minW > 0
             val currentHeight = if (isLandscape) minH else maxH
             val compact = currentHeight in 1..95
+            val d = ctx.resources.displayMetrics.density
+            val curW = if (isLandscape) maxW else minW
+            val curH = if (isLandscape) minH else maxH
+            val wPx = ((if (curW > 0) curW else minW.coerceAtLeast(120)) * d).toInt().coerceIn(80, 1600)
+            val hPx = ((if (curH > 0) curH else maxH.coerceAtLeast(120)) * d).toInt().coerceIn(80, 1600)
             val v = RemoteViews(ctx.packageName, layoutId)
-            build(v, compact)
+            build(v, compact, wPx, hPx)
             mgr.updateAppWidget(id, v)
         }
     }
