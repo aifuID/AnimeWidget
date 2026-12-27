@@ -2,6 +2,21 @@
 
 All versions stacked chronologically (newest on top). Previous versions are kept intact.
 
+## v1.1.13 (Pre-release)
+- **Avatar Box Fully Removed**:
+  - `AvatarOnlyWidgetProvider` removed from AndroidManifest; existing widget on home screen must be removed manually once.
+- **Avatar Full HUD & Avatar+Clock Fixed**:
+  - Avatar `ImageView` uses `centerCrop` + `bg_avatar` rounded + `clipToOutline`.
+  - Rendered avatar bitmap uses 18% corner radius (baked), so no top/bottom dark gap or clipping.
+- **Custom Background Wallpaper Per-Ratio (No Stretch)**:
+  - Background rendered per snapped widget ratio (0.5 / 0.75 / 1 / 1.5 / 2 / 3 / 4) with cover crop, rounded 16% corners, dim baked.
+  - Preview screen no longer locked to 2.5:1 — free pan/zoom for any ratio.
+- **Widget Spacing**:
+  - Root `widget_root` padding set to 4dp on all widgets for cleaner separation between widgets on home screen.
+- **Version Bump**: `versionName = 1.1.13`, `versionCode = 19`.
+
+---
+
 ## v1.1.12 (Pre-release)
 - **Avatar Simplified**:
   - Removed Avatar Box (Only) menu & separate profile from Settings; single Avatar menu now controls all avatar widgets.
