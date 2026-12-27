@@ -49,6 +49,9 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -o pipefail
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            export RELEASE_VERSION_NAME="${{ github.ref_name#v }}"
+          fi
           gradle assembleRelease --no-daemon 2>&1 | tee build_output.log
 
       - name: Rename APK to Anime-HUB-Widget.apk
