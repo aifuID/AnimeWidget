@@ -149,15 +149,16 @@ object AvatarProfileStore {
         val h = max(1, targetH)
         val p = normalizeProfile(profile)
 
+        val (cx, cy, z) = getTransform(ctx, p)
         val baseCover = max(w.toFloat() / src.width, h.toFloat() / src.height)
-        val userZoom = getZoom(ctx, p).coerceIn(MIN_ZOOM, MAX_ZOOM)
+        val userZoom = (z / 100f).coerceIn(MIN_ZOOM, MAX_ZOOM)
         val scale = baseCover * userZoom
 
         val scaledW = src.width * scale
         val scaledH = src.height * scale
 
-        val px = getPanX(ctx, p).coerceIn(-1f, 1f)
-        val py = getPanY(ctx, p).coerceIn(-1f, 1f)
+        val px = (cx / 100f).coerceIn(-1f, 1f)
+        val py = (cy / 100f).coerceIn(-1f, 1f)
 
         val maxShiftX = (scaledW - w) / 2f
         val maxShiftY = (scaledH - h) / 2f

@@ -4,8 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget_glass"
-    android:clipToOutline="true"
-    android:padding="6dp">
+    android:clipToOutline="true">
 
     <ImageView
         android:id="@+id/root_wall_bg"
@@ -29,7 +28,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal"
-        android:baselineAligned="false">
+        android:baselineAligned="false" android:padding="6dp">
 
         <FrameLayout
             android:id="@+id/qs_media_box"

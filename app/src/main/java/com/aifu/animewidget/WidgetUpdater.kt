@@ -152,12 +152,13 @@ object WidgetUpdater {
         }
     }
 
-    private fun applyCustomBg(ctx: Context, v: RemoteViews) {
-        val bg = HudBgManager.getRoundedBitmap(ctx)
+    private fun applyCustomBg(ctx: Context, v: RemoteViews, wPx: Int = 0, hPx: Int = 0) {
+        val bg = if (wPx > 0 && hPx > 0) HudBgManager.getRoundedBitmapForSize(ctx, wPx, hPx)
+                 else HudBgManager.getRoundedBitmap(ctx)
         if (bg != null) {
             v.setViewVisibility(R.id.root_wall_bg, View.VISIBLE)
             v.setImageViewBitmap(R.id.root_wall_bg, bg)
-            v.setViewVisibility(R.id.root_dim, View.VISIBLE)
+            v.setViewVisibility(R.id.root_dim, View.GONE)
         } else {
             v.setViewVisibility(R.id.root_wall_bg, View.GONE)
             v.setViewVisibility(R.id.root_dim, View.GONE)
@@ -166,7 +167,7 @@ object WidgetUpdater {
 
     private fun dp(ctx: Context, v: Int): Int = (ctx.resources.displayMetrics.density * v).toInt()
 
-    private fun updateWidgets(ctx: Context, provider: Class<*>, layoutId: Int, build: (RemoteViews, Boolean) -> Unit) {
+    private fun updateWidgets(ctx: Context, provider: Class<*>, layoutId: Int, build: (RemoteViews, Boolean, Int, Int) -> Unit) {
         val mgr = AppWidgetManager.getInstance(ctx) ?: return
         val ids = mgr.getAppWidgetIds(ComponentName(ctx, provider))
         if (ids == null || ids.isEmpty()) return
@@ -202,7 +203,7 @@ object WidgetUpdater {
         val w = WeatherFetcher.get(ctx)
         val tws = TwsBatteryReader.get(ctx)
 
-        updateWidgets(ctx, HudWidgetProvider::class.java, R.layout.widget_anime) { v, compact ->
+        updateWidgets(ctx, HudWidgetProvider::class.java, R.layout.widget_anime) { v, compact, wPx, hPx ->
             if (showMedia) {
                 v.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.bg_widget_glass)
                 v.setViewPadding(R.id.content_wrap, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
@@ -255,8 +256,8 @@ object WidgetUpdater {
     private fun buildHudMediaBox(ctx: Context) {
         val w = WeatherFetcher.get(ctx)
         val tws = TwsBatteryReader.get(ctx)
-        updateWidgets(ctx, HudMediaBoxWidgetProvider::class.java, R.layout.widget_hud_media_box) { v, compact ->
-            applyCustomBg(ctx, v)
+        updateWidgets(ctx, HudMediaBoxWidgetProvider::class.java, R.layout.widget_hud_media_box) { v, compact, wPx, hPx ->
+            applyCustomBg(ctx, v, wPx, hPx)
             populateQsMediaBox(ctx, v, 90)
             v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
             populateWeather(ctx, v, w)
@@ -268,8 +269,8 @@ object WidgetUpdater {
 
     private fun buildAvatarClock(ctx: Context) {
         val w = WeatherFetcher.get(ctx)
-        updateWidgets(ctx, AvatarClockWidgetProvider::class.java, R.layout.widget_avatar_clock) { v, compact ->
-            applyCustomBg(ctx, v)
+        updateWidgets(ctx, AvatarClockWidgetProvider::class.java, R.layout.widget_avatar_clock) { v, compact, wPx, hPx ->
+            applyCustomBg(ctx, v, wPx, hPx)
             v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
             v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
             setSyncStatus(ctx, v, w)
@@ -279,8 +280,8 @@ object WidgetUpdater {
     }
 
     private fun buildAvatarOnly(ctx: Context) {
-        updateWidgets(ctx, AvatarOnlyWidgetProvider::class.java, R.layout.widget_avatar_only) { v, compact ->
-            applyCustomBg(ctx, v)
+        updateWidgets(ctx, AvatarOnlyWidgetProvider::class.java, R.layout.widget_avatar_only) { v, compact, wPx, hPx ->
+            applyCustomBg(ctx, v, wPx, hPx)
             v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_ONLY) ?: renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
             v.setOnClickPendingIntent(R.id.avatar, activityPi(ctx, 41))
         }
@@ -288,8 +289,8 @@ object WidgetUpdater {
 
     private fun buildWeatherOnly(ctx: Context) {
         val w = WeatherFetcher.get(ctx)
-        updateWidgets(ctx, WeatherWidgetProvider::class.java, R.layout.widget_weather_only) { v, compact ->
-            applyCustomBg(ctx, v)
+        updateWidgets(ctx, WeatherWidgetProvider::class.java, R.layout.widget_weather_only) { v, compact, wPx, hPx ->
+            applyCustomBg(ctx, v, wPx, hPx)
             populateWeather(ctx, v, w)
             v.setOnClickPendingIntent(R.id.weather_card, broadcastPi(ctx, "com.aifu.animewidget.REFRESH_WEATHER", 51))
         }
@@ -297,23 +298,23 @@ object WidgetUpdater {
 
     private fun buildTwsOnly(ctx: Context) {
         val tws = TwsBatteryReader.get(ctx)
-        updateWidgets(ctx, TwsWidgetProvider::class.java, R.layout.widget_tws_only) { v, compact ->
-            applyCustomBg(ctx, v)
+        updateWidgets(ctx, TwsWidgetProvider::class.java, R.layout.widget_tws_only) { v, compact, wPx, hPx ->
+            applyCustomBg(ctx, v, wPx, hPx)
             populateTws(ctx, v, tws)
             v.setOnClickPendingIntent(R.id.tws_card, activityPi(ctx, 55))
         }
     }
 
     private fun buildMediaOnly(ctx: Context) {
-        updateWidgets(ctx, MediaWidgetProvider::class.java, R.layout.widget_media_only) { v, compact ->
-            applyCustomBg(ctx, v)
+        updateWidgets(ctx, MediaWidgetProvider::class.java, R.layout.widget_media_only) { v, compact, wPx, hPx ->
+            applyCustomBg(ctx, v, wPx, hPx)
             populateMedia(ctx, v, 60, compact)
         }
     }
 
     private fun buildMediaBox(ctx: Context) {
-        updateWidgets(ctx, MediaBoxWidgetProvider::class.java, R.layout.widget_media_box) { v, compact ->
-            applyCustomBg(ctx, v)
+        updateWidgets(ctx, MediaBoxWidgetProvider::class.java, R.layout.widget_media_box) { v, compact, wPx, hPx ->
+            applyCustomBg(ctx, v, wPx, hPx)
             populateQsMediaBox(ctx, v, 80)
         }
     }
