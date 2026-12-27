@@ -233,7 +233,7 @@ object WidgetUpdater {
                 }
             }
 
-            v.setImageViewBitmap(R.id.avatar, AvatarManager.getAvatarBitmap(ctx))
+            v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
             v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
             populateWeather(ctx, v, w)
             populateTws(ctx, v, tws)
@@ -270,7 +270,7 @@ object WidgetUpdater {
         val w = WeatherFetcher.get(ctx)
         updateWidgets(ctx, AvatarClockWidgetProvider::class.java, R.layout.widget_avatar_clock) { v, compact ->
             applyCustomBg(ctx, v)
-            v.setImageViewBitmap(R.id.avatar, AvatarManager.getAvatarBitmap(ctx))
+            v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
             v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
             setSyncStatus(ctx, v, w)
             v.setOnClickPendingIntent(R.id.avatar, activityPi(ctx, 31))
@@ -281,7 +281,7 @@ object WidgetUpdater {
     private fun buildAvatarOnly(ctx: Context) {
         updateWidgets(ctx, AvatarOnlyWidgetProvider::class.java, R.layout.widget_avatar_only) { v, compact ->
             applyCustomBg(ctx, v)
-            v.setImageViewBitmap(R.id.avatar, AvatarManager.getAvatarBitmap(ctx))
+            v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_ONLY) ?: renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
             v.setOnClickPendingIntent(R.id.avatar, activityPi(ctx, 41))
         }
     }
@@ -476,5 +476,14 @@ object WidgetUpdater {
     private fun broadcastPi(ctx: Context, action: String, req: Int): PendingIntent {
         val i = Intent(ctx, MediaControlReceiver::class.java).setAction(action)
         return PendingIntent.getBroadcast(ctx, req, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+}
+
+private fun renderAvatarProfile(ctx: android.content.Context, profile: String): android.graphics.Bitmap? {
+    val radius = 20f * ctx.resources.displayMetrics.density
+    return try {
+        AvatarProfileStore.renderAvatar(ctx, profile, 512, 512, radius)
+    } catch (_: Throwable) {
+        null
     }
 }

@@ -62,6 +62,11 @@ object AvatarProfileStore {
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { return it }
             } catch (_: Throwable) {}
         }
+        if (p == PROFILE_HUD) {
+            try {
+                (AvatarManager.getSourceBitmap(ctx) ?: AvatarManager.getAvatarBitmap(ctx))?.let { return it }
+            } catch (_: Throwable) {}
+        }
         return null
     }
 
