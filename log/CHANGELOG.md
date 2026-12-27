@@ -2,6 +2,20 @@
 
 All versions stacked chronologically (newest on top). Previous versions are kept intact.
 
+## v1.1.15 (Pre-release)
+- **Avatar**:
+  - Pan now uses 0–100 with center 50 (`(cx-50)/50`), can drag left/right/up/down.
+  - `fitCenter` + rounded bitmap 18% (no clipToOutline), zoom min 100%.
+- **Custom Background Wallpaper (CBW)**:
+  - Orientation detection fixed (`Configuration.ORIENTATION_LANDSCAPE`) → live ratio no longer crazy.
+  - Render uses exact widget inner size (minus 8dp) with cover + rounded 16% + dim baked.
+  - `root_wall_bg` uses `fitXY` → rounded corners visible on all widgets, no stretch.
+  - Pan uses center 50, can drag left/right/up/down.
+  - Preview height 240dp, ratio follows live Full HUD ratio.
+- **Version Bump**: `versionName = 1.1.15`, `versionCode = 21`.
+
+---
+
 ## v1.1.14 (Pre-release)
 - **Custom Background Wallpaper (No Stretch)**:
   - Renders using exact live widget dimensions from `AppWidgetManager` (min/max dp) minus 8dp padding — no guessed snap ratios.
