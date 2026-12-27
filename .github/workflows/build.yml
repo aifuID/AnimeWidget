@@ -109,7 +109,36 @@ jobs:
           if [ -f "release-notes/${TAG}.md" ]; then
             cp "release-notes/${TAG}.md" RELEASE_NOTES_CURRENT.md
           else
-            cp "RELEASE_NOTES.md" RELEASE_NOTES_CURRENT.md
+            if [ -f "$(git rev-parse --git-dir)/shallow" ]; then
+              git fetch --unshallow --tags --force 2>/dev/null || git fetch --tags --force 2>/dev/null || true
+            else
+              git fetch --tags --force 2>/dev/null || true
+            fi
+            TARGET_REF="$TAG"
+            git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null 2>&1 || TARGET_REF="HEAD"
+            PREV_TAG="$(git describe --tags --abbrev=0 "${TARGET_REF}^" 2>/dev/null || true)"
+            {
+              echo "## Anime HUB Widget ${TAG}"
+              echo ""
+              echo "- **Channel:** \`${CHANNEL}\`"
+              echo "- **Commit:** \`$(git rev-parse --short "$TARGET_REF")\`"
+              echo ""
+              echo "### Changelog"
+              if [ -n "$PREV_TAG" ]; then
+                CHANGES="$(git log --no-merges --pretty=format:'- %s (`%h`)' "${PREV_TAG}..${TARGET_REF}")"
+                if [ -n "$CHANGES" ]; then
+                  printf '%s\n' "$CHANGES"
+                else
+                  git log -n 10 --no-merges --pretty=format:'- %s (`%h`)' "$TARGET_REF"
+                  echo ""
+                fi
+                echo ""
+                echo "**Full Changelog:** https://github.com/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${TAG}"
+              else
+                git log -n 15 --no-merges --pretty=format:'- %s (`%h`)' "$TARGET_REF"
+                echo ""
+              fi
+            } > RELEASE_NOTES_CURRENT.md
           fi
 
           echo "is_tag=true" >> "$GITHUB_OUTPUT"
