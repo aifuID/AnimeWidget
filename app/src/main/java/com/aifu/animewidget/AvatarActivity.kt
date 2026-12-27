@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.*
 
-class AvatarActivity : ComponentActivity() {
+class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
     private lateinit var avatarCrop: CropTouchView
     private lateinit var urlInput: EditText
     private val profile = AvatarProfileStore.PROFILE_HUD
@@ -26,6 +26,7 @@ class AvatarActivity : ComponentActivity() {
         avatarCrop = findViewById(R.id.avatarCrop)
         urlInput = findViewById(R.id.urlInput)
         avatarCrop.setAspectRatio(1f)
+        avatarCrop.listener = this
 
         findViewById<TextView>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<Button>(R.id.btnGallery).setOnClickListener {
@@ -43,9 +44,19 @@ class AvatarActivity : ComponentActivity() {
 
     override fun onResume() { super.onResume(); refreshPreview() }
 
+    override fun onTransformChanged(cx: Int, cy: Int, zoom: Int) {
+        AvatarProfileStore.setTransform(this, profile, cx, cy, zoom)
+    }
+
+    override fun onTransformFinished(cx: Int, cy: Int, zoom: Int) {
+        AvatarProfileStore.setTransform(this, profile, cx, cy, zoom)
+        WidgetUpdater.updateAllAsync(this, false)
+    }
+
     private fun refreshPreview() {
         val b = AvatarProfileStore.loadSourceBitmap(this, profile)
-        avatarCrop.setBitmap(b, 0, 0, 100)
+        val (x, y, z) = AvatarProfileStore.getTransform(this, profile)
+        avatarCrop.setBitmap(b, x, y, z)
     }
 
     private fun <T> runIo(work: () -> T, then: (T?) -> Unit) {

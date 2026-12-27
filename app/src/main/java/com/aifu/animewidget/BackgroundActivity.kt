@@ -27,7 +27,11 @@ class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
         setContentView(R.layout.activity_background)
 
         cropView = findViewById(R.id.hudBgPreview)
-        cropView.setAspectRatio(2.5f)
+        val live = getSharedPreferences("live_widget_size", 0)
+        val ratio = live.getFloat("main_ratio", 2.5f).coerceIn(0.5f, 4f)
+        val live = getSharedPreferences("live_widget_size", 0)
+        val ratio = live.getFloat("main_ratio", 2.5f).coerceIn(0.5f, 4f)
+        cropView.setAspectRatio(ratio)
         cropView.listener = this
 
         findViewById<View>(R.id.btnBack)?.setOnClickListener { finish() }

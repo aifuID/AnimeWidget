@@ -1,0 +1,19 @@
+=== SCREEN SIZE & DENSITY ===
+Physical size: 1220x2712
+Physical density: 480
+Override density: 432
+=== LIVE APPWIDGET INFO ===
+  [30] provider ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.HudWidgetProvider}, profile:UserHandle{0}}
+  [31] provider ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.HudMediaBoxWidgetProvider}, profile:UserHandle{0}}
+  [32] provider ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.AvatarClockWidgetProvider}, profile:UserHandle{0}}
+  [33] provider ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.WeatherWidgetProvider}, profile:UserHandle{0}}
+  [34] provider ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.TwsWidgetProvider}, profile:UserHandle{0}}
+  [35] provider ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.MediaWidgetProvider}, profile:UserHandle{0}}
+  [36] provider ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.MediaBoxWidgetProvider}, profile:UserHandle{0}}
+    provider=ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.HudWidgetProvider}, profile:UserHandle{0}}
+    provider=ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.AvatarClockWidgetProvider}, profile:UserHandle{0}}
+    provider=ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.TwsWidgetProvider}, profile:UserHandle{0}}
+    provider=ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.MediaWidgetProvider}, profile:UserHandle{0}}
+    provider=ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.WeatherWidgetProvider}, profile:UserHandle{0}}
+    provider=ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.HudMediaBoxWidgetProvider}, profile:UserHandle{0}}
+    provider=ProviderId{uid:10310, app:10310, cmp:ComponentInfo{com.aifu.animewidget/com.aifu.animewidget.MediaBoxWidgetProvider}, profile:UserHandle{0}}
