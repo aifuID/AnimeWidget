@@ -26,7 +26,20 @@ class AboutActivity : ComponentActivity() {
             openUrl("https://t.me/FunArAi")
         }
 
+        applyTranslations()
         loadGithubAvatar("https://github.com/aifuID.png?size=256")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyTranslations()
+    }
+
+    private fun applyTranslations() {
+        findViewById<TextView>(R.id.tvAboutHeader)?.text = LangManager.t(this, "about_title")
+        findViewById<TextView>(R.id.tvAboutFounders)?.text = LangManager.t(this, "about_founders")
+        findViewById<TextView>(R.id.tvAboutTeam)?.text = LangManager.t(this, "about_team")
+        findViewById<TextView>(R.id.tvAboutLinks)?.text = LangManager.t(this, "about_links")
     }
 
     private fun loadGithubAvatar(url: String) {

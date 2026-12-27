@@ -1,6 +1,7 @@
 package com.aifu.animewidget
 
 import android.content.Context
+import java.util.Locale
 
 object LangManager {
     private const val PREF = "app_prefs"
@@ -11,6 +12,13 @@ object LangManager {
 
     fun getLang(ctx: Context): String =
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY, "en") ?: "en"
+
+    fun locale(ctx: Context): Locale = when (getLang(ctx)) {
+        "id" -> Locale("id", "ID")
+        "ja" -> Locale.JAPAN
+        "zh" -> Locale.SIMPLIFIED_CHINESE
+        else -> Locale.ENGLISH
+    }
 
     fun setLang(ctx: Context, code: String) {
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(KEY, code).commit()
@@ -54,6 +62,21 @@ object LangManager {
     }
 
     private val EN = mapOf(
+        "btn_cancel" to "Cancel",
+        "btn_apply_avatar" to "Apply Avatar",
+        "avatar_applied" to "Avatar applied to widget",
+        "avatar_url_hint" to "https://... image URL",
+        "avatar_saved" to "Avatar saved — tap Apply Avatar",
+        "avatar_url_saved" to "Avatar URL saved — tap Apply Avatar",
+        "avatar_url_invalid" to "Invalid URL",
+        "btn_apply_bg" to "Apply Wallpaper",
+        "bg_applied" to "Wallpaper applied to widget",
+        "bg_saved" to "Wallpaper saved — tap Apply Wallpaper",
+        "bg_cleared" to "Wallpaper removed",
+        "display_updating" to "Updating widget...",
+        "bt_allowed_toast" to "Bluetooth allowed",
+        "bt_denied_toast" to "Bluetooth permission denied",
+        "tws_check_toast" to "Checking TWS battery",
         "settings" to "Settings",
         "sec_general" to "General",
         "row_display" to "Widget Display",
@@ -151,6 +174,21 @@ object LangManager {
     )
 
     private val ID = mapOf(
+        "btn_cancel" to "Batal",
+        "btn_apply_avatar" to "Terapkan Avatar",
+        "avatar_applied" to "Avatar diterapkan ke widget",
+        "avatar_url_hint" to "https://... URL gambar",
+        "avatar_saved" to "Avatar disimpan — ketuk Terapkan Avatar",
+        "avatar_url_saved" to "URL avatar disimpan — ketuk Terapkan Avatar",
+        "avatar_url_invalid" to "URL tidak valid",
+        "btn_apply_bg" to "Terapkan Wallpaper",
+        "bg_applied" to "Wallpaper diterapkan ke widget",
+        "bg_saved" to "Wallpaper disimpan — ketuk Terapkan Wallpaper",
+        "bg_cleared" to "Wallpaper dihapus",
+        "display_updating" to "Memperbarui widget...",
+        "bt_allowed_toast" to "Bluetooth diizinkan",
+        "bt_denied_toast" to "Izin Bluetooth ditolak",
+        "tws_check_toast" to "Cek baterai TWS",
         "settings" to "Setelan",
         "sec_general" to "Umum",
         "row_display" to "Tampilan Widget",
@@ -247,6 +285,21 @@ object LangManager {
     )
 
     private val JA = mapOf(
+        "btn_cancel" to "キャンセル",
+        "btn_apply_avatar" to "アバターを適用",
+        "avatar_applied" to "アバターをウィジェットに適用しました",
+        "avatar_url_hint" to "https://... 画像URL",
+        "avatar_saved" to "アバターを保存しました — 適用を押してください",
+        "avatar_url_saved" to "アバターURLを保存しました — 適用を押してください",
+        "avatar_url_invalid" to "無効なURLです",
+        "btn_apply_bg" to "壁紙を適用",
+        "bg_applied" to "壁紙をウィジェットに適用しました",
+        "bg_saved" to "壁紙を保存しました — 適用を押してください",
+        "bg_cleared" to "壁紙を削除しました",
+        "display_updating" to "ウィジェットを更新中...",
+        "bt_allowed_toast" to "Bluetoothを許可しました",
+        "bt_denied_toast" to "Bluetooth権限が拒否されました",
+        "tws_check_toast" to "TWSバッテリーを確認中",
         "settings" to "設定",
         "sec_general" to "一般",
         "row_display" to "ウィジェット表示",
@@ -343,6 +396,21 @@ object LangManager {
     )
 
     private val ZH = mapOf(
+        "btn_cancel" to "取消",
+        "btn_apply_avatar" to "应用头像",
+        "avatar_applied" to "头像已应用到小组件",
+        "avatar_url_hint" to "https://... 图片链接",
+        "avatar_saved" to "头像已保存 — 请点击应用头像",
+        "avatar_url_saved" to "头像链接已保存 — 请点击应用头像",
+        "avatar_url_invalid" to "无效的链接",
+        "btn_apply_bg" to "应用壁纸",
+        "bg_applied" to "壁纸已应用到小组件",
+        "bg_saved" to "壁纸已保存 — 请点击应用壁纸",
+        "bg_cleared" to "壁纸已移除",
+        "display_updating" to "正在更新小组件...",
+        "bt_allowed_toast" to "已允许蓝牙权限",
+        "bt_denied_toast" to "蓝牙权限被拒绝",
+        "tws_check_toast" to "正在检查耳机电量",
         "settings" to "设置",
         "sec_general" to "通用",
         "row_display" to "小部件显示",

@@ -2,13 +2,14 @@ package com.aifu.animewidget
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Button
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import android.widget.Button
 
 class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
     private lateinit var cropView: CropTouchView
@@ -16,22 +17,8 @@ class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
     private val pickImage = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runIo({ HudBgManager.saveFromUri(this, uri) }) {
-                findViewById<Button>(R.id.btnApplyBg)?.apply {
-            text = LangManager.t(this@BackgroundActivity, "btn_apply_bg").let {
-                if (it == "btn_apply_bg") "Terapkan Wallpaper" else it
-            }
-            setOnClickListener {
-                val (cx, cy, z) = cropView.getTransform()
-                HudBgManager.setTransform(this@BackgroundActivity, cx, cy, z)
-                WidgetUpdater.updateAllAsync(this@BackgroundActivity, false)
-                toast(LangManager.t(this@BackgroundActivity, "bg_applied").let {
-                    if (it == "bg_applied") "Wallpaper diterapkan ke widget" else it
-                })
-            }
-        }
-        refreshPreview()
-                WidgetUpdater.updateAllAsync(this, false)
-                toast("Background saved")
+                refreshPreview()
+                toast(LangManager.t(this, "bg_saved"))
             }
         }
     }
@@ -53,15 +40,31 @@ class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
             HudBgManager.clear(this)
             refreshPreview()
             WidgetUpdater.updateAllAsync(this, false)
-            toast("Background cleared")
+            toast(LangManager.t(this, "bg_cleared"))
+        }
+        findViewById<Button>(R.id.btnApplyBg)?.setOnClickListener {
+            val (cx, cy, z) = cropView.getTransform()
+            HudBgManager.setTransform(this, cx, cy, z)
+            WidgetUpdater.updateAllAsync(this, false)
+            toast(LangManager.t(this, "bg_applied"))
         }
 
+        applyTranslations()
         refreshPreview()
     }
 
     override fun onResume() {
         super.onResume()
+        applyTranslations()
         refreshPreview()
+    }
+
+    private fun applyTranslations() {
+        findViewById<TextView>(R.id.tvBgHeader)?.text = LangManager.t(this, "bg_title")
+        findViewById<TextView>(R.id.tvBgHint)?.text = LangManager.t(this, "bg_hint")
+        findViewById<Button>(R.id.btnHudBg)?.text = LangManager.t(this, "btn_upload_bg")
+        findViewById<Button>(R.id.btnHudBgClear)?.text = LangManager.t(this, "btn_clear_bg")
+        findViewById<Button>(R.id.btnApplyBg)?.text = LangManager.t(this, "btn_apply_bg")
     }
 
     override fun onTransformChanged(cx: Int, cy: Int, zoom: Int) {

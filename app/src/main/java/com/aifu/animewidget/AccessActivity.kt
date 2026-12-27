@@ -23,9 +23,13 @@ class AccessActivity : ComponentActivity() {
     private val btPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
             runIo({ TwsBatteryReader.tryReadBondedBattery(this) }) {
-                updateBtButton(); WidgetUpdater.updateAllAsync(this, false); toast("Bluetooth diizinkan")
+                updateBtButton()
+                WidgetUpdater.updateAllAsync(this, false)
+                toast(LangManager.t(this, "bt_allowed_toast"))
             }
-        } else toast("Izin Bluetooth ditolak")
+        } else {
+            toast(LangManager.t(this, "bt_denied_toast"))
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,34 +43,50 @@ class AccessActivity : ComponentActivity() {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
         btnBluetooth.setOnClickListener { requestBt() }
-        updateNotifStatus(); updateBtButton()
+        applyTranslations()
     }
 
-    override fun onResume() { super.onResume(); updateNotifStatus(); updateBtButton() }
+    override fun onResume() {
+        super.onResume()
+        applyTranslations()
+    }
+
+    private fun applyTranslations() {
+        findViewById<TextView>(R.id.tvAccessHeader)?.text = LangManager.t(this, "access_title")
+        findViewById<Button>(R.id.btnNotif)?.text = LangManager.t(this, "btn_notif")
+        updateNotifStatus()
+        updateBtButton()
+    }
 
     private fun updateNotifStatus() {
         val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")?.contains(packageName) == true
-        notifStatus.text = if (enabled) "Akses notifikasi: Aktif ✅" else "Akses notifikasi: Belum aktif"
+        notifStatus.text = if (enabled) LangManager.t(this, "notif_active") else LangManager.t(this, "notif_inactive")
         notifStatus.setTextColor(if (enabled) 0xFF6DD58C.toInt() else 0xFFFFB4AB.toInt())
     }
+
     private fun hasBtPerm(): Boolean =
         if (Build.VERSION.SDK_INT >= 31)
             ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
         else true
+
     private fun updateBtButton() {
-        btnBluetooth.text = if (hasBtPerm()) "Bluetooth: Diizinkan ✅" else "Izinkan Bluetooth (opsional)"
+        btnBluetooth.text = if (hasBtPerm()) LangManager.t(this, "btn_bt_ok") else LangManager.t(this, "btn_bt")
     }
+
     private fun requestBt() {
         if (Build.VERSION.SDK_INT >= 31 && !hasBtPerm()) btPerm.launch(Manifest.permission.BLUETOOTH_CONNECT)
         else runIo({ TwsBatteryReader.tryReadBondedBattery(this) }) {
-            WidgetUpdater.updateAllAsync(this, false); toast("Cek baterai TWS")
+            WidgetUpdater.updateAllAsync(this, false)
+            toast(LangManager.t(this, "tws_check_toast"))
         }
     }
+
     private fun <T> runIo(work: () -> T, then: (T?) -> Unit) {
         CoroutineScope(Dispatchers.IO).launch {
             val res: T? = try { work() } catch (_: Exception) { null }
             runOnUiThread { then(res) }
         }
     }
+
     private fun toast(s: String) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show() }
 }

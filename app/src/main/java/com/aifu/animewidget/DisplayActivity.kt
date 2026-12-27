@@ -24,7 +24,21 @@ class DisplayActivity : ComponentActivity() {
 
         findViewById<Button>(R.id.btnUpdate).setOnClickListener {
             WidgetUpdater.updateAllAsync(this, true)
-            Toast.makeText(this, "Update widget...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, LangManager.t(this, "display_updating"), Toast.LENGTH_SHORT).show()
         }
+
+        applyTranslations()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyTranslations()
+    }
+
+    private fun applyTranslations() {
+        findViewById<TextView>(R.id.tvDisplayHeader)?.text = LangManager.t(this, "display_title")
+        findViewById<Switch>(R.id.switchShowMedia)?.text = LangManager.t(this, "switch_media")
+        findViewById<TextView>(R.id.tvDisplayHint)?.text = LangManager.t(this, "display_hint")
+        findViewById<Button>(R.id.btnUpdate)?.text = LangManager.t(this, "btn_update_widget")
     }
 }

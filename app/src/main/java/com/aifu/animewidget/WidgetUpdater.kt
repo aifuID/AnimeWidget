@@ -253,7 +253,7 @@ object WidgetUpdater {
             }
 
             v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
-            v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
+            v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", LangManager.locale(ctx)).format(Date()))
             populateWeather(ctx, v, w)
             populateTws(ctx, v, tws)
             setSyncStatus(ctx, v, w)
@@ -277,7 +277,7 @@ object WidgetUpdater {
         updateWidgets(ctx, HudMediaBoxWidgetProvider::class.java, R.layout.widget_hud_media_box) { v, compact, wPx, hPx ->
             applyCustomBg(ctx, v, wPx, hPx)
             populateQsMediaBox(ctx, v, 90)
-            v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
+            v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", LangManager.locale(ctx)).format(Date()))
             populateWeather(ctx, v, w)
             populateTws(ctx, v, tws)
             setSyncStatus(ctx, v, w)
@@ -290,7 +290,7 @@ object WidgetUpdater {
         updateWidgets(ctx, AvatarClockWidgetProvider::class.java, R.layout.widget_avatar_clock) { v, compact, wPx, hPx ->
             applyCustomBg(ctx, v, wPx, hPx)
             v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
-            v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", Locale("id", "ID")).format(Date()))
+            v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", LangManager.locale(ctx)).format(Date()))
             setSyncStatus(ctx, v, w)
             v.setOnClickPendingIntent(R.id.avatar, activityPi(ctx, 31))
             v.setOnClickPendingIntent(R.id.synced_label, activityPi(ctx, 32))
@@ -410,7 +410,7 @@ object WidgetUpdater {
     private fun setSyncStatus(ctx: Context, v: RemoteViews, w: WeatherFetcher.Weather) {
         val wUpdated = w.updated
         if (wUpdated > 0L) {
-            val tStr = SimpleDateFormat("HH:mm", Locale("id", "ID")).format(Date(wUpdated))
+            val tStr = SimpleDateFormat("HH:mm", LangManager.locale(ctx)).format(Date(wUpdated))
             val ageMin = (System.currentTimeMillis() - wUpdated) / 60000L
             if (MediaState.isPlaying) {
                 v.setTextViewText(R.id.synced_label, LangManager.t(ctx, "playing", MediaState.artist.take(18)))

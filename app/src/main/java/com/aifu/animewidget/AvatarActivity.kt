@@ -5,7 +5,6 @@ import android.widget.*
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.*
-import android.widget.Button
 
 class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
     private lateinit var avatarCrop: CropTouchView
@@ -14,20 +13,8 @@ class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) runIo({ AvatarProfileStore.saveFromUri(this, uri) }) {
-            findViewById<Button>(R.id.btnApplyAvatar)?.apply {
-            text = LangManager.t(this@AvatarActivity, "btn_apply_avatar").let {
-                if (it == "btn_apply_avatar") "Terapkan Avatar" else it
-            }
-            setOnClickListener {
-                val (cx, cy, z) = avatarCrop.getTransform()
-                AvatarProfileStore.setTransform(this@AvatarActivity, profile, cx, cy, z)
-                WidgetUpdater.updateAllAsync(this@AvatarActivity, false)
-                toast(LangManager.t(this@AvatarActivity, "avatar_applied").let {
-                    if (it == "avatar_applied") "Avatar diterapkan ke widget" else it
-                })
-            }
-        }
-        refreshPreview(); WidgetUpdater.updateAllAsync(this, false); toast("Avatar saved")
+            refreshPreview()
+            toast(LangManager.t(this, "avatar_saved"))
         }
     }
 
@@ -48,15 +35,39 @@ class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
         }
         findViewById<Button>(R.id.btnUrl).setOnClickListener {
             val u = urlInput.text.toString().trim()
-            if (!u.startsWith("http")) { toast("URL tidak valid"); return@setOnClickListener }
+            if (!u.startsWith("http")) {
+                toast(LangManager.t(this, "avatar_url_invalid"))
+                return@setOnClickListener
+            }
             runIo({ AvatarProfileStore.saveFromUrl(this, u) }) {
-                refreshPreview(); WidgetUpdater.updateAllAsync(this, false); toast("Avatar URL saved")
+                refreshPreview()
+                toast(LangManager.t(this, "avatar_url_saved"))
             }
         }
+        findViewById<Button>(R.id.btnApplyAvatar).setOnClickListener {
+            val (cx, cy, z) = avatarCrop.getTransform()
+            AvatarProfileStore.setTransform(this, profile, cx, cy, z)
+            WidgetUpdater.updateAllAsync(this, false)
+            toast(LangManager.t(this, "avatar_applied"))
+        }
+
+        applyTranslations()
         refreshPreview()
     }
 
-    override fun onResume() { super.onResume(); refreshPreview() }
+    override fun onResume() {
+        super.onResume()
+        applyTranslations()
+        refreshPreview()
+    }
+
+    private fun applyTranslations() {
+        findViewById<TextView>(R.id.tvAvatarHeader)?.text = LangManager.t(this, "avatar_title")
+        findViewById<Button>(R.id.btnGallery)?.text = LangManager.t(this, "btn_gallery")
+        urlInput.hint = LangManager.t(this, "avatar_url_hint")
+        findViewById<Button>(R.id.btnUrl)?.text = LangManager.t(this, "btn_url")
+        findViewById<Button>(R.id.btnApplyAvatar)?.text = LangManager.t(this, "btn_apply_avatar")
+    }
 
     override fun onTransformChanged(cx: Int, cy: Int, zoom: Int) {
         AvatarProfileStore.setTransform(this, profile, cx, cy, zoom)

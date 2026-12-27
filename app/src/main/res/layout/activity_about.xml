@@ -10,12 +10,12 @@
             <TextView android:id="@+id/btnBack" android:layout_width="40dp" android:layout_height="40dp"
                 android:gravity="center" android:text="←" android:textColor="#FFFFFF" android:textSize="22sp"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="6dp" android:text="Tentang" android:textColor="#FFFFFF"
+                android:id="@+id/tvAboutHeader" android:layout_marginStart="6dp" android:text="About" android:textColor="#FFFFFF"
                 android:textSize="22sp" android:textStyle="bold"/>
         </LinearLayout>
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="18dp" android:text="Founders" android:textColor="#CAC4D0"
+            android:id="@+id/tvAboutFounders" android:layout_marginTop="18dp" android:text="Founders" android:textColor="#CAC4D0"
             android:textSize="13sp" android:textStyle="bold"/>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -35,7 +35,7 @@
         </LinearLayout>
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="18dp" android:text="Team members" android:textColor="#CAC4D0"
+            android:id="@+id/tvAboutTeam" android:layout_marginTop="18dp" android:text="Team members" android:textColor="#CAC4D0"
             android:textSize="13sp" android:textStyle="bold"/>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -71,7 +71,7 @@
         </LinearLayout>
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="18dp" android:text="Tautan resmi" android:textColor="#CAC4D0"
+            android:id="@+id/tvAboutLinks" android:layout_marginTop="18dp" android:text="Official links" android:textColor="#CAC4D0"
             android:textSize="13sp" android:textStyle="bold"/>
 
         <LinearLayout android:id="@+id/linkGithub" android:layout_width="match_parent"

@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
                 applyTranslations()
                 WidgetUpdater.updateAllAsync(this, false)
             }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(LangManager.t(this, "btn_cancel"), null)
             .show()
     }
 }

@@ -9,13 +9,13 @@
             android:gravity="center_vertical" android:orientation="horizontal">
             <TextView android:id="@+id/btnBack" android:layout_width="40dp" android:layout_height="40dp"
                 android:gravity="center" android:text="←" android:textColor="#FFFFFF" android:textSize="22sp"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            <TextView android:id="@+id/tvBgHeader" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginStart="6dp" android:text="Custom Background Wallpaper" android:textColor="#FFFFFF"
                 android:textSize="22sp" android:textStyle="bold"/>
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="14dp" android:text="Geser 1 jari untuk posisi, cubit 2 jari untuk zoom."
+        <TextView android:id="@+id/tvBgHint" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:text="Drag 1 finger to move, pinch 2 fingers to zoom."
             android:textColor="#938F99" android:textSize="11sp"/>
 
         <com.aifu.animewidget.CropTouchView android:id="@+id/hudBgPreview"
@@ -24,17 +24,14 @@
 
         <Button android:id="@+id/btnHudBg" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="10dp" android:backgroundTint="#2B2930"
-            android:text="Upload Wallpaper Custom (Tajam)" android:textAllCaps="false" android:textColor="#E6E1E5"/>
+            android:text="Upload Custom Wallpaper (Sharp)" android:textAllCaps="false" android:textColor="#E6E1E5"/>
 
         <Button android:id="@+id/btnHudBgClear" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="8dp" android:backgroundTint="#2B2930"
-            android:text="Hapus Wallpaper Custom" android:textAllCaps="false" android:textColor="#E6E1E5"/>
-    
-    <Button
-        android:id="@+id/btnApplyBg"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Terapkan Wallpaper" />
-</LinearLayout>
+            android:text="Remove Custom Wallpaper" android:textAllCaps="false" android:textColor="#E6E1E5"/>
+
+        <Button android:id="@+id/btnApplyBg" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp" android:backgroundTint="#D6E3FF"
+            android:text="Apply Wallpaper" android:textAllCaps="false" android:textColor="#0B1D38" android:textStyle="bold"/>
+    </LinearLayout>
 </ScrollView>
