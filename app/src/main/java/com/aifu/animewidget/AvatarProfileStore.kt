@@ -12,12 +12,9 @@ import kotlin.math.max
 
 object AvatarProfileStore {
     const val PROFILE_HUD = "hud"
-    const val PROFILE_ONLY = "only"
+    const val PROFILE_ONLY = "only" // masih ada untuk kompatibilitas data lama
     private const val PREFS = "avatar_profiles_v17"
     private const val KEY_ACTIVE = "active_profile"
-
-    const val MIN_ZOOM = 1.0f
-    const val MAX_ZOOM = 4.50f
 
     private fun prefs(ctx: Context) =
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -62,15 +59,9 @@ object AvatarProfileStore {
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { return it }
             } catch (_: Throwable) {}
         }
-        if (p == PROFILE_HUD) {
-            try {
-                (AvatarManager.getSourceBitmap(ctx) ?: AvatarManager.getAvatarBitmap(ctx))?.let { return it }
-            } catch (_: Throwable) {}
-        } else {
-            try {
-                (AvatarManager.getSourceBitmap(ctx) ?: AvatarManager.getAvatarBitmap(ctx))?.let { return it }
-            } catch (_: Throwable) {}
-        }
+        try {
+            (AvatarManager.getSourceBitmap(ctx) ?: AvatarManager.getAvatarBitmap(ctx))?.let { return it }
+        } catch (_: Throwable) {}
         return null
     }
 
@@ -94,40 +85,6 @@ object AvatarProfileStore {
         } catch (_: Throwable) { false }
     }
 
-    fun getTransform(ctx: Context, profile: String): Triple<Int, Int, Int> {
-        val p = normalizeProfile(profile)
-        val pr = prefs(ctx)
-        val cx = pr.getInt("cx_$p", 0).coerceIn(-100, 100)
-        val cy = pr.getInt("cy_$p", 0).coerceIn(-100, 100)
-        val z = pr.getInt("z_$p", 100).coerceIn(100, 450)
-        return Triple(cx, cy, z)
-    }
-
-    fun setTransform(ctx: Context, profile: String, cx: Int, cy: Int, zoom: Int) {
-        val p = normalizeProfile(profile)
-        val z = zoom.coerceIn(100, 450)
-        val px = (cx / 100f).coerceIn(-1f, 1f)
-        val py = (cy / 100f).coerceIn(-1f, 1f)
-        prefs(ctx).edit()
-            .putInt("cx_$p", cx.coerceIn(-100, 100))
-            .putInt("cy_$p", cy.coerceIn(-100, 100))
-            .putInt("z_$p", z)
-            .putFloat("zoom_$p", z / 100f)
-            .putFloat("panx_$p", px)
-            .putFloat("pany_$p", py)
-            .apply()
-    }
-
-    fun getZoom(ctx: Context, profile: String): Float =
-        prefs(ctx).getFloat("zoom_${normalizeProfile(profile)}", 1.0f)
-            .coerceIn(MIN_ZOOM, MAX_ZOOM)
-
-    fun getPanX(ctx: Context, profile: String): Float =
-        prefs(ctx).getFloat("panx_${normalizeProfile(profile)}", 0f).coerceIn(-1f, 1f)
-
-    fun getPanY(ctx: Context, profile: String): Float =
-        prefs(ctx).getFloat("pany_${normalizeProfile(profile)}", 0f).coerceIn(-1f, 1f)
-
     private fun roundBitmap(src: Bitmap, radius: Float): Bitmap {
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
@@ -137,6 +94,7 @@ object AvatarProfileStore {
         return out
     }
 
+    // Selalu cover + center, tanpa pan/zoom user, output rounded square
     fun renderAvatar(
         ctx: Context,
         profile: String,
@@ -147,28 +105,17 @@ object AvatarProfileStore {
         val src = loadSourceBitmap(ctx, profile) ?: return null
         val w = max(1, targetW)
         val h = max(1, targetH)
-        val p = normalizeProfile(profile)
 
-        val (cx, cy, z) = getTransform(ctx, p)
         val baseCover = max(w.toFloat() / src.width, h.toFloat() / src.height)
-        val userZoom = (z / 100f).coerceIn(MIN_ZOOM, MAX_ZOOM)
-        val scale = baseCover * userZoom
-
-        val scaledW = src.width * scale
-        val scaledH = src.height * scale
-
-        val px = (cx / 100f).coerceIn(-1f, 1f)
-        val py = (cy / 100f).coerceIn(-1f, 1f)
-
-        val maxShiftX = (scaledW - w) / 2f
-        val maxShiftY = (scaledH - h) / 2f
-        val dx = (w - scaledW) / 2f + px * maxShiftX
-        val dy = (h - scaledH) / 2f + py * maxShiftY
+        val scaledW = src.width * baseCover
+        val scaledH = src.height * baseCover
+        val dx = (w - scaledW) / 2f
+        val dy = (h - scaledH) / 2f
 
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         val matrix = Matrix()
-        matrix.setScale(scale, scale)
+        matrix.setScale(baseCover, baseCover)
         matrix.postTranslate(dx, dy)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         canvas.drawBitmap(src, matrix, paint)

@@ -116,48 +116,13 @@ object HudBgManager {
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        val shader = android.graphics.BitmapShader(src, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)
-        paint.shader = shader
+        paint.shader = android.graphics.BitmapShader(src, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)
         canvas.drawRoundRect(android.graphics.RectF(0f, 0f, w.toFloat(), h.toFloat()), radius, radius, paint)
         return out
     }
 
     fun getRoundedBitmapForSize(ctx: Context, w: Int, h: Int): Bitmap? {
-        val src = getSourceBitmap(ctx) ?: return null
-        val tw = maxOf(1, w)
-        val th = maxOf(1, h)
-        val (x, y, zoom) = getTransform(ctx)
-        val z = (zoom / 100f).coerceIn(1f, 3f)
-        val baseCover = maxOf(tw.toFloat() / src.width, th.toFloat() / src.height)
-        val scale = baseCover * z
-        val scaledW = src.width * scale
-        val scaledH = src.height * scale
-        val px = (x / 100f).coerceIn(-1f, 1f)
-        val py = (y / 100f).coerceIn(-1f, 1f)
-        val maxShiftX = (scaledW - tw) / 2f
-        val maxShiftY = (scaledH - th) / 2f
-        val dx = (tw - scaledW) / 2f + px * maxShiftX
-        val dy = (th - scaledH) / 2f + py * maxShiftY
-
-        val out = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(out)
-        val matrix = android.graphics.Matrix()
-        matrix.setScale(scale, scale)
-        matrix.postTranslate(dx, dy)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        canvas.drawBitmap(src, matrix, paint)
-
-        // bake dim overlay (menggantikan root_dim rounded drawable)
-        val dimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        dimPaint.color = 0x4D000000
-        canvas.drawRect(0f, 0f, tw.toFloat(), th.toFloat(), dimPaint)
-
-        val radius = minOf(tw, th) * 0.12f
-        val rounded = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888)
-        val c2 = Canvas(rounded)
-        val p2 = Paint(Paint.ANTI_ALIAS_FLAG)
-        p2.shader = android.graphics.BitmapShader(out, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)
-        c2.drawRoundRect(android.graphics.RectF(0f, 0f, tw.toFloat(), th.toFloat()), radius, radius, p2)
-        return rounded
+        // Pakai bitmap asli 1200x480 (cover 2.5:1) lalu bungkus rounded; widget akan fitXY/fitCenter
+        return getRoundedBitmap(ctx)
     }
 }

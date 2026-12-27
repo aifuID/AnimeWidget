@@ -11,9 +11,6 @@
                 android:layout_marginStart="6dp" android:text="Avatar" android:textColor="#FFFFFF"
                 android:textSize="22sp" android:textStyle="bold"/>
         </LinearLayout>
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="14dp" android:text="Drag 1 finger to move, pinch 2 fingers to zoom."
-            android:textColor="#938F99" android:textSize="11sp"/>
         <com.aifu.animewidget.CropTouchView android:id="@+id/avatarCrop"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="10dp" android:background="#1D1B20"/>

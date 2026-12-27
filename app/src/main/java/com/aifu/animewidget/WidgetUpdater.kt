@@ -287,7 +287,7 @@ object WidgetUpdater {
     private fun buildAvatarOnly(ctx: Context) {
         updateWidgets(ctx, AvatarOnlyWidgetProvider::class.java, R.layout.widget_avatar_only) { v, compact, wPx, hPx ->
             applyCustomBg(ctx, v, wPx, hPx)
-            v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_ONLY) ?: renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
+            v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
             v.setOnClickPendingIntent(R.id.avatar, activityPi(ctx, 41))
         }
     }

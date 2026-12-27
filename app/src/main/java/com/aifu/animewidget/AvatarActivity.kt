@@ -6,10 +6,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.*
 
-class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
+class AvatarActivity : ComponentActivity() {
     private lateinit var avatarCrop: CropTouchView
     private lateinit var urlInput: EditText
-    private var profile: String = AvatarProfileStore.PROFILE_HUD
+    private val profile = AvatarProfileStore.PROFILE_HUD
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) runIo({ AvatarProfileStore.saveFromUri(this, uri) }) {
@@ -21,13 +21,11 @@ class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_avatar)
 
-        profile = intent.getStringExtra("profile") ?: AvatarProfileStore.PROFILE_HUD
         AvatarProfileStore.setActiveProfile(this, profile)
 
         avatarCrop = findViewById(R.id.avatarCrop)
         urlInput = findViewById(R.id.urlInput)
         avatarCrop.setAspectRatio(1f)
-        avatarCrop.listener = this
 
         findViewById<TextView>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<Button>(R.id.btnGallery).setOnClickListener {
@@ -45,19 +43,9 @@ class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
 
     override fun onResume() { super.onResume(); refreshPreview() }
 
-    override fun onTransformChanged(cx: Int, cy: Int, zoom: Int) {
-        AvatarProfileStore.setTransform(this, profile, cx, cy, zoom)
-    }
-
-    override fun onTransformFinished(cx: Int, cy: Int, zoom: Int) {
-        AvatarProfileStore.setTransform(this, profile, cx, cy, zoom)
-        WidgetUpdater.updateAllAsync(this, false)
-    }
-
     private fun refreshPreview() {
         val b = AvatarProfileStore.loadSourceBitmap(this, profile)
-        val (x, y, z) = AvatarProfileStore.getTransform(this, profile)
-        avatarCrop.setBitmap(b, x, y, z)
+        avatarCrop.setBitmap(b, 0, 0, 100)
     }
 
     private fun <T> runIo(work: () -> T, then: (T?) -> Unit) {
