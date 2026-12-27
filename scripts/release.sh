@@ -8,11 +8,8 @@ if [ -z "$TAG" ]; then
   exit 1
 fi
 VER="${TAG#v}"
-DATE_STR="$(date '+%Y-%m-%d %H:%M')"
 
-# Deteksi Pre-release vs Stable:
-# - vX.Y (2 segmen) atau tidak ada pre/beta/rc => Stable
-# - vX.Y.Z (3 segmen) atau mengandung pre/beta/rc => Pre-release
+# Deteksi Pre-release vs Stable
 IS_PRE="true"
 if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+$ ]]; then
   IS_PRE="false"
@@ -24,33 +21,53 @@ fi
 
 echo "▶ Rilis $TAG | mode: $([ "$IS_PRE" = "true" ] && echo Pre-release || echo Stable)"
 
-# Bump versionName & versionCode otomatis
+# Bump versionName & versionCode
 python3 - "$VER" <<'PY'
 import re, sys
 ver = sys.argv[1]
 p = "app/build.gradle.kts"
 s = open(p, encoding="utf-8").read()
 s = re.sub(r'(versionName\s*=?\s*)"[^"]+"', rf'\1"{ver}"', s)
-def inc(m):
-    return f"{m.group(1)}{int(m.group(2)) + 1}"
-s = re.sub(r'(versionCode\s*=?\s*)(\d+)', inc, s)
+s = re.sub(r'(versionCode\s*=?\s*)(\d+)', lambda m: f"{m.group(1)}{int(m.group(2))+1}", s)
 open(p, "w", encoding="utf-8").write(s)
 print("✔ versionCode/versionName di-bump ke", ver)
 PY
 
-# Pastikan file release notes & log ada
 mkdir -p release-notes log
 if [ ! -f "release-notes/${TAG}.md" ]; then
   echo "🎆 **Anime HUD Widget — ${TAG}**" > "release-notes/${TAG}.md"
 fi
 cp "release-notes/${TAG}.md" "log/${TAG}.md"
 
-# Tambahkan entri baru di atas log/CHANGELOG.md
-if [ -f log/CHANGELOG.md ] && ! grep -q "## ${TAG}" log/CHANGELOG.md; then
-  { echo "## ${TAG} ($([ "$IS_PRE" = "true" ] && echo "Pre-release" || echo "Stable"))"; cat "log/${TAG}.md"; echo ""; echo ""; cat log/CHANGELOG.md; } > log/CHANGELOG.tmp && mv log/CHANGELOG.tmp log/CHANGELOG.md
-fi
+# NUMpuk ke log/CHANGELOG.md (prepend di atas, tidak menghapus versi lama)
+python3 - "$TAG" "$IS_PRE" <<'PY'
+import sys
+tag, is_pre = sys.argv[1], sys.argv[2] == "true"
+entry_title = f"## {tag} ({'Pre-release' if is_pre else 'Stable'})"
+note = open(f"log/{tag}.md", encoding="utf-8").read().strip()
+note = re.sub(r'^#+\s*.*\n?', '', note, count=1).strip() if 're' in globals() else note
+entry = f"{entry_title}\n{note}\n\n---\n\n"
 
-# Commit & push main + tag (dua workflow tetap jalan)
+path = "log/CHANGELOG.md"
+if not os.path.exists(path):
+    content = "# Anime HUD Widget — Cumulative Changelog & Fix Log\n\n" + entry
+else:
+    content = open(path, encoding="utf-8").read()
+    if f"## {tag}" not in content:
+        # sisipkan setelah header deskripsi
+        marker = "Previous versions are kept intact.\n\n"
+        if marker in content:
+            head, tail = content.split(marker, 1)
+            content = head + marker + entry + tail
+        else:
+            content = content.rstrip() + "\n\n---\n\n" + entry
+
+with open(path, "w", encoding="utf-8") as f:
+    f.write(content)
+print("✔ log/CHANGELOG.md updated (stacked, old versions kept)")
+PY
+
+# Commit & push main + tag (2 workflow tetap jalan)
 git add -A
 git commit -m "release: ${TAG}" || true
 git push origin main
@@ -60,7 +77,7 @@ git push origin ":refs/tags/${TAG}" 2>/dev/null || true
 git tag "$TAG"
 git push origin "$TAG" -f
 
-# Tunggu workflow tag selesai, lalu set Release/Pre-release + body otomatis
+# Tunggu build tag selesai + PATCH Pre-release / Latest Stable otomatis
 read -s -p "Tempel GitHub Token: " GH_TOKEN; echo ""
 export GH_TOKEN
 python3 - "$TAG" "$IS_PRE" <<'PY'
@@ -76,30 +93,23 @@ H = {
 }
 repo = "aifuID/AnimeWidget"
 
-# 1) Tunggu workflow tag selesai
-run_id = None
 for _ in range(40):
     req = urllib.request.Request(
         f"https://api.github.com/repos/{repo}/actions/runs?event=push&head_branch={tag}&per_page=5",
         headers=H,
     )
     runs = json.load(urllib.request.urlopen(req)).get("workflow_runs", [])
-    if runs:
-        r = runs[0]
-        run_id = r["id"]
-        if r["status"] == "completed":
-            print(f"✔ Workflow tag {tag} selesai: {r['conclusion']}")
-            if r["conclusion"] != "success":
-                print("❌ Build gagal, release tidak dipatch.")
-                sys.exit(1)
-            break
+    if runs and runs[0]["status"] == "completed":
+        print(f"✔ Workflow tag {tag}: {runs[0]['conclusion']}")
+        if runs[0]["conclusion"] != "success":
+            sys.exit(1)
+        break
     print("⏳ Nunggu workflow tag selesai...")
     time.sleep(10)
 else:
-    print("❌ Timeout nunggu workflow.")
+    print("❌ Timeout")
     sys.exit(1)
 
-# 2) Tunggu Release muncul, lalu PATCH body + flag pre-release
 body = open(f"release-notes/{tag}.md", encoding="utf-8").read()
 rel = None
 for _ in range(30):
@@ -109,48 +119,24 @@ for _ in range(30):
         break
     except urllib.error.HTTPError as e:
         if e.code == 404:
-            print("⏳ Release belum muncul...")
             time.sleep(5)
         else:
             raise
-if not rel:
-    print("❌ Release tidak ditemukan.")
-    sys.exit(1)
 
-payload = json.dumps({
-    "body": body,
-    "prerelease": is_pre,
-    "make_latest": "false" if is_pre else "true",
-}).encode()
-req2 = urllib.request.Request(
-    f"https://api.github.com/repos/{repo}/releases/{rel['id']}",
-    data=payload,
-    headers={**H, "Content-Type": "application/json"},
-    method="PATCH",
-)
-u = json.load(urllib.request.urlopen(req2))
-print(f"✔ {tag} -> prerelease={u['prerelease']} | latest={u.get('make_latest')}")
-
-# Kalau pre-release, pastikan stable terakhir tetap Latest
-if is_pre:
-    try:
-        req3 = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases?per_page=100", headers=H)
-        rels = json.load(urllib.request.urlopen(req3))
-        for cand in rels:
-            t = cand.get("tag_name", "")
-            if not cand.get("prerelease", False) and t != tag and t.count(".") == 1:
-                p2 = json.dumps({"prerelease": False, "make_latest": "true"}).encode()
-                req4 = urllib.request.Request(
-                    f"https://api.github.com/repos/{repo}/releases/{cand['id']}",
-                    data=p2,
-                    headers={**H, "Content-Type": "application/json"},
-                    method="PATCH",
-                )
-                st = json.load(urllib.request.urlopen(req4))
-                print(f"✔ Latest Stable tetap: {st['tag_name']}")
-                break
-    except Exception as e:
-        print("⚠ Gagal set latest stable:", e)
+if rel:
+    payload = json.dumps({
+        "body": body,
+        "prerelease": is_pre,
+        "make_latest": "false" if is_pre else "true",
+    }).encode()
+    req2 = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/releases/{rel['id']}",
+        data=payload,
+        headers={**H, "Content-Type": "application/json"},
+        method="PATCH",
+    )
+    u = json.load(urllib.request.urlopen(req2))
+    print(f"✔ {tag} -> prerelease={u['prerelease']}")
 PY
 unset GH_TOKEN
-echo "✅ Rilis ${TAG} selesai otomatis (build + log + pre/stable flag)!"
+echo "✅ Rilis ${TAG} selesai otomatis!"

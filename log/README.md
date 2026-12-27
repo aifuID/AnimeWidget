@@ -1,6 +1,6 @@
 # Anime HUD Widget — Release & Bugfix Logs
 
-This folder stores consolidated logs of releases and bug fixes for Anime HUD Widget.
+This folder stores cumulative logs of all releases and bug fixes.
 
-- `CHANGELOG.md` — cumulative changelog across versions
-- `v1.1.7.md` — release log snapshot for v1.1.7
+- `CHANGELOG.md` — stacked changelog for ALL versions (v1.1.0, v1.1.1, ... latest)
+- `v<version>.md` — per-version release log snapshots
