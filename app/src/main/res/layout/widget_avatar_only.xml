@@ -29,5 +29,5 @@
                 android:contentDescription="@null" android:scaleType="fitXY"/>
 
     <ImageView android:id="@+id/avatar" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="fitCenter" android:background="@drawable/bg_avatar" android:contentDescription="Avatar" android:layout_margin="4dp"/>
+        android:scaleType="centerCrop" android:background="@drawable/bg_avatar" android:contentDescription="Avatar" android:layout_margin="4dp"/>
 </FrameLayout>

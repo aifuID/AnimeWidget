@@ -107,8 +107,10 @@ object AvatarProfileStore {
         val scaledW = src.width * scale; val scaledH = src.height * scale
         val px = ((cx - 50) / 50f).coerceIn(-1f, 1f)
         val py = ((cy - 50) / 50f).coerceIn(-1f, 1f)
-        val dx = (w - scaledW) / 2f + px * ((scaledW - w) / 2f)
-        val dy = (h - scaledH) / 2f + py * ((scaledH - h) / 2f)
+        val overflowX = max(0f, (scaledW - w) / 2f)
+        val overflowY = max(0f, (scaledH - h) / 2f)
+        val dx = (w - scaledW) / 2f + px * overflowX
+        val dy = (h - scaledH) / 2f + py * overflowY
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         val matrix = Matrix(); matrix.setScale(scale, scale); matrix.postTranslate(dx, dy)

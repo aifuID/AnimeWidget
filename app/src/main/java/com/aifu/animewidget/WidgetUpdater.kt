@@ -215,16 +215,18 @@ object WidgetUpdater {
 
     private fun buildFull(ctx: Context) {
         val showMedia = isMediaEnabled(ctx)
-        val rootBg = HudBgManager.getRoundedBitmap(ctx)
+        val fallbackBg = HudBgManager.getRoundedBitmap(ctx)
         val w = WeatherFetcher.get(ctx)
         val tws = TwsBatteryReader.get(ctx)
 
         updateWidgets(ctx, HudWidgetProvider::class.java, R.layout.widget_anime) { v, compact, wPx, hPx ->
+            val sizedBg = if (wPx > 0 && hPx > 0) HudBgManager.getRoundedBitmapForSize(ctx, wPx, hPx) else null
+            val rootBg = sizedBg ?: fallbackBg
             if (showMedia) {
                 v.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.bg_widget_glass)
                 v.setViewPadding(R.id.content_wrap, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
                 v.setViewPadding(R.id.top_panel, 0, 0, 0, 0)
-                v.setInt(R.id.top_panel, "setBackgroundColor", Color.TRANSPARENT)
+                v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_subpanel_glass)
                 v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
                 v.setViewVisibility(R.id.compact_wall_bg, View.GONE)
                 v.setViewVisibility(R.id.compact_dim, View.GONE)
