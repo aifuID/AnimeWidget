@@ -2,6 +2,7 @@ package com.aifu.animewidget
 
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Button
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,15 +27,23 @@ class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_background)
 
-        cropView = findViewById(R.id.backgroundCrop)
+        cropView = findViewById(R.id.hudBgPreview)
         cropView.setAspectRatio(2.5f)
         cropView.listener = this
 
-        findViewById<android.view.View>(R.id.btnBack).setOnClickListener { finish() }
-        findViewById<android.view.View>(R.id.btnGallery).setOnClickListener {
+        findViewById<Button>(R.id.btnBack).setOnClickListener { finish() }
+
+        findViewById<Button>(R.id.btnHudBg).setOnClickListener {
             pickImage.launch(arrayOf("image/*"))
         }
-        // Jika ada btnUrl, bisa ditambahkan di sini
+
+        findViewById<Button>(R.id.btnHudBgClear).setOnClickListener {
+            HudBgManager.clear(this)
+            refreshPreview()
+            WidgetUpdater.updateAllAsync(this, false)
+            toast("Background cleared")
+        }
+
         refreshPreview()
     }
 
@@ -53,9 +62,9 @@ class BackgroundActivity : ComponentActivity(), CropTouchView.Listener {
     }
 
     private fun refreshPreview() {
-        val b = HudBgManager.getSourceBitmap(this)
+        val bmp = HudBgManager.getSourceBitmap(this)
         val (x, y, z) = HudBgManager.getTransform(this)
-        cropView.setBitmap(b, x, y, z)
+        cropView.setBitmap(bmp, x, y, z)
     }
 
     private fun runIo(work: () -> Unit, then: () -> Unit) {
