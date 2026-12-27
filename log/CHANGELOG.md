@@ -2,6 +2,18 @@
 
 All versions stacked chronologically (newest on top). Previous versions are kept intact.
 
+## v1.1.12 (Pre-release)
+- **Avatar Simplified**:
+  - Removed Avatar Box (Only) menu & separate profile from Settings; single Avatar menu now controls all avatar widgets.
+  - Avatar render is automatic cover + center with rounded corners (512×512), no manual pan/zoom that caused clipping/black gaps.
+  - Avatar ImageView uses `fitCenter` so the rounded square fits cleanly with no side/top/bottom black bars.
+- **Custom Background Wallpaper Fixed**:
+  - Restored 1200×480 cover crop (2.5:1) + rounded 12% corners baked into bitmap — no more stretching on 1×1 / 2×1 / 1×2 / 2×2 widgets.
+  - `root_wall_bg` uses `fitXY` full-bleed; dim overlay stays rounded.
+- **Version Bump**: `versionName = 1.1.12`, `versionCode = 18`.
+
+---
+
 ## v1.1.11 (Pre-release)
 - **Avatar Fix (Full HUD + Avatar Box)**:
   - All avatar `ImageView`s use `fitCenter` with rounded 512×512 output.
