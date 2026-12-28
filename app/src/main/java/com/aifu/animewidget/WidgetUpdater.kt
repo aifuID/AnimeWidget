@@ -174,7 +174,6 @@ object WidgetUpdater {
             }
         }
         }
-    }
 
     private fun applyCustomBg(ctx: Context, v: RemoteViews, wPx: Int = 0, hPx: Int = 0) {
         val bg = if (wPx > 0 && hPx > 0) HudBgManager.getRoundedBitmapForSize(ctx, wPx, hPx)
@@ -409,7 +408,6 @@ object WidgetUpdater {
             applyCustomBg(ctx, v, wPx, hPx)
             populateQsMediaBox(ctx, v, 85, showWaveRing = true)
         }
-    }
     }
 
     private fun populateQsMediaBox(ctx: Context, v: RemoteViews, baseCode: Int, showWaveRing: Boolean = false) {
