@@ -1,107 +1,282 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0F0D13">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F0D13">
+
     <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="18dp">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_vertical" android:orientation="horizontal">
-            <TextView android:id="@+id/btnBack" android:layout_width="40dp" android:layout_height="40dp"
-                android:gravity="center" android:text="←" android:textColor="#FFFFFF" android:textSize="22sp"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:id="@+id/tvAboutHeader" android:layout_marginStart="6dp" android:text="About" android:textColor="#FFFFFF"
-                android:textSize="22sp" android:textStyle="bold"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/btnBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:text="←"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"/>
+            <TextView
+                android:id="@+id/tvAboutHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="About"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold"/>
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:id="@+id/tvAboutFounders" android:layout_marginTop="18dp" android:text="Founders" android:textColor="#CAC4D0"
-            android:textSize="13sp" android:textStyle="bold"/>
+        <!-- Hero app card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_settings_card"
+            android:orientation="vertical"
+            android:padding="18dp">
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:background="@drawable/bg_settings_card"
-            android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:id="@+id/avatarFounder" android:layout_width="44dp" android:layout_height="44dp"
-                android:background="@drawable/bg_icon_circle" android:clipToOutline="true"
-                android:scaleType="centerCrop" android:src="@drawable/ic_user_aifu" android:contentDescription="@null"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="aifu-ID" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:text="Owner / Lead Developer"
-                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <ImageView
+                    android:id="@+id/ivAppIcon"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:src="@mipmap/ic_launcher_round"
+                    android:contentDescription="Anime HUD Widget"/>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/tvAppName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Anime HUD Widget"
+                        android:textColor="#FFFFFF"
+                        android:textSize="18sp"
+                        android:textStyle="bold"/>
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:id="@+id/tvAppVersionCode"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="v1.2 « Clean Frame »"
+                            android:textColor="#CAC4D0"
+                            android:textSize="12sp"/>
+                        <TextView
+                            android:id="@+id/tvAppBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_badge_channel"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:paddingTop="2dp"
+                            android:paddingBottom="2dp"
+                            android:text="Stable"
+                            android:textColor="#D6E3FF"
+                            android:textSize="10sp"
+                            android:textStyle="bold"/>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvAppDesc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:lineSpacingExtra="2dp"
+                android:text="Clean, lightweight, non-root Android home screen widgets with anime avatar, clock, weather, TWS battery &amp; media controls."
+                android:textColor="#CAC4D0"
+                android:textSize="12.5sp"/>
+        </LinearLayout>
+
+        <!-- Merged Developer Team -->
+        <TextView
+            android:id="@+id/tvAboutTeam"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Developer Team"
+            android:textColor="#CAC4D0"
+            android:textSize="13sp"
+            android:textStyle="bold"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+            <ImageView
+                android:id="@+id/avatarFounder"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_circle"
+                android:clipToOutline="true"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_user_aifu"
+                android:contentDescription="@null"/>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="aifu-ID"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:id="@+id/tvFounderRole"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Owner / Lead Developer"
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp"/>
             </LinearLayout>
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:id="@+id/tvAboutTeam" android:layout_marginTop="18dp" android:text="Team members" android:textColor="#CAC4D0"
-            android:textSize="13sp" android:textStyle="bold"/>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:background="@drawable/bg_settings_card"
-            android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:id="@+id/avatarTeam" android:layout_width="44dp" android:layout_height="44dp"
-                android:background="@drawable/bg_icon_circle" android:clipToOutline="true"
-                android:scaleType="centerCrop" android:src="@drawable/ic_user_aifu" android:contentDescription="@null"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="aifu-ID" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:text="Developer / Maintainer"
-                    android:textColor="#CAC4D0" android:textSize="12sp"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_circle"
+                android:padding="9dp"
+                android:src="@drawable/ic_gemini"
+                android:contentDescription="@null"/>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="AI Assistant"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:id="@+id/tvAiRole"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Co-developer (Gemini)"
+                    android:textColor="#CAC4D0"
+                    android:textSize="12sp"/>
             </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:background="@drawable/bg_settings_card"
-            android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:layout_width="44dp" android:layout_height="44dp"
-                android:background="@drawable/bg_icon_circle" android:padding="4dp"
-                android:src="@drawable/ic_deepseek" android:contentDescription="@null"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="AI Assistant" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:text="Co-developer"
-                    android:textColor="#CAC4D0" android:textSize="12sp"/>
-            </LinearLayout>
+        <!-- Official links -->
+        <TextView
+            android:id="@+id/tvAboutLinks"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Official links"
+            android:textColor="#CAC4D0"
+            android:textSize="13sp"
+            android:textStyle="bold"/>
+
+        <LinearLayout
+            android:id="@+id/linkGithub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_circle"
+                android:padding="7dp"
+                android:src="@drawable/ic_github"
+                android:contentDescription="@null"/>
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:text="GitHub — aifuID/AnimeWidget"
+                android:textColor="#E6E1E5"
+                android:textSize="13sp"
+                android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:id="@+id/tvAboutLinks" android:layout_marginTop="18dp" android:text="Official links" android:textColor="#CAC4D0"
-            android:textSize="13sp" android:textStyle="bold"/>
-
-        <LinearLayout android:id="@+id/linkGithub" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_card" android:gravity="center_vertical"
-            android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:layout_width="40dp" android:layout_height="40dp"
-                android:background="@drawable/bg_icon_circle" android:padding="7dp"
-                android:src="@drawable/ic_github" android:contentDescription="@null"/>
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp"
-                android:text="GitHub — aifuID/AnimeWidget" android:textColor="#E6E1E5"
-                android:textSize="13sp" android:textStyle="bold"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
+        <LinearLayout
+            android:id="@+id/linkTelegram"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_circle"
+                android:padding="6dp"
+                android:src="@drawable/ic_telegram"
+                android:contentDescription="@null"/>
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:text="Telegram — t.me/FunArAi"
+                android:textColor="#E6E1E5"
+                android:textSize="13sp"
+                android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
         </LinearLayout>
 
-        <LinearLayout android:id="@+id/linkTelegram" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_card" android:gravity="center_vertical"
-            android:orientation="horizontal" android:padding="14dp">
-            <ImageView android:layout_width="40dp" android:layout_height="40dp"
-                android:background="@drawable/bg_icon_circle" android:padding="5dp"
-                android:src="@drawable/ic_telegram" android:contentDescription="@null"/>
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp"
-                android:text="Telegram — t.me/FunArAi" android:textColor="#E6E1E5"
-                android:textSize="13sp" android:textStyle="bold"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="›" android:textColor="#CAC4D0" android:textSize="22sp"/>
-        </LinearLayout>
+        <TextView
+            android:id="@+id/tvAboutFooter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:lineSpacingExtra="2dp"
+            android:text="Made with ❤️ by aifu-ID &amp; AI Assistant\nAnime HUD Widget v1.2"
+            android:textColor="#8E8997"
+            android:textSize="11.5sp"/>
     </LinearLayout>
 </ScrollView>

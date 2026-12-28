@@ -113,12 +113,23 @@ object HudBgManager {
         dimPaint.color = 0x4D000000
         canvas.drawRect(0f, 0f, tw.toFloat(), th.toFloat(), dimPaint)
 
-        val radius = minOf(tw, th) * 0.16f
+        val density = ctx.resources.displayMetrics.density
+        val radius = (24f * density).coerceAtMost(minOf(tw, th) * 0.5f)
         val rounded = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888)
         val c2 = Canvas(rounded)
         val p2 = Paint(Paint.ANTI_ALIAS_FLAG)
         p2.shader = BitmapShader(out, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
-        c2.drawRoundRect(RectF(0f, 0f, tw.toFloat(), th.toFloat()), radius, radius, p2)
+        val strokeW = 1f * density
+        val inset = strokeW / 2f
+        val rect = RectF(inset, inset, tw - inset, th - inset)
+        val safeRadius = (radius - inset).coerceAtLeast(0f)
+        c2.drawRoundRect(rect, safeRadius, safeRadius, p2)
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = strokeW
+            color = 0x33FFFFFF
+        }
+        c2.drawRoundRect(rect, safeRadius, safeRadius, borderPaint)
         return rounded
     }
 }

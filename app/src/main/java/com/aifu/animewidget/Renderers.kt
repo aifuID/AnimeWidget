@@ -260,3 +260,51 @@ object ArtworkRenderer {
     }
 }
 
+
+
+object CircularWaveRingRenderer {
+    fun render(progress: Float, playing: Boolean, timeMs: Long, sizePx: Int = 128): Bitmap {
+        val sz = maxOf(32, sizePx)
+        val bmp = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val cx = sz / 2f
+        val cy = sz / 2f
+        val stroke = (sz * 0.068f).coerceIn(3f, 8f)
+        val amp = if (playing) (sz * 0.024f).coerceIn(1.5f, 3.6f) else 0f
+        val baseR = cx - stroke - amp - 1f
+        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+            color = 0x45FFFFFF
+            strokeCap = Paint.Cap.ROUND
+        }
+        canvas.drawCircle(cx, cy, baseR, trackPaint)
+
+        val p = progress.coerceIn(0f, 1f)
+        val sweepDeg = p * 360f
+        if (sweepDeg >= 2f) {
+            val activePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+                color = 0xFFFFFFFF.toInt()
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
+            }
+            val path = Path()
+            val steps = maxOf(16, (sweepDeg * 0.7f).toInt())
+            val k = 8.0
+            val phase = (timeMs * 0.006)
+            for (i in 0..steps) {
+                val frac = i.toFloat() / steps.toFloat()
+                val deg = -90.0 + frac * sweepDeg
+                val rad = Math.toRadians(deg)
+                val r = baseR + (amp * Math.sin(k * rad + phase)).toFloat()
+                val x = cx + r * Math.cos(rad).toFloat()
+                val y = cy + r * Math.sin(rad).toFloat()
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            canvas.drawPath(path, activePaint)
+        }
+        return bmp
+    }
+}

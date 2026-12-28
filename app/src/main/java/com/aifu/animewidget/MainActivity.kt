@@ -54,14 +54,14 @@ class MainActivity : ComponentActivity() {
             findViewById<TextView>(id)?.text = LangManager.t(this, key)
         }
         setTv(R.id.tvSettingsTitle, "settings")
-        setTv(R.id.tvSecGeneral, "sec_general")
+        setTv(R.id.tvSecAppearance, "sec_appearance")
         setTv(R.id.tvDisplayTitle, "row_display")
         setTv(R.id.tvDisplaySub, "row_display_sub")
         setTv(R.id.tvAvatarTitle, "row_avatar")
         setTv(R.id.tvAvatarSub, "row_avatar_sub")
-        setTv(R.id.tvSecAppearance, "sec_appearance")
         setTv(R.id.tvBgTitle, "row_bg")
         setTv(R.id.tvBgSub, "row_bg_sub")
+        setTv(R.id.tvSecLanguage, "sec_language")
         setTv(R.id.tvLangTitle, "row_lang")
         setTv(R.id.tvLangSub, "row_lang_sub")
         setTv(R.id.tvSecAccess, "sec_access")
@@ -72,11 +72,8 @@ class MainActivity : ComponentActivity() {
         setTv(R.id.tvOtaSub, "row_ota_sub")
         setTv(R.id.tvSecAbout, "sec_about")
         findViewById<TextView>(R.id.tvAboutTitle)?.text = "Anime HUD Widget"
-
-        val ver = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.6"
-        } catch (_: Exception) { "1.1.6" }
-        findViewById<TextView>(R.id.aboutSub).text = LangManager.t(this, "row_about_sub", ver)
+        findViewById<TextView>(R.id.aboutSub)?.text =
+            LangManager.t(this, "row_about_sub", BuildConfig.VERSION_NAME)
     }
 
     private fun showLanguageDialog() {

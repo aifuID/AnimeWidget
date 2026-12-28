@@ -2,6 +2,8 @@ package com.aifu.animewidget
 
 import android.app.DownloadManager
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Environment
 import kotlinx.coroutines.Dispatchers
@@ -14,6 +16,7 @@ import java.net.URL
 object OtaUpdater {
     private const val PREF = "app_prefs"
     private const val KEY_MODE = "ota_mode"
+    private const val KEY_WIFI_ONLY = "ota_wifi_only"
     private const val REPO_API_LATEST = "https://api.github.com/repos/aifuID/AnimeWidget/releases/latest"
     private const val REPO_API_ALL = "https://api.github.com/repos/aifuID/AnimeWidget/releases?per_page=15"
 
@@ -30,35 +33,75 @@ object OtaUpdater {
                 "auto_prerelease" -> AUTO_PRERELEASE
                 else -> values().firstOrNull { it.prefVal == v } ?: MANUAL_STABLE
             }
+            fun fromFlags(auto: Boolean, prerelease: Boolean): UpdateMode = when {
+                auto && prerelease -> AUTO_PRERELEASE
+                auto && !prerelease -> AUTO_RELEASE
+                !auto && prerelease -> MANUAL_PRERELEASE
+                else -> MANUAL_STABLE
+            }
         }
     }
 
-    data class Result(val hasUpdate: Boolean, val latestTag: String, val apkUrl: String?, val message: String, val isPrerelease: Boolean = false)
+    data class Result(
+        val hasUpdate: Boolean,
+        val latestTag: String,
+        val apkUrl: String?,
+        val message: String,
+        val isPrerelease: Boolean = false,
+        val releaseNotes: String = ""
+    )
 
     fun getMode(ctx: Context): UpdateMode {
-        val v = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY_MODE, UpdateMode.MANUAL_STABLE.prefVal)
+        val v = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+            .getString(KEY_MODE, UpdateMode.MANUAL_STABLE.prefVal)
         return UpdateMode.fromPref(v)
     }
 
     fun setMode(ctx: Context, mode: UpdateMode) {
-        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(KEY_MODE, mode.prefVal).apply()
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
+            .putString(KEY_MODE, mode.prefVal).apply()
     }
 
     fun isAutoEnabled(ctx: Context): Boolean = getMode(ctx).isAuto
+    fun setAutoEnabled(ctx: Context, auto: Boolean) =
+        setMode(ctx, UpdateMode.fromFlags(auto, isPrereleaseChannel(ctx)))
+
+    fun isPrereleaseChannel(ctx: Context): Boolean = getMode(ctx).includePrerelease
+    fun setPrereleaseChannel(ctx: Context, pre: Boolean) =
+        setMode(ctx, UpdateMode.fromFlags(isAutoEnabled(ctx), pre))
+
+    fun isWifiOnly(ctx: Context): Boolean =
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getBoolean(KEY_WIFI_ONLY, false)
+
+    fun setWifiOnly(ctx: Context, wifiOnly: Boolean) {
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_WIFI_ONLY, wifiOnly).apply()
+    }
+
+    private fun isOnWifi(ctx: Context): Boolean {
+        return try {
+            val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+            val net = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(net) ?: return false
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+        } catch (_: Exception) {
+            false
+        }
+    }
 
     suspend fun check(ctx: Context): Result = withContext(Dispatchers.IO) {
         val mode = getMode(ctx)
         val includePrerelease = mode.includePrerelease
         val current = try {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.1.6"
-        } catch (_: Exception) { "1.1.6" }
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: BuildConfig.VERSION_NAME
+        } catch (_: Exception) { BuildConfig.VERSION_NAME }
 
         try {
             val url = if (includePrerelease) REPO_API_ALL else REPO_API_LATEST
             val conn = URL(url).openConnection() as HttpURLConnection
             conn.connectTimeout = 8000
             conn.readTimeout = 10000
-            conn.setRequestProperty("User-Agent", "AnimeWidget/$current")
+            conn.setRequestProperty("User-Agent", "AnimeHUDWidget/$current")
             conn.setRequestProperty("Accept", "application/vnd.github+json")
             val code = conn.responseCode
             if (code != 200) {
@@ -67,7 +110,8 @@ object OtaUpdater {
             val body = conn.inputStream.bufferedReader().use { it.readText() }
             var tag = ""
             var apkUrl: String? = null
-            var isPre = false 
+            var isPre = false
+            var notes = ""
 
             if (includePrerelease) {
                 val arr = JSONArray(body)
@@ -87,15 +131,18 @@ object OtaUpdater {
                         }
                     }
                     if (foundApk != null) {
-                        tag = t; apkUrl = foundApk
-                        isPre = isPreReleaseTag(t)
+                        tag = t
+                        apkUrl = foundApk
+                        isPre = rel.optBoolean("prerelease", false) || isPreReleaseTag(t)
+                        notes = rel.optString("body", "").trim()
                         break
                     }
                 }
             } else {
                 val json = JSONObject(body)
                 tag = json.optString("tag_name", "").trim()
-                    isPre = isPreReleaseTag(tag)
+                isPre = json.optBoolean("prerelease", false) || isPreReleaseTag(tag)
+                notes = json.optString("body", "").trim()
                 val assets = json.optJSONArray("assets")
                 if (assets != null) {
                     for (i in 0 until assets.length()) {
@@ -113,26 +160,16 @@ object OtaUpdater {
             val hasUpdate = isNewer(tag, current)
             val currentAheadOfStable = !includePrerelease && compareVer(current, tag) > 0
 
-            if (currentAheadOfStable && apkUrl != null) {
-                Result(
-                    true, tag, apkUrl,
-                    LangManager.t(ctx, "ota_stable_suggest", tag, current),
-                    false
-                )
-            } else if (currentAheadOfStable) {
-                Result(
-                    true, tag, null,
-                    LangManager.t(ctx, "ota_stable_suggest", tag, current),
-                    false
-                )
+            if (currentAheadOfStable) {
+                Result(true, tag, apkUrl, LangManager.t(ctx, "ota_stable_suggest", tag, current), false, notes)
             } else if (hasUpdate && apkUrl != null) {
                 val msg = if (isPre) LangManager.t(ctx, "ota_available_pre", tag, current)
-                          else LangManager.t(ctx, "ota_available", tag, current)
-                Result(true, tag, apkUrl, msg, isPre)
-            } else if (hasUpdate && apkUrl == null) {
-                Result(true, tag, null, LangManager.t(ctx, "ota_no_apk"), isPre)
+                else LangManager.t(ctx, "ota_available", tag, current)
+                Result(true, tag, apkUrl, msg, isPre, notes)
+            } else if (hasUpdate) {
+                Result(true, tag, null, LangManager.t(ctx, "ota_no_apk"), isPre, notes)
             } else {
-                Result(false, tag.ifBlank { "v$current" }, null, LangManager.t(ctx, "ota_latest", current), isPre)
+                Result(false, tag.ifBlank { "v$current" }, null, LangManager.t(ctx, "ota_latest", current), isPre, notes)
             }
         } catch (e: Exception) {
             Result(false, current, null, LangManager.t(ctx, "ota_error", e.message ?: "network error"))
@@ -141,6 +178,7 @@ object OtaUpdater {
 
     suspend fun autoCheckAndDownload(ctx: Context): Result? {
         if (!isAutoEnabled(ctx)) return null
+        if (isWifiOnly(ctx) && !isOnWifi(ctx)) return null
         val res = check(ctx)
         if (res.hasUpdate && res.apkUrl != null) download(ctx, res.apkUrl, res.latestTag)
         return res
@@ -185,15 +223,14 @@ object OtaUpdater {
             .setTitle("Anime HUD Widget $tag")
             .setDescription("Downloading update APK...")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "AnimeWidget-$tag.apk")
+            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Anime-HUD-Widget-$tag.apk")
             .setMimeType("application/vnd.android.package-archive")
         dm.enqueue(req)
     }
 
-    private fun isPreReleaseTag(tag: String?): Boolean {
+    fun isPreReleaseTag(tag: String?): Boolean {
         val t = (tag ?: "").lowercase().trim()
         if (t.contains("-pre") || t.contains("pre-release") || t.contains("beta") || t.contains("alpha") || t.contains("rc")) return true
-        // v1.1.4 / v1.1.6 / v1.1.7 -> 3 segmen dianggap pre-release; stable cuma v1.1 (2 segmen)
         return Regex("^v?\\d+\\.\\d+\\.\\d+").containsMatchIn(t)
     }
 }

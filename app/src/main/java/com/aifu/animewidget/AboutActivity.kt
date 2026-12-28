@@ -36,30 +36,36 @@ class AboutActivity : ComponentActivity() {
     }
 
     private fun applyTranslations() {
+        val ver = BuildConfig.VERSION_NAME
+        val code = BuildConfig.APP_CODENAME
+        val isPre = OtaUpdater.isPreReleaseTag(ver)
+
         findViewById<TextView>(R.id.tvAboutHeader)?.text = LangManager.t(this, "about_title")
-        findViewById<TextView>(R.id.tvAboutFounders)?.text = LangManager.t(this, "about_founders")
-        findViewById<TextView>(R.id.tvAboutTeam)?.text = LangManager.t(this, "about_team")
+        findViewById<TextView>(R.id.tvAppVersionCode)?.text = "v$ver « $code »"
+        findViewById<TextView>(R.id.tvAppBadge)?.text =
+            LangManager.t(this, if (isPre) "ota_badge_pre" else "ota_badge_stable")
+        findViewById<TextView>(R.id.tvAppDesc)?.text = LangManager.t(this, "about_desc")
+        findViewById<TextView>(R.id.tvAboutTeam)?.text = LangManager.t(this, "about_team_merged")
+        findViewById<TextView>(R.id.tvFounderRole)?.text = LangManager.t(this, "about_role_owner")
+        findViewById<TextView>(R.id.tvAiRole)?.text = LangManager.t(this, "about_role_ai")
         findViewById<TextView>(R.id.tvAboutLinks)?.text = LangManager.t(this, "about_links")
+        findViewById<TextView>(R.id.tvAboutFooter)?.text = LangManager.t(this, "about_footer", ver)
     }
 
     private fun loadGithubAvatar(url: String) {
         val founder = findViewById<ImageView>(R.id.avatarFounder)
-        val team = findViewById<ImageView>(R.id.avatarTeam)
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val conn = URL(url).openConnection()
                 conn.connectTimeout = 8000
                 conn.readTimeout = 10000
-                conn.setRequestProperty("User-Agent", "AnimeWidget/1.0")
+                conn.setRequestProperty("User-Agent", "AnimeHUDWidget/${BuildConfig.VERSION_NAME}")
                 val opts = BitmapFactory.Options().apply {
                     inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888
                 }
                 val bmp = conn.getInputStream().use { BitmapFactory.decodeStream(it, null, opts) }
                 if (bmp != null) {
-                    runOnUiThread {
-                        founder.setImageBitmap(bmp)
-                        team.setImageBitmap(bmp)
-                    }
+                    runOnUiThread { founder.setImageBitmap(bmp) }
                 }
             } catch (_: Exception) {}
         }

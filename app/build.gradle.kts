@@ -2,6 +2,19 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+val releaseProps = java.util.Properties().apply {
+    val f = rootProject.file("release.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val appVersionCode = releaseProps.getProperty("APP_VERSION_CODE")?.toIntOrNull() ?: 22
+val appVersionName = System.getenv("RELEASE_VERSION_NAME")?.takeIf { it.isNotBlank() }
+    ?: releaseProps.getProperty("APP_VERSION_NAME")?.takeIf { it.isNotBlank() }
+    ?: "1.2"
+val appCodename = System.getenv("RELEASE_CODENAME")?.takeIf { it.isNotBlank() }
+    ?: releaseProps.getProperty("APP_CODENAME")?.takeIf { it.isNotBlank() }
+    ?: "Clean Frame"
+val appCodenameEsc = appCodename.replace("\\", "\\\\").replace("\"", "\\\"")
+
 android {
     namespace = "com.aifu.animewidget"
     compileSdk = 34
@@ -9,8 +22,9 @@ android {
         applicationId = "com.aifu.animewidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 21
-        versionName = System.getenv("RELEASE_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.1.15"
+        versionCode = appVersionCode
+        versionName = appVersionName
+        buildConfigField("String", "APP_CODENAME", "\"$appCodenameEsc\"")
     }
     signingConfigs {
         create("release") {
@@ -26,6 +40,9 @@ android {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("release")
         }
+    }
+    buildFeatures {
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -89,6 +89,15 @@ class MediaWidgetProvider : AppWidgetProvider() {
     }
 }
 
+class MediaBoxVerticalWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        WidgetUpdater.updateAllAsync(context, false)
+    }
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        WidgetUpdater.updateAllAsync(context.applicationContext, false)
+    }
+}
+
 class MediaBoxWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         WidgetUpdater.updateAllAsync(context.applicationContext, false)
@@ -139,17 +148,31 @@ object WidgetUpdater {
             }
         }
 
+                val ringBmp = CircularWaveRingRenderer.render(
+            MediaState.progressFraction, MediaState.isPlaying, SystemClock.elapsedRealtime(), 128
+        )
         for ((cls, layout) in listOf(
             MediaBoxWidgetProvider::class.java to R.layout.widget_media_box,
-            HudMediaBoxWidgetProvider::class.java to R.layout.widget_hud_media_box
+            MediaBoxVerticalWidgetProvider::class.java to R.layout.widget_media_box_1x2
         )) {
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, cls))
             if (ids != null && ids.isNotEmpty()) {
                 val partial = RemoteViews(ctx.packageName, layout)
                 partial.setTextViewText(R.id.media_time_current, cur)
                 partial.setTextViewText(R.id.media_time_total, tot)
+                partial.setImageViewBitmap(R.id.play_wave_ring, ringBmp)
                 try { mgr.partiallyUpdateAppWidget(ids, partial) } catch (_: Exception) {}
             }
+        }
+        run {
+            val ids = mgr.getAppWidgetIds(ComponentName(ctx, HudMediaBoxWidgetProvider::class.java))
+            if (ids != null && ids.isNotEmpty()) {
+                val partial = RemoteViews(ctx.packageName, R.layout.widget_hud_media_box)
+                partial.setTextViewText(R.id.media_time_current, cur)
+                partial.setTextViewText(R.id.media_time_total, tot)
+                try { mgr.partiallyUpdateAppWidget(ids, partial) } catch (_: Exception) {}
+            }
+        }
         }
     }
 
@@ -202,6 +225,38 @@ object WidgetUpdater {
         }
     }
 
+        private fun updateWidgetsAdaptive(
+        ctx: Context,
+        provider: Class<*>,
+        compactLayout: Int,
+        tallLayout: Int,
+        build: (RemoteViews, Boolean, Int, Int) -> Unit
+    ) {
+        val mgr = AppWidgetManager.getInstance(ctx) ?: return
+        val ids = mgr.getAppWidgetIds(ComponentName(ctx, provider))
+        if (ids == null || ids.isEmpty()) return
+        val d = ctx.resources.displayMetrics.density
+        val isLandscape = ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        for (id in ids) {
+            val opts = try { mgr.getAppWidgetOptions(id) } catch (_: Exception) { Bundle() }
+            val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+            val maxW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+            val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+            val maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+            val curW = if (isLandscape) maxW else minW
+            val curH = if (isLandscape) minH else maxH
+            val wDp = if (curW > 0) curW else if (maxW > 0) maxW else if (minW > 0) minW else 90
+            val hDp = if (curH > 0) curH else if (maxH > 0) maxH else if (minH > 0) minH else 90
+            val isTall = hDp >= 105 && hDp >= (wDp * 1.15f)
+            val padPx = (8 * d).toInt()
+            val innerW = ((wDp * d).toInt() - padPx * 2).coerceAtLeast(60)
+            val innerH = ((hDp * d).toInt() - padPx * 2).coerceAtLeast(60)
+            val v = RemoteViews(ctx.packageName, if (isTall) tallLayout else compactLayout)
+            build(v, isTall, innerW, innerH)
+            mgr.updateAppWidget(id, v)
+        }
+    }
+
     private fun buildAndUpdate(ctx: Context) {
         buildFull(ctx)
         buildHudMediaBox(ctx)
@@ -211,6 +266,7 @@ object WidgetUpdater {
         buildTwsOnly(ctx)
         buildMediaOnly(ctx)
         buildMediaBox(ctx)
+        buildMediaBoxVertical(ctx)
     }
 
     private fun buildFull(ctx: Context) {
@@ -223,14 +279,14 @@ object WidgetUpdater {
             val sizedBg = if (wPx > 0 && hPx > 0) HudBgManager.getRoundedBitmapForSize(ctx, wPx, hPx) else null
             val rootBg = sizedBg ?: fallbackBg
             if (showMedia) {
-                v.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.bg_widget_glass)
+                v.setInt(R.id.widget_root, "setBackgroundColor", Color.TRANSPARENT)
                 v.setViewPadding(R.id.content_wrap, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
                 v.setViewPadding(R.id.top_panel, 0, 0, 0, 0)
                 v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_subpanel_glass)
                 v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
                 v.setViewVisibility(R.id.compact_wall_bg, View.GONE)
                 v.setViewVisibility(R.id.compact_dim, View.GONE)
-                v.setViewVisibility(R.id.root_dim, View.VISIBLE)
+                v.setViewVisibility(R.id.root_dim, View.GONE)
                 if (rootBg != null) {
                     v.setViewVisibility(R.id.root_glass, View.GONE)
                     v.setViewVisibility(R.id.root_wall_bg, View.VISIBLE)
@@ -245,15 +301,15 @@ object WidgetUpdater {
                 v.setViewVisibility(R.id.root_glass, View.GONE)
                 v.setViewVisibility(R.id.root_wall_bg, View.GONE)
                 v.setViewVisibility(R.id.root_dim, View.GONE)
-                v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_widget_glass)
+                v.setViewVisibility(R.id.compact_dim, View.GONE)
                 v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
                 if (rootBg != null) {
+                    v.setInt(R.id.top_panel, "setBackgroundColor", Color.TRANSPARENT)
                     v.setViewVisibility(R.id.compact_wall_bg, View.VISIBLE)
                     v.setImageViewBitmap(R.id.compact_wall_bg, rootBg)
-                    v.setViewVisibility(R.id.compact_dim, View.VISIBLE)
                 } else {
+                    v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_widget_glass)
                     v.setViewVisibility(R.id.compact_wall_bg, View.GONE)
-                    v.setViewVisibility(R.id.compact_dim, View.GONE)
                 }
             }
 
@@ -312,7 +368,10 @@ object WidgetUpdater {
 
     private fun buildWeatherOnly(ctx: Context) {
         val w = WeatherFetcher.get(ctx)
-        updateWidgets(ctx, WeatherWidgetProvider::class.java, R.layout.widget_weather_only) { v, compact, wPx, hPx ->
+        updateWidgetsAdaptive(
+            ctx, WeatherWidgetProvider::class.java,
+            R.layout.widget_weather_only, R.layout.widget_weather_only_1x2
+        ) { v, _, wPx, hPx ->
             applyCustomBg(ctx, v, wPx, hPx)
             populateWeather(ctx, v, w)
             v.setOnClickPendingIntent(R.id.weather_card, broadcastPi(ctx, "com.aifu.animewidget.REFRESH_WEATHER", 51))
@@ -321,7 +380,10 @@ object WidgetUpdater {
 
     private fun buildTwsOnly(ctx: Context) {
         val tws = TwsBatteryReader.get(ctx)
-        updateWidgets(ctx, TwsWidgetProvider::class.java, R.layout.widget_tws_only) { v, compact, wPx, hPx ->
+        updateWidgetsAdaptive(
+            ctx, TwsWidgetProvider::class.java,
+            R.layout.widget_tws_only, R.layout.widget_tws_only_1x2
+        ) { v, _, wPx, hPx ->
             applyCustomBg(ctx, v, wPx, hPx)
             populateTws(ctx, v, tws)
             v.setOnClickPendingIntent(R.id.tws_card, activityPi(ctx, 55))
@@ -336,13 +398,21 @@ object WidgetUpdater {
     }
 
     private fun buildMediaBox(ctx: Context) {
-        updateWidgets(ctx, MediaBoxWidgetProvider::class.java, R.layout.widget_media_box) { v, compact, wPx, hPx ->
+        updateWidgets(ctx, MediaBoxWidgetProvider::class.java, R.layout.widget_media_box) { v, _, wPx, hPx ->
             applyCustomBg(ctx, v, wPx, hPx)
-            populateQsMediaBox(ctx, v, 80)
+            populateQsMediaBox(ctx, v, 80, showWaveRing = true)
         }
     }
 
-    private fun populateQsMediaBox(ctx: Context, v: RemoteViews, baseCode: Int) {
+    private fun buildMediaBoxVertical(ctx: Context) {
+        updateWidgets(ctx, MediaBoxVerticalWidgetProvider::class.java, R.layout.widget_media_box_1x2) { v, _, wPx, hPx ->
+            applyCustomBg(ctx, v, wPx, hPx)
+            populateQsMediaBox(ctx, v, 85, showWaveRing = true)
+        }
+    }
+    }
+
+    private fun populateQsMediaBox(ctx: Context, v: RemoteViews, baseCode: Int, showWaveRing: Boolean = false) {
         val hasMedia = MediaState.controller != null && MediaState.metadata != null
         v.setTextViewText(R.id.track_title, if (hasMedia) MediaState.title else LangManager.t(ctx, "no_media"))
         v.setTextViewText(R.id.track_artist, if (hasMedia) MediaState.artist else LangManager.t(ctx, "open_music"))
@@ -364,6 +434,12 @@ object WidgetUpdater {
 
         val playRes = if (MediaState.isPlaying) R.drawable.ic_pause else R.drawable.ic_play
         v.setImageViewResource(R.id.play_btn, playRes)
+        if (showWaveRing) {
+            v.setImageViewBitmap(
+                R.id.play_wave_ring,
+                CircularWaveRingRenderer.render(MediaState.progressFraction, MediaState.isPlaying, SystemClock.elapsedRealtime(), 128)
+            )
+        }
         v.setInt(R.id.play_btn, "setColorFilter", Color.WHITE)
         v.setInt(R.id.btn_prev, "setColorFilter", Color.WHITE)
         v.setInt(R.id.btn_next, "setColorFilter", Color.WHITE)
