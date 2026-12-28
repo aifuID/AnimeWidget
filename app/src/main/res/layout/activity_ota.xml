@@ -92,6 +92,29 @@
                 android:text="Tap Check for Updates to check GitHub Releases."
                 android:textColor="#CAC4D0"
                 android:textSize="13sp"/>
+
+            <LinearLayout
+                android:id="@+id/otaProgressWrap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+                <ProgressBar
+                    android:id="@+id/otaProgressBar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:max="100"
+                    android:progress="0"/>
+                <TextView
+                    android:id="@+id/otaProgressText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="#D6E3FF"
+                    android:textSize="11.5sp"/>
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Auto Update toggle card -->

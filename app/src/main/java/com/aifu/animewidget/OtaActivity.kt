@@ -1,19 +1,25 @@
 package com.aifu.animewidget
 
+import android.Manifest
 import android.app.AlertDialog
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class OtaActivity : ComponentActivity() {
+class OtaActivity : ComponentActivity(), OtaDownloadState.Listener {
     private lateinit var otaStatus: TextView
     private lateinit var tvReleaseBadge: TextView
     private lateinit var tvChannelHint: TextView
@@ -24,6 +30,9 @@ class OtaActivity : ComponentActivity() {
     private lateinit var rowWifiOnly: LinearLayout
     private lateinit var btnCheck: TextView
     private lateinit var btnDownload: TextView
+    private var progressWrap: LinearLayout? = null
+    private var progressBar: ProgressBar? = null
+    private var progressText: TextView? = null
 
     private var lastResult: OtaUpdater.Result? = null
 
@@ -41,6 +50,9 @@ class OtaActivity : ComponentActivity() {
         rowWifiOnly = findViewById(R.id.rowWifiOnly)
         btnCheck = findViewById(R.id.btnOtaCheck)
         btnDownload = findViewById(R.id.btnOtaDownload)
+        progressWrap = findViewById(R.id.otaProgressWrap)
+        progressBar = findViewById(R.id.otaProgressBar)
+        progressText = findViewById(R.id.otaProgressText)
 
         findViewById<TextView>(R.id.btnBack).setOnClickListener { finish() }
 
@@ -73,25 +85,92 @@ class OtaActivity : ComponentActivity() {
         }
 
         findViewById<LinearLayout>(R.id.rowChangelog).setOnClickListener { showChangelogDialog() }
-
         btnCheck.setOnClickListener { checkOta(allowDownload = false) }
-        btnDownload.setOnClickListener {
-            val r = lastResult
-            if (r != null && r.hasUpdate && r.apkUrl != null) {
-                try {
-                    OtaUpdater.download(this, r.apkUrl, r.latestTag)
-                    Toast.makeText(this, LangManager.t(this, "ota_downloading", r.latestTag), Toast.LENGTH_LONG).show()
-                } catch (_: Exception) {
-                    Toast.makeText(this, "Download failed", Toast.LENGTH_SHORT).show()
-                }
-            } else {
-                checkOta(allowDownload = false)
-            }
+        btnDownload.setOnClickListener { onDownloadOrInstallTap() }
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
         }
 
         applyTranslations()
         renderChannelUi()
         updateDownloadButton(null)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        OtaDownloadState.addListener(this)
+    }
+
+    override fun onStop() {
+        OtaDownloadState.removeListener(this)
+        super.onStop()
+    }
+
+    override fun onOtaStateChanged(state: OtaDownloadState.Snapshot) {
+        runOnUiThread {
+            if (state.active) {
+                progressWrap?.visibility = View.VISIBLE
+                progressBar?.isIndeterminate = state.totalBytes <= 0L
+                progressBar?.progress = state.percent
+                val info = if (state.totalBytes > 0L) {
+                    "${state.percent}% • ${state.mirror} • ${OtaNotifier.formatBytesMb(state.downloadedBytes)}/${OtaNotifier.formatBytesMb(state.totalBytes)} MB • ${OtaMirrorDownloader.formatSpeed(state.bytesPerSec)}"
+                } else {
+                    state.statusText
+                }
+                progressText?.text = info
+                btnDownload.isEnabled = true
+                btnDownload.alpha = 1f
+                btnDownload.setBackgroundResource(R.drawable.bg_btn_muted_pill)
+                btnDownload.setTextColor(Color.WHITE)
+                btnDownload.text = OtaStrings.t(this, "btn_cancel")
+            } else if (state.completed && state.apkPath.isNotBlank()) {
+                progressWrap?.visibility = View.VISIBLE
+                progressBar?.isIndeterminate = false
+                progressBar?.progress = 100
+                progressText?.text = "100% • ${state.statusText}"
+                btnDownload.isEnabled = true
+                btnDownload.alpha = 1f
+                btnDownload.setBackgroundResource(R.drawable.bg_seg_active)
+                btnDownload.setTextColor(Color.parseColor("#0B1D38"))
+                btnDownload.text = OtaStrings.t(this, "btn_install")
+            } else {
+                progressWrap?.visibility = if (state.failed) View.VISIBLE else View.GONE
+                if (state.failed) {
+                    progressBar?.isIndeterminate = false
+                    progressText?.text = state.statusText
+                }
+                updateDownloadButton(lastResult)
+            }
+        }
+    }
+
+    private fun onDownloadOrInstallTap() {
+        val st = OtaDownloadState.current
+        if (st.active) {
+            OtaDownloadService.cancel(this)
+            return
+        }
+        val r = lastResult
+        if (st.completed && st.apkPath.isNotBlank() && (r == null || st.tag.equals(r.latestTag, ignoreCase = true))) {
+            OtaDownloadService.installApk(this, st.apkPath)
+            return
+        }
+        if (r != null && r.hasUpdate && (!r.apkUrl.isNullOrBlank() || r.gdriveUrl.isNotBlank())) {
+            OtaDownloadService.start(
+                ctx = this,
+                tag = r.latestTag,
+                githubUrl = r.apkUrl.orEmpty(),
+                gdriveUrl = r.gdriveUrl,
+                sizeBytes = r.sizeBytes,
+                sha256 = r.sha256
+            )
+            Toast.makeText(this, LangManager.t(this, "ota_downloading", r.latestTag), Toast.LENGTH_LONG).show()
+        } else {
+            checkOta(allowDownload = false)
+        }
     }
 
     private fun applyTranslations() {
@@ -110,10 +189,20 @@ class OtaActivity : ComponentActivity() {
     }
 
     private fun renderChannelUi() {
-        val isPre = OtaUpdater.isPrereleaseChannel(this)
-        tvReleaseBadge.text = if (isPre) LangManager.t(this, "ota_badge_pre") else LangManager.t(this, "ota_badge_stable")
-        tvChannelHint.text = if (isPre) LangManager.t(this, "ota_hint_pre") else LangManager.t(this, "ota_hint_stable")
-        if (isPre) {
+        val isInstalledPre = OtaUpdater.isPreReleaseTag(OtaUpdater.currentVersion(this))
+        tvReleaseBadge.text = if (isInstalledPre) {
+            LangManager.t(this, "ota_badge_pre")
+        } else {
+            LangManager.t(this, "ota_badge_stable")
+        }
+
+        val isTargetPre = OtaUpdater.isPrereleaseChannel(this)
+        tvChannelHint.text = if (isTargetPre) {
+            LangManager.t(this, "ota_hint_pre")
+        } else {
+            LangManager.t(this, "ota_hint_stable")
+        }
+        if (isTargetPre) {
             segPrerelease.setBackgroundResource(R.drawable.bg_seg_active)
             segPrerelease.setTextColor(Color.parseColor("#0B1D38"))
             segStable.background = null
@@ -127,7 +216,7 @@ class OtaActivity : ComponentActivity() {
     }
 
     private fun updateDownloadButton(res: OtaUpdater.Result?) {
-        val ready = res != null && res.hasUpdate && !res.apkUrl.isNullOrBlank()
+        val ready = res != null && res.hasUpdate && (!res.apkUrl.isNullOrBlank() || res.gdriveUrl.isNotBlank())
         btnDownload.isEnabled = ready
         btnDownload.alpha = if (ready) 1f else 0.45f
         if (ready && res != null) {
@@ -146,16 +235,19 @@ class OtaActivity : ComponentActivity() {
         CoroutineScope(Dispatchers.IO).launch {
             val res = OtaUpdater.check(this@OtaActivity)
             lastResult = res
+            res.status?.let { OtaNotifier.showChannelStatus(this@OtaActivity, it) }
             runOnUiThread {
                 otaStatus.text = res.message
-                updateDownloadButton(res)
-                if (allowDownload && res.hasUpdate && res.apkUrl != null) {
-                    try {
-                        OtaUpdater.download(this@OtaActivity, res.apkUrl, res.latestTag)
-                        Toast.makeText(this@OtaActivity, LangManager.t(this@OtaActivity, "ota_downloading", res.latestTag), Toast.LENGTH_LONG).show()
-                    } catch (_: Exception) {
-                        Toast.makeText(this@OtaActivity, "Download failed", Toast.LENGTH_SHORT).show()
-                    }
+                if (!OtaDownloadState.current.active) updateDownloadButton(res)
+                if (allowDownload && res.hasUpdate && (!res.apkUrl.isNullOrBlank() || res.gdriveUrl.isNotBlank())) {
+                    OtaDownloadService.start(
+                        ctx = this@OtaActivity,
+                        tag = res.latestTag,
+                        githubUrl = res.apkUrl.orEmpty(),
+                        gdriveUrl = res.gdriveUrl,
+                        sizeBytes = res.sizeBytes,
+                        sha256 = res.sha256
+                    )
                 }
             }
         }

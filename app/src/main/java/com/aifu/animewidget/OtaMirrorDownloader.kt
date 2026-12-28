@@ -13,6 +13,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.util.Locale
 import kotlin.coroutines.coroutineContext
 
 data class MirrorCandidate(val label: String, val url: String)
@@ -44,13 +45,35 @@ data class MirrorDownloadResult(
 object OtaMirrorDownloader {
     private const val PROBE_BYTES = 256 * 1024
     private const val MIN_VALID_PROBE = 16 * 1024
+    private const val LOW_SPEED_BPS = 25L * 1024L
+    private const val LOW_SPEED_GRACE_MS = 6000L
 
     fun gdriveDownloadUrl(fileId: String): String =
         "https://drive.usercontent.google.com/download?id=$fileId&export=download&confirm=t"
 
-    suspend fun fetchManifestFromDrive(manifestFileId: String, channel: String): OtaReleaseInfo? =
+    private fun parseReleaseObj(obj: JSONObject?, fallbackChannel: String): OtaReleaseInfo? {
+        obj ?: return null
+        val tag = obj.optString("tag").trim()
+        if (tag.isBlank()) return null
+        val gid = obj.optString("gdrive_id").trim()
+        val gurl = obj.optString("gdrive_url").trim().ifBlank {
+            if (gid.isNotBlank()) gdriveDownloadUrl(gid) else ""
+        }
+        return OtaReleaseInfo(
+            tag = tag,
+            version = obj.optString("version").ifBlank { tag.trimStart('v', 'V') },
+            channel = obj.optString("channel", fallbackChannel),
+            sizeBytes = obj.optLong("size_bytes", 0L),
+            sha256 = obj.optString("sha256").trim(),
+            githubUrl = obj.optString("github_url").trim(),
+            gdriveUrl = gurl,
+            publishedAt = obj.optString("published_at").trim()
+        )
+    }
+
+    suspend fun fetchAllFromDrive(manifestFileId: String): Pair<OtaReleaseInfo?, OtaReleaseInfo?> =
         withContext(Dispatchers.IO) {
-            if (manifestFileId.isBlank()) return@withContext null
+            if (manifestFileId.isBlank()) return@withContext null to null
             var conn: HttpURLConnection? = null
             try {
                 conn = openWithRedirects(
@@ -59,26 +82,23 @@ object OtaMirrorDownloader {
                     connectTimeoutMs = 6000,
                     readTimeoutMs = 8000
                 )
-                if (conn.responseCode !in 200..299) return@withContext null
+                if (conn.responseCode !in 200..299) return@withContext null to null
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
                 val root = JSONObject(body)
-                val obj = root.optJSONObject(channel) ?: return@withContext null
-                OtaReleaseInfo(
-                    tag = obj.optString("tag"),
-                    version = obj.optString("version"),
-                    channel = obj.optString("channel", channel),
-                    sizeBytes = obj.optLong("size_bytes", 0L),
-                    sha256 = obj.optString("sha256"),
-                    githubUrl = obj.optString("github_url"),
-                    gdriveUrl = obj.optString("gdrive_url"),
-                    publishedAt = obj.optString("published_at")
-                )
+                val stable = parseReleaseObj(root.optJSONObject("stable"), "stable")
+                val pre = parseReleaseObj(root.optJSONObject("prerelease"), "prerelease")
+                stable to pre
             } catch (_: Exception) {
-                null
+                null to null
             } finally {
                 conn?.disconnect()
             }
         }
+
+    suspend fun fetchManifestFromDrive(manifestFileId: String, channel: String): OtaReleaseInfo? {
+        val (stable, pre) = fetchAllFromDrive(manifestFileId)
+        return if (channel == "prerelease") pre else stable
+    }
 
     suspend fun pickFastestMirrors(candidates: List<MirrorCandidate>): Pair<List<MirrorCandidate>, String> =
         coroutineScope {
@@ -91,7 +111,7 @@ object OtaMirrorDownloader {
 
             val ok = probes.filterNotNull().sortedByDescending { it.bytesPerSec }
             val summary = if (ok.isEmpty()) {
-                "Probe gagal — memakai urutan fallback"
+                "Fallback order"
             } else {
                 ok.joinToString(" | ") { "${it.candidate.label}: ${formatSpeed(it.bytesPerSec)}" }
             }
@@ -111,7 +131,7 @@ object OtaMirrorDownloader {
                 readTimeoutMs = 6000
             )
             if (conn.responseCode !in 200..299) return null
-            val ct = conn.contentType?.lowercase().orEmpty()
+            val ct = conn.contentType?.lowercase(Locale.ROOT).orEmpty()
             if (ct.contains("text/html")) return null
 
             val buf = ByteArray(16 * 1024)
@@ -156,18 +176,27 @@ object OtaMirrorDownloader {
             MirrorCandidate("GitHub", info.githubUrl)
         ).filter { it.url.isNotBlank() }
 
-        if (candidates.isEmpty()) throw IOException("Tidak ada URL download OTA yang tersedia.")
+        if (candidates.isEmpty()) throw IOException("No OTA download URL available.")
 
-        onStatus("Menguji kecepatan mirror GitHub vs Google Drive...")
+        onStatus("GitHub vs Google Drive...")
         val (ordered, summary) = pickFastestMirrors(candidates)
         var lastError: Exception? = null
 
-        for (mirror in ordered) {
+        for (idx in ordered.indices) {
+            val mirror = ordered[idx]
+            val hasBackup = idx < ordered.lastIndex
             val tmp = File(outFile.parentFile, "${outFile.name}.part")
             if (tmp.exists()) tmp.delete()
             try {
-                onStatus("Mengunduh dari ${mirror.label} ($summary)")
-                val avgBps = downloadSingle(mirror, tmp, info.sizeBytes, info.sha256, onProgress)
+                onStatus("${mirror.label} ($summary)")
+                val avgBps = downloadSingle(
+                    mirror = mirror,
+                    dest = tmp,
+                    expectedSize = info.sizeBytes,
+                    expectedSha256 = info.sha256,
+                    allowSlowSwitch = hasBackup,
+                    onProgress = onProgress
+                )
                 if (outFile.exists()) outFile.delete()
                 if (!tmp.renameTo(outFile)) {
                     tmp.copyTo(outFile, overwrite = true)
@@ -176,11 +205,15 @@ object OtaMirrorDownloader {
                 return@withContext MirrorDownloadResult(outFile, mirror.label, avgBps, summary)
             } catch (e: Exception) {
                 tmp.delete()
+                if (!coroutineContext.isActive) throw e
                 lastError = e
-                onStatus("${mirror.label} gagal (${e.message}), mencoba mirror cadangan...")
+                if (hasBackup) {
+                    val nextLabel = ordered[idx + 1].label
+                    onStatus("${mirror.label} (${e.message}) → $nextLabel")
+                }
             }
         }
-        throw lastError ?: IOException("Semua mirror download gagal.")
+        throw lastError ?: IOException("All download mirrors failed.")
     }
 
     private suspend fun downloadSingle(
@@ -188,6 +221,7 @@ object OtaMirrorDownloader {
         dest: File,
         expectedSize: Long,
         expectedSha256: String,
+        allowSlowSwitch: Boolean,
         onProgress: (String, Long, Long, Long) -> Unit
     ): Long {
         var conn: HttpURLConnection? = null
@@ -195,21 +229,24 @@ object OtaMirrorDownloader {
             conn = openWithRedirects(
                 mirror.url,
                 rangeHeader = null,
-                connectTimeoutMs = 8000,
-                readTimeoutMs = 15000
+                connectTimeoutMs = 7000,
+                readTimeoutMs = 10000
             )
             if (conn.responseCode !in 200..299) {
                 throw IOException("HTTP ${conn.responseCode}")
             }
-            val ct = conn.contentType?.lowercase().orEmpty()
+            val ct = conn.contentType?.lowercase(Locale.ROOT).orEmpty()
             if (ct.contains("text/html")) {
-                throw IOException("Respons HTML (bukan APK)")
+                throw IOException("HTML response")
             }
 
             val total = conn.contentLengthLong.takeIf { it > 0 } ?: expectedSize
             val digest = MessageDigest.getInstance("SHA-256")
             val startNs = System.nanoTime()
             var lastTickMs = 0L
+            var lastWindowBytes = 0L
+            var lastWindowMs = 0L
+            var slowSinceMs = -1L
             var downloaded = 0L
             var b0 = -1
             var b1 = -1
@@ -218,7 +255,7 @@ object OtaMirrorDownloader {
             conn.inputStream.use { input ->
                 FileOutputStream(dest).use { out ->
                     while (true) {
-                        if (!coroutineContext.isActive) throw IOException("Dibatalkan")
+                        if (!coroutineContext.isActive) throw IOException("Cancelled")
                         val r = input.read(buf)
                         if (r <= 0) break
                         if (downloaded == 0L) {
@@ -228,7 +265,7 @@ object OtaMirrorDownloader {
                             b1 = buf[0].toInt() and 0xFF
                         }
                         if (downloaded + r >= 2 && (b0 != 0x50 || b1 != 0x4B)) {
-                            throw IOException("File bukan APK valid")
+                            throw IOException("Invalid APK header")
                         }
                         out.write(buf, 0, r)
                         digest.update(buf, 0, r)
@@ -240,17 +277,33 @@ object OtaMirrorDownloader {
                             val bps = (downloaded * 1000L) / elapsedMs
                             onProgress(mirror.label, downloaded, total, bps)
                         }
+
+                        if (allowSlowSwitch && elapsedMs - lastWindowMs >= 1500L) {
+                            val dt = (elapsedMs - lastWindowMs).coerceAtLeast(1L)
+                            val winBps = ((downloaded - lastWindowBytes) * 1000L) / dt
+                            lastWindowBytes = downloaded
+                            lastWindowMs = elapsedMs
+                            val notAlmostDone = total <= 0L || downloaded < (total * 85L) / 100L
+                            if (winBps < LOW_SPEED_BPS && notAlmostDone) {
+                                if (slowSinceMs < 0L) slowSinceMs = elapsedMs
+                                if (elapsedMs - slowSinceMs >= LOW_SPEED_GRACE_MS) {
+                                    throw IOException("Slow speed (${formatSpeed(winBps)})")
+                                }
+                            } else {
+                                slowSinceMs = -1L
+                            }
+                        }
                     }
                 }
             }
 
             if (expectedSize > 0L && downloaded != expectedSize) {
-                throw IOException("Ukuran tidak cocok ($downloaded vs $expectedSize)")
+                throw IOException("Size mismatch ($downloaded vs $expectedSize)")
             }
             if (expectedSha256.isNotBlank()) {
                 val actualHex = digest.digest().joinToString("") { "%02x".format(it) }
                 if (!actualHex.equals(expectedSha256, ignoreCase = true)) {
-                    throw IOException("SHA-256 tidak cocok")
+                    throw IOException("SHA-256 mismatch")
                 }
             }
 
@@ -284,18 +337,18 @@ object OtaMirrorDownloader {
             if (code in listOf(301, 302, 303, 307, 308)) {
                 val loc = conn.getHeaderField("Location")
                 conn.disconnect()
-                if (loc.isNullOrBlank()) throw IOException("Redirect tanpa Location ($code)")
+                if (loc.isNullOrBlank()) throw IOException("Redirect without Location ($code)")
                 current = URL(URL(current), loc).toString()
             } else {
                 return conn
             }
         }
-        throw IOException("Terlalu banyak redirect")
+        throw IOException("Too many redirects")
     }
 
     fun formatSpeed(bytesPerSec: Long): String = when {
-        bytesPerSec >= 1024 * 1024 -> String.format("%.1f MB/s", bytesPerSec / (1024f * 1024f))
-        bytesPerSec >= 1024 -> String.format("%.0f KB/s", bytesPerSec / 1024f)
+        bytesPerSec >= 1024 * 1024 -> String.format(Locale.US, "%.1f MB/s", bytesPerSec / (1024f * 1024f))
+        bytesPerSec >= 1024 -> String.format(Locale.US, "%.0f KB/s", bytesPerSec / 1024f)
         else -> "$bytesPerSec B/s"
     }
 }
