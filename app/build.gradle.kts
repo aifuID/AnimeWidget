@@ -1,8 +1,10 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
-val releaseProps = java.util.Properties().apply {
+val releaseProps = Properties().apply {
     val f = rootProject.file("release.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
