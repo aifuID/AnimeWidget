@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/qs_media_box"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_qs_media"
-    android:clipToOutline="true">
+    android:background="@android:color/transparent"
+    android:clipToOutline="true"
+    android:padding="8dp">
 
     <ImageView
         android:id="@+id/root_glass"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@drawable/bg_widget_glass"
         android:scaleType="fitXY"
-        android:visibility="gone"
         android:contentDescription="@null"/>
 
     <ImageView
@@ -30,6 +31,16 @@
         android:scaleType="fitXY"
         android:visibility="gone"
         android:contentDescription="@null"/>
+
+    <FrameLayout
+        android:id="@+id/qs_media_box"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_qs_media"
+        android:clipToOutline="true">
+
+
+
 
     <ImageView
         android:id="@+id/media_art"
@@ -171,4 +182,5 @@
                 android:contentDescription="Next"/>
         </LinearLayout>
     </LinearLayout>
+</FrameLayout>
 </FrameLayout>

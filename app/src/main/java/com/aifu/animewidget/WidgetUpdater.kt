@@ -209,7 +209,7 @@ object WidgetUpdater {
             val d = ctx.resources.displayMetrics.density
         val wDp = if (curW > 0) curW else if (maxW > 0) maxW else if (minW > 0) minW else 160
         val hDp = if (curH > 0) curH else if (maxH > 0) maxH else if (minH > 0) minH else 100
-        val padPx = if (layoutId == R.layout.widget_media_box || layoutId == R.layout.widget_media_box_1x2) 0 else (8 * d).toInt()
+        val padPx = (8 * d).toInt()
         val innerW = ((wDp * d).toInt() - padPx * 2).coerceAtLeast(60)
         val innerH = ((hDp * d).toInt() - padPx * 2).coerceAtLeast(60)
         val ratio = innerW.toFloat() / innerH.toFloat()
