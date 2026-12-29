@@ -313,7 +313,7 @@ object WidgetUpdater {
             }
 
             v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
-            v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", LangManager.locale(ctx)).format(Date()))
+            v.setTextViewText(R.id.date, SimpleDateFormat("EEE, d MMM", LangManager.locale(ctx)).format(Date()))
             populateWeather(ctx, v, w)
             populateTws(ctx, v, tws)
             setSyncStatus(ctx, v, w)
