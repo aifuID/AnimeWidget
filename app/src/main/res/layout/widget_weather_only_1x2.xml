@@ -39,12 +39,12 @@
         android:background="@drawable/bg_subpanel_glass"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="9dp">
+        android:padding="6dp">
 
         <ImageView
             android:id="@+id/weather_icon"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_weather_cloud"
             android:contentDescription="@null"/>
@@ -53,12 +53,12 @@
             android:id="@+id/weather_temp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="1dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:text="--°"
             android:textColor="#FFFFFF"
-            android:textSize="26sp"
+            android:textSize="22sp"
             android:textStyle="bold"/>
 
         <TextView
@@ -69,35 +69,35 @@
             android:singleLine="true"
             android:text="--° --°"
             android:textColor="#E6FFFFFF"
-            android:textSize="9.5sp"
+            android:textSize="8.5sp"
             android:textStyle="bold"/>
 
         <TextView
             android:id="@+id/weather_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="1dp"
             android:ellipsize="end"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="Loading"
             android:textColor="#FFFFFF"
-            android:textSize="10.5sp"
+            android:textSize="9.5sp"
             android:textStyle="bold"/>
 
         <TextView
             android:id="@+id/weather_loc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="1dp"
             android:ellipsize="end"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="Location..."
             android:textColor="#CCF0FFFF"
-            android:textSize="9sp"/>
+            android:textSize="8sp"/>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -109,29 +109,29 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="2dp"
                 android:background="@drawable/bg_pill_glass"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp">
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp">
                 <ImageView
-                    android:layout_width="11dp"
-                    android:layout_height="11dp"
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
                     android:src="@drawable/ic_humidity"
                     android:contentDescription="@null"/>
                 <TextView
                     android:id="@+id/weather_hum"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
+                    android:layout_marginStart="3dp"
                     android:includeFontPadding="false"
                     android:singleLine="true"
                     android:text="--%"
                     android:textColor="#FFFFFF"
-                    android:textSize="10.5sp"
+                    android:textSize="9sp"
                     android:textStyle="bold"/>
             </LinearLayout>
 
@@ -141,25 +141,25 @@
                 android:background="@drawable/bg_pill_glass"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp">
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp">
                 <ImageView
-                    android:layout_width="11dp"
-                    android:layout_height="11dp"
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
                     android:src="@drawable/ic_wind"
                     android:contentDescription="@null"/>
                 <TextView
                     android:id="@+id/weather_wind"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
+                    android:layout_marginStart="3dp"
                     android:includeFontPadding="false"
                     android:singleLine="true"
                     android:text="-- km/h"
                     android:textColor="#FFFFFF"
-                    android:textSize="10sp"
+                    android:textSize="8.5sp"
                     android:textStyle="bold"/>
             </LinearLayout>
         </LinearLayout>
