@@ -2,6 +2,25 @@
 
 All versions stacked chronologically (newest on top). Previous versions are kept intact.
 
+## v1.2.2 (Pre-release)
+### Bug Fixes
+- **OTA Updater**:
+  - Fixed SemVer pre-release comparison (`comparePre`), tightened pre-release tag detection, and removed cross-channel downgrade prompts.
+  - Accepted newer releases from Google Drive manifest fallback and ensured HTTP connections close in `finally`.
+  - Consolidated background channel checks inside `MainActivity.onResume()` and skipped empty offline notifications.
+  - Guarded active same-tag downloads (`CoroutineStart.LAZY` + `isActive`), separated `CancellationException` from error notifications, switched to `STOP_FOREGROUND_REMOVE`, wrapped `notify()` against `SecurityException`, and guarded `startActivity()` calls during install.
+  - Verified APK existence, matching tag, and newer version before showing **Install**; cleaned completed notification actions and added `Update` / `Retry` labels.
+- **Widgets & Layouts**:
+  - Set `root_dim` default visibility to `gone`, rounded `compact_dim` corners, and aligned `-- km/h` in `widget_anime.xml`.
+  - Removed overriding `android:padding="4dp"` on `media_overlay` in `widget_media_only.xml`.
+  - Fixed custom background padding (`padPx = 0`) for `widget_media_box` / `widget_media_box_1x2`, prevented vertical stretching on `compact_wall_bg`, and enabled tap-to-toggle on `play_wave_ring`.
+- **Avatar, Crop & Localization**:
+  - Stopped storing large Base64 PNG backups in SharedPreferences when disk save succeeds (with automatic migration of legacy entries), added image downsampling (`max 1600px`), HTTP timeouts/User-Agent/disconnect, and `Rect` bounds clamping.
+  - Restored centered defaults (`0.5f`), rule-of-thirds grid (`/3f`), and clamped `cropRect` in `CropTouchView.kt`.
+  - Passed `locale(ctx)` to `String.format`, added missing `ota_stable_suggest` translations (ID/JA/ZH), and updated `about_footer` credit to `Gemini`.
+
+---
+
 ## v1.1.15 (Pre-release)
 - **Avatar**:
   - Pan now uses 0–100 with center 50 (`(cx-50)/50`), can drag left/right/up/down.
