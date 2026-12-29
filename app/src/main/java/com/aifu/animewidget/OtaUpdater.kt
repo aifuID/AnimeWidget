@@ -295,6 +295,7 @@ object OtaUpdater {
 
     fun checkChannelAndNotifyAsync(ctx: Context, force: Boolean = false) {
         val appCtx = ctx.applicationContext
+        if (!force && !isAutoEnabled(appCtx)) return
         val prefs = appCtx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
         val curVer = currentVersion(appCtx)
         val lastMs = prefs.getLong(KEY_LAST_NOTIFY_MS, 0L)
@@ -305,23 +306,30 @@ object OtaUpdater {
         CoroutineScope(Dispatchers.IO).launch {
             val status = checkChannelStatus(appCtx)
             if (status.latestStable == null && status.latestPre == null) return@launch
+            val includePre = getMode(appCtx).includePrerelease
+            val target = if (includePre) status.latestPre ?: status.latestStable else status.latestStable
+            val hasTargetUpdate = target != null &&
+                (target.githubUrl.isNotBlank() || target.gdriveUrl.isNotBlank()) &&
+                isNewer(target.tag, status.currentVersion)
+            val hasStableUpgrade = status.isCurrentPre && status.latestStable != null &&
+                isNewer(status.latestStable.tag, status.currentVersion)
+            if (!force && !hasTargetUpdate && !hasStableUpgrade) return@launch
             prefs.edit()
                 .putLong(KEY_LAST_NOTIFY_MS, now)
                 .putString(KEY_LAST_NOTIFY_VER, curVer)
                 .apply()
             OtaNotifier.showChannelStatus(appCtx, status)
-            if (isAutoEnabled(appCtx) && (!isWifiOnly(appCtx) || isOnWifi(appCtx))) {
-                val res = check(appCtx)
+            if (isAutoEnabled(appCtx) && (!isWifiOnly(appCtx) || isOnWifi(appCtx)) && hasTargetUpdate && target != null) {
                 val curDl = OtaDownloadState.current
-                val sameActive = curDl.active && curDl.tag.equals(res.latestTag, ignoreCase = true)
-                if (!sameActive && res.hasUpdate && (!res.apkUrl.isNullOrBlank() || res.gdriveUrl.isNotBlank())) {
+                val sameActive = curDl.active && curDl.tag.equals(target.tag, ignoreCase = true)
+                if (!sameActive) {
                     OtaDownloadService.start(
                         ctx = appCtx,
-                        tag = res.latestTag,
-                        githubUrl = res.apkUrl.orEmpty(),
-                        gdriveUrl = res.gdriveUrl,
-                        sizeBytes = res.sizeBytes,
-                        sha256 = res.sha256
+                        tag = target.tag,
+                        githubUrl = target.githubUrl.ifBlank { target.gdriveUrl },
+                        gdriveUrl = target.gdriveUrl,
+                        sizeBytes = target.sizeBytes,
+                        sha256 = target.sha256
                     )
                 }
             }

@@ -11,14 +11,16 @@ import androidx.core.app.NotificationCompat
 import java.util.Locale
 
 object OtaNotifier {
-    const val CH_STATUS = "ota_status"
-    const val CH_DOWNLOAD = "ota_download"
+    const val CH_STATUS = "app_update_status"
+    const val CH_DOWNLOAD = "app_update_download"
     const val ID_STATUS = 4101
     const val ID_DOWNLOAD = 4102
 
     fun ensureChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        try { nm.deleteNotificationChannel("ota_status") } catch (_: Exception) {}
+        try { nm.deleteNotificationChannel("ota_download") } catch (_: Exception) {}
         nm.createNotificationChannel(
             NotificationChannel(CH_STATUS, OtaStrings.t(ctx, "ch_status_name"), NotificationManager.IMPORTANCE_DEFAULT)
         )
@@ -81,7 +83,8 @@ object OtaNotifier {
             }
         } else {
             val pre = status.latestPre
-            val body = if (pre != null) {
+            val canGetPre = pre != null && OtaUpdater.isNewer(pre.tag, status.currentVersion)
+            val body = if (canGetPre && pre != null) {
                 OtaStrings.t(ctx, "rel_body_pre", cur, pre.tag)
             } else {
                 OtaStrings.t(ctx, "rel_body_wait", cur)
@@ -89,7 +92,7 @@ object OtaNotifier {
             builder.setContentTitle(OtaStrings.t(ctx, "rel_title", cur))
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            if (pre != null) {
+            if (canGetPre && pre != null) {
                 builder.addAction(0, OtaStrings.t(ctx, "btn_get_pre"), startDownloadIntent(ctx, pre, 22))
             }
         }
