@@ -153,7 +153,8 @@ object WidgetUpdater {
         )
         for ((cls, layout) in listOf(
             MediaBoxWidgetProvider::class.java to R.layout.widget_media_box,
-            MediaBoxVerticalWidgetProvider::class.java to R.layout.widget_media_box_1x2
+            MediaBoxVerticalWidgetProvider::class.java to R.layout.widget_media_box_1x2,
+            HudMediaBoxWidgetProvider::class.java to R.layout.widget_hud_media_box
         )) {
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, cls))
             if (ids != null && ids.isNotEmpty()) {
@@ -161,15 +162,6 @@ object WidgetUpdater {
                 partial.setTextViewText(R.id.media_time_current, cur)
                 partial.setTextViewText(R.id.media_time_total, tot)
                 partial.setImageViewBitmap(R.id.play_wave_ring, ringBmp)
-                try { mgr.partiallyUpdateAppWidget(ids, partial) } catch (_: Exception) {}
-            }
-        }
-        run {
-            val ids = mgr.getAppWidgetIds(ComponentName(ctx, HudMediaBoxWidgetProvider::class.java))
-            if (ids != null && ids.isNotEmpty()) {
-                val partial = RemoteViews(ctx.packageName, R.layout.widget_hud_media_box)
-                partial.setTextViewText(R.id.media_time_current, cur)
-                partial.setTextViewText(R.id.media_time_total, tot)
                 try { mgr.partiallyUpdateAppWidget(ids, partial) } catch (_: Exception) {}
             }
         }
@@ -336,7 +328,7 @@ object WidgetUpdater {
         val tws = TwsBatteryReader.get(ctx)
         updateWidgets(ctx, HudMediaBoxWidgetProvider::class.java, R.layout.widget_hud_media_box) { v, compact, wPx, hPx ->
             applyCustomBg(ctx, v, wPx, hPx)
-            populateQsMediaBox(ctx, v, 90)
+            populateQsMediaBox(ctx, v, 90, showWaveRing = true)
             v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", LangManager.locale(ctx)).format(Date()))
             populateWeather(ctx, v, w)
             populateTws(ctx, v, tws)

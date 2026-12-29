@@ -127,14 +127,25 @@
                         android:scaleType="fitCenter"
                         android:contentDescription="Prev"/>
 
-                    <ImageView
-                        android:id="@+id/play_btn"
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
-                        android:padding="6dp"
-                        android:src="@drawable/ic_play"
-                        android:scaleType="fitCenter"
-                        android:contentDescription="Play"/>
+                    <FrameLayout
+                        android:layout_width="38dp"
+                        android:layout_height="38dp">
+                        <ImageView
+                            android:id="@+id/play_wave_ring"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="fitCenter"
+                            android:contentDescription="@null"/>
+                        <ImageView
+                            android:id="@+id/play_btn"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:padding="5dp"
+                            android:src="@drawable/ic_play"
+                            android:scaleType="fitCenter"
+                            android:contentDescription="Play"/>
+                    </FrameLayout>
 
                     <ImageView
                         android:id="@+id/btn_next"
