@@ -10,6 +10,8 @@ import java.io.FileOutputStream
 import java.net.URL
 import kotlin.math.max
 import android.graphics.Rect
+import java.net.HttpURLConnection
+import android.os.Build
 
 object AvatarProfileStore {
     const val PROFILE_HUD = "hud"
@@ -28,15 +30,24 @@ object AvatarProfileStore {
 
     fun saveSourceBitmap(ctx: Context, profile: String, bmp: Bitmap) {
         val p = normalizeProfile(profile)
+        var savedDisk = false
         try {
-            FileOutputStream(srcFile(ctx, p)).use { out -> bmp.compress(Bitmap.CompressFormat.PNG, 100, out) }
-            val scaled = if (max(bmp.width, bmp.height) > 1024) {
-                val r = 1024f / max(bmp.width, bmp.height)
-                Bitmap.createScaledBitmap(bmp, (bmp.width * r).toInt(), (bmp.height * r).toInt(), true)
-            } else bmp
-            val baos = ByteArrayOutputStream()
-            scaled.compress(Bitmap.CompressFormat.PNG, 100, baos)
-            prefs(ctx).edit().putString("bmp_$p", Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)).apply()
+            FileOutputStream(srcFile(ctx, p)).use { out ->
+                savedDisk = bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+            }
+        } catch (_: Throwable) {}
+        try {
+            if (savedDisk) {
+                prefs(ctx).edit().remove("bmp_$p").apply()
+            } else {
+                val scaled = if (max(bmp.width, bmp.height) > 512) {
+                    val r = 512f / max(bmp.width, bmp.height)
+                    Bitmap.createScaledBitmap(bmp, (bmp.width * r).toInt().coerceAtLeast(1), (bmp.height * r).toInt().coerceAtLeast(1), true)
+                } else bmp
+                val baos = ByteArrayOutputStream()
+                scaled.compress(Bitmap.CompressFormat.PNG, 100, baos)
+                prefs(ctx).edit().putString("bmp_$p", Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)).apply()
+            }
         } catch (_: Throwable) {}
     }
 
@@ -47,27 +58,46 @@ object AvatarProfileStore {
         prefs(ctx).getString("bmp_$p", null)?.let { b64 ->
             try {
                 val bytes = Base64.decode(b64, Base64.DEFAULT)
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { return it }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { saveSourceBitmap(ctx, p, it); return it }
             } catch (_: Throwable) {}
         }
         try { AvatarManager.getSourceBitmap(ctx)?.let { return it } } catch (_: Throwable) {}
         return null
     }
 
+    private fun decodeSampled(open: () -> java.io.InputStream?, maxDim: Int = 1600): Bitmap? = try {
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        open()?.use { BitmapFactory.decodeStream(it, null, opts) }
+        var sample = 1
+        while (opts.outWidth / sample > maxDim || opts.outHeight / sample > maxDim) sample *= 2
+        val o2 = BitmapFactory.Options().apply { inSampleSize = sample }
+        open()?.use { BitmapFactory.decodeStream(it, null, o2) }
+    } catch (_: Throwable) { null }
+
     fun saveFromUri(ctx: Context, uri: Uri): Boolean {
-        return try {
-            val bmp = ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } ?: return false
-            saveSourceBitmap(ctx, getActiveProfile(ctx), bmp)
-            true
-        } catch (_: Throwable) { false }
+        val bmp = decodeSampled({ ctx.contentResolver.openInputStream(uri) }) ?: return false
+        saveSourceBitmap(ctx, getActiveProfile(ctx), bmp)
+        return true
     }
 
     fun saveFromUrl(ctx: Context, urlStr: String): Boolean {
+        val tmp = File(ctx.cacheDir, "avatar_profile_dl.tmp")
+        var conn: HttpURLConnection? = null
         return try {
-            val bmp = URL(urlStr).openStream().use { BitmapFactory.decodeStream(it) } ?: return false
+            conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8000
+                readTimeout = 10000
+                setRequestProperty("User-Agent", "AnimeHUDWidget/${BuildConfig.VERSION_NAME}")
+            }
+            if (conn.responseCode !in 200..299) return false
+            conn.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+            val bmp = decodeSampled({ tmp.inputStream() }) ?: return false
             saveSourceBitmap(ctx, getActiveProfile(ctx), bmp)
             true
-        } catch (_: Throwable) { false }
+        } catch (_: Throwable) { false } finally {
+            conn?.disconnect()
+            tmp.delete()
+        }
     }
 
     fun getTransform(ctx: Context, profile: String): Triple<Int, Int, Int> {
@@ -117,7 +147,11 @@ object AvatarProfileStore {
         val cx = (cxPct / 100f).coerceIn(0f, 1f); val cy = (cyPct / 100f).coerceIn(0f, 1f)
         val left = (cx * sw - halfW).coerceIn(0f, max(0f, sw - cropW))
         val top = (cy * sh - halfH).coerceIn(0f, max(0f, sh - cropH))
-        val srcRect = Rect(left.toInt(), top.toInt(), (left + cropW).toInt().coerceAtMost(src.width), (top + cropH).toInt().coerceAtMost(src.height))
+        val l = left.toInt().coerceIn(0, max(0, src.width - 1))
+        val t = top.toInt().coerceIn(0, max(0, src.height - 1))
+        val rct = (left + cropW).toInt().coerceIn(l + 1, src.width)
+        val btm = (top + cropH).toInt().coerceIn(t + 1, src.height)
+        val srcRect = Rect(l, t, rct, btm)
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         canvas.drawBitmap(src, srcRect, Rect(0, 0, w, h), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))

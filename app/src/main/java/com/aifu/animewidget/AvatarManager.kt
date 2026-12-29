@@ -61,14 +61,22 @@ object AvatarManager {
 
     fun saveFromUrl(ctx: Context, url: String): Boolean {
         val tmp = File(ctx.cacheDir, "avatar_dl.png")
+        var c: HttpURLConnection? = null
         return try {
-            val c = URL(url).openConnection() as HttpURLConnection
-            c.connectTimeout = 8000; c.readTimeout = 10000
-            c.setRequestProperty("User-Agent", "AnimeWidget/1.1.5")
+            c = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8000
+                readTimeout = 10000
+                setRequestProperty("User-Agent", "AnimeHUDWidget/${BuildConfig.VERSION_NAME}")
+            }
+            if (c.responseCode !in 200..299) return false
             c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
             val s = decodeFile(tmp) ?: return false
-            saveSource(ctx, s, true); true
-        } catch (_: Exception) { false } finally { tmp.delete() }
+            saveSource(ctx, s, true)
+            true
+        } catch (_: Exception) { false } finally {
+            c?.disconnect()
+            tmp.delete()
+        }
     }
 
     private fun saveSource(ctx: Context, src: Bitmap, reset: Boolean) {
@@ -102,7 +110,11 @@ object AvatarManager {
         val top = (cy*src.height - hh).coerceIn(0f, src.height-ch)
         val out = Bitmap.createBitmap(target, target, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
-        c.drawBitmap(src, Rect(left.toInt(), top.toInt(), (left+cw).toInt().coerceAtMost(src.width), (top+ch).toInt().coerceAtMost(src.height)),
+        val l = left.toInt().coerceIn(0, maxOf(0, src.width - 1))
+        val t = top.toInt().coerceIn(0, maxOf(0, src.height - 1))
+        val rr = (left + cw).toInt().coerceIn(l + 1, src.width)
+        val bb = (top + ch).toInt().coerceIn(t + 1, src.height)
+        c.drawBitmap(src, Rect(l, t, rr, bb),
             Rect(0,0,target,target), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
         return out
     }

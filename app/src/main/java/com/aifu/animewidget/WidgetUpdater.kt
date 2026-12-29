@@ -209,7 +209,7 @@ object WidgetUpdater {
             val d = ctx.resources.displayMetrics.density
         val wDp = if (curW > 0) curW else if (maxW > 0) maxW else if (minW > 0) minW else 160
         val hDp = if (curH > 0) curH else if (maxH > 0) maxH else if (minH > 0) minH else 100
-        val padPx = (8 * d).toInt()
+        val padPx = if (layoutId == R.layout.widget_media_box || layoutId == R.layout.widget_media_box_1x2) 0 else (8 * d).toInt()
         val innerW = ((wDp * d).toInt() - padPx * 2).coerceAtLeast(60)
         val innerH = ((hDp * d).toInt() - padPx * 2).coerceAtLeast(60)
         val ratio = innerW.toFloat() / innerH.toFloat()
@@ -305,7 +305,7 @@ object WidgetUpdater {
                 if (rootBg != null) {
                     v.setInt(R.id.top_panel, "setBackgroundColor", Color.TRANSPARENT)
                     v.setViewVisibility(R.id.compact_wall_bg, View.VISIBLE)
-                    v.setImageViewBitmap(R.id.compact_wall_bg, rootBg)
+                    v.setImageViewBitmap(R.id.compact_wall_bg, (if (wPx > 0) HudBgManager.getRoundedBitmapForSize(ctx, wPx, dp(ctx, 124)) ?: rootBg else rootBg))
                 } else {
                     v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_widget_glass)
                     v.setViewVisibility(R.id.compact_wall_bg, View.GONE)
@@ -437,6 +437,7 @@ object WidgetUpdater {
                 R.id.play_wave_ring,
                 CircularWaveRingRenderer.render(MediaState.progressFraction, MediaState.isPlaying, SystemClock.elapsedRealtime(), 128)
             )
+            v.setOnClickPendingIntent(R.id.play_wave_ring, broadcastPi(ctx, "com.aifu.animewidget.TOGGLE", baseCode + 1))
         }
         v.setInt(R.id.play_btn, "setColorFilter", Color.WHITE)
         v.setInt(R.id.btn_prev, "setColorFilter", Color.WHITE)

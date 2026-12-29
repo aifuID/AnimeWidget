@@ -19,6 +19,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.io.File
+import kotlinx.coroutines.CancellationException
 
 class OtaDownloadService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -43,6 +44,11 @@ class OtaDownloadService : Service() {
         val sizeBytes = intent?.getLongExtra(EXTRA_SIZE, 0L) ?: 0L
         val sha256 = intent?.getStringExtra(EXTRA_SHA).orEmpty()
 
+
+        val existing = OtaDownloadState.current
+        if (existing.active && downloadJob?.isActive == true && existing.tag.equals(tag, ignoreCase = true) && tag.isNotBlank()) {
+            return START_NOT_STICKY
+        }
         val initial = OtaNotifier.buildProgressNotification(
             this, tag, 0, OtaStrings.t(this, "probe_testing"), indeterminate = true
         )
@@ -56,11 +62,12 @@ class OtaDownloadService : Service() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         downloadJob?.cancel()
-        downloadJob = serviceScope.launch {
+        var thisJob: Job? = null
+        val job = serviceScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             if (ghUrl.isBlank() && gdUrl.isBlank()) {
                 val msg = OtaStrings.t(this@OtaDownloadService, "no_mirror_url")
                 OtaDownloadState.update { it.copy(active = false, failed = true, statusText = msg) }
-                stopForeground(STOP_FOREGROUND_DETACH)
+                stopForeground(STOP_FOREGROUND_REMOVE)
                 OtaNotifier.showFailed(this@OtaDownloadService, tag, msg, target)
                 stopSelf()
                 return@launch
@@ -123,6 +130,9 @@ class OtaDownloadService : Service() {
                     }
                 )
 
+                if (downloadJob !== thisJob) return@launch
+
+
                 val finalSize = result.file.length()
                 OtaDownloadState.update {
                     it.copy(
@@ -137,19 +147,28 @@ class OtaDownloadService : Service() {
                         statusText = "${result.mirrorUsed} (${result.probeSummary})"
                     )
                 }
-                stopForeground(STOP_FOREGROUND_DETACH)
+                stopForeground(STOP_FOREGROUND_REMOVE)
                 OtaNotifier.showCompleted(this@OtaDownloadService, tag, result.mirrorUsed, result.file.absolutePath, finalSize, target)
+            } catch (_: CancellationException) {
+                if (downloadJob === thisJob) {
+                    OtaDownloadState.update { it.copy(active = false, failed = false, statusText = OtaStrings.t(this@OtaDownloadService, "dl_cancelled")) }
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                }
             } catch (e: Exception) {
+                if (downloadJob !== thisJob) return@launch
                 val msg = e.message ?: "error"
                 OtaDownloadState.update {
                     it.copy(active = false, failed = true, statusText = msg)
                 }
-                stopForeground(STOP_FOREGROUND_DETACH)
+                stopForeground(STOP_FOREGROUND_REMOVE)
                 OtaNotifier.showFailed(this@OtaDownloadService, tag, msg, target)
             } finally {
-                stopSelf()
+                if (downloadJob === thisJob) stopSelf()
             }
         }
+        thisJob = job
+        downloadJob = job
+        job.start()
         return START_NOT_STICKY
     }
 
@@ -202,7 +221,7 @@ class OtaDownloadService : Service() {
                     Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:${ctx.packageName}")
                 ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                ctx.startActivity(permIntent)
+                try { ctx.startActivity(permIntent) } catch (_: Exception) { Toast.makeText(ctx, OtaStrings.t(ctx, "install_perm"), Toast.LENGTH_LONG).show() }
                 return
             }
             val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
@@ -210,7 +229,7 @@ class OtaDownloadService : Service() {
                 setDataAndType(uri, "application/vnd.android.package-archive")
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            ctx.startActivity(install)
+            try { ctx.startActivity(install) } catch (e: Exception) { Toast.makeText(ctx, e.message ?: "Install failed", Toast.LENGTH_SHORT).show() }
         }
     }
 }

@@ -25,8 +25,8 @@ class CropTouchView @JvmOverloads constructor(
     private var aspectRatio: Float = 2.5f
 
     private var src: Bitmap? = null
-    private var cx = 0.40f
-    private var cy = 0.40f
+    private var cx = 0.5f
+    private var cy = 0.5f
     private var zoomPercent = 100f
     private var activeTouch = false
 
@@ -101,15 +101,19 @@ class CropTouchView @JvmOverloads constructor(
         }
         val halfW = cropW / 2f
         val halfH = cropH / 2f
-        val minCx = if (w > cropW) halfW / w else 0.40f
-        val maxCx = if (w > cropW) 1f - halfW / w else 0.40f
-        val minCy = if (h > cropH) halfH / h else 0.40f
-        val maxCy = if (h > cropH) 1f - halfH / h else 0.40f
+        val minCx = if (w > cropW) halfW / w else 0.5f
+        val maxCx = if (w > cropW) 1f - halfW / w else 0.5f
+        val minCy = if (h > cropH) halfH / h else 0.5f
+        val maxCy = if (h > cropH) 1f - halfH / h else 0.5f
         cx = cx.coerceIn(minCx, maxCx)
         cy = cy.coerceIn(minCy, maxCy)
         val left = (cx * w - halfW).coerceIn(0f, w - cropW)
         val top = (cy * h - halfH).coerceIn(0f, h - cropH)
-        return Rect(left.toInt(), top.toInt(), (left + cropW).toInt().coerceAtMost(bmp.width), (top + cropH).toInt().coerceAtMost(bmp.height))
+        val l = left.toInt().coerceIn(0, maxOf(0, bmp.width - 1))
+        val t = top.toInt().coerceIn(0, maxOf(0, bmp.height - 1))
+        val r = (left + cropW).toInt().coerceIn(l + 1, bmp.width)
+        val b = (top + cropH).toInt().coerceIn(t + 1, bmp.height)
+        return Rect(l, t, r, b)
     }
 
     private fun clampCenter(bmp: Bitmap) {
@@ -130,10 +134,10 @@ class CropTouchView @JvmOverloads constructor(
         }
         val halfW = cropW / 2f
         val halfH = cropH / 2f
-        val minCx = if (w > cropW) halfW / w else 0.40f
-        val maxCx = if (w > cropW) 1f - halfW / w else 0.40f
-        val minCy = if (h > cropH) halfH / h else 0.40f
-        val maxCy = if (h > cropH) 1f - halfH / h else 0.40f
+        val minCx = if (w > cropW) halfW / w else 0.5f
+        val maxCx = if (w > cropW) 1f - halfW / w else 0.5f
+        val minCy = if (h > cropH) halfH / h else 0.5f
+        val maxCy = if (h > cropH) 1f - halfH / h else 0.5f
         cx = cx.coerceIn(minCx, maxCx)
         cy = cy.coerceIn(minCy, maxCy)
     }
@@ -150,8 +154,8 @@ class CropTouchView @JvmOverloads constructor(
         canvas.drawBitmap(bmp, crop, dst, paint)
 
         if (activeTouch) {
-            val stepX = width / 4.5f
-            val stepY = height / 4.5f
+            val stepX = width / 3f
+            val stepY = height / 3f
             canvas.drawLine(stepX, 0f, stepX, height.toFloat(), gridPaint)
             canvas.drawLine(stepX * 2, 0f, stepX * 2, height.toFloat(), gridPaint)
             canvas.drawLine(0f, stepY, width.toFloat(), stepY, gridPaint)

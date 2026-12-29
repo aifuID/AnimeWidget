@@ -151,6 +151,16 @@ object OtaUpdater {
                 sizeBytes = if (drive.sizeBytes > 0L) drive.sizeBytes else base.sizeBytes,
                 sha256 = drive.sha256
             )
+        } else if (isNewer(drive.tag, base.tag)) {
+            ReleaseTarget(
+                tag = drive.tag,
+                githubUrl = drive.githubUrl,
+                gdriveUrl = drive.gdriveUrl,
+                sizeBytes = drive.sizeBytes,
+                sha256 = drive.sha256,
+                isPrerelease = isPre,
+                notes = ""
+            )
         } else {
             base
         }
@@ -164,8 +174,9 @@ object OtaUpdater {
         var latestPre: ReleaseTarget? = null
         var ghError: String? = null
 
+        var conn: HttpURLConnection? = null
         try {
-            val conn = (URL(REPO_API_ALL).openConnection() as HttpURLConnection).apply {
+            conn = (URL(REPO_API_ALL).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 7000
                 readTimeout = 8000
                 setRequestProperty("User-Agent", "AnimeHUDWidget/$current")
@@ -203,9 +214,10 @@ object OtaUpdater {
             } else {
                 ghError = code.toString()
             }
-            conn.disconnect()
         } catch (e: Exception) {
             ghError = e.message ?: "network error"
+        } finally {
+            conn?.disconnect()
         }
 
         // Ambil ota_manifest.json dari Google Drive (mirror + fallback jika GitHub diblokir/lambat)
@@ -250,9 +262,7 @@ object OtaUpdater {
 
         val hasMirror = target.githubUrl.isNotBlank() || target.gdriveUrl.isNotBlank()
         val newer = isNewer(target.tag, current)
-        val offerSwitchToPre = includePrerelease && target.isPrerelease && !status.isCurrentPre &&
-            !normalizeVer(target.tag).equals(normalizeVer(current), ignoreCase = true)
-        val shouldOffer = hasMirror && (newer || offerSwitchToPre)
+        val shouldOffer = hasMirror && newer
 
         val msg = when {
             status.isCurrentPre && status.latestStable != null && isNewer(status.latestStable.tag, current) ->
@@ -294,6 +304,7 @@ object OtaUpdater {
 
         CoroutineScope(Dispatchers.IO).launch {
             val status = checkChannelStatus(appCtx)
+            if (status.latestStable == null && status.latestPre == null) return@launch
             prefs.edit()
                 .putLong(KEY_LAST_NOTIFY_MS, now)
                 .putString(KEY_LAST_NOTIFY_VER, curVer)
@@ -301,7 +312,9 @@ object OtaUpdater {
             OtaNotifier.showChannelStatus(appCtx, status)
             if (isAutoEnabled(appCtx) && (!isWifiOnly(appCtx) || isOnWifi(appCtx))) {
                 val res = check(appCtx)
-                if (res.hasUpdate && (!res.apkUrl.isNullOrBlank() || res.gdriveUrl.isNotBlank())) {
+                val curDl = OtaDownloadState.current
+                val sameActive = curDl.active && curDl.tag.equals(res.latestTag, ignoreCase = true)
+                if (!sameActive && res.hasUpdate && (!res.apkUrl.isNullOrBlank() || res.gdriveUrl.isNotBlank())) {
                     OtaDownloadService.start(
                         ctx = appCtx,
                         tag = res.latestTag,
@@ -319,7 +332,9 @@ object OtaUpdater {
         if (!isAutoEnabled(ctx)) return null
         if (isWifiOnly(ctx) && !isOnWifi(ctx)) return null
         val res = check(ctx)
-        if (res.hasUpdate && (!res.apkUrl.isNullOrBlank() || res.gdriveUrl.isNotBlank())) {
+        val curDl = OtaDownloadState.current
+                val sameActive = curDl.active && curDl.tag.equals(res.latestTag, ignoreCase = true)
+                if (!sameActive && res.hasUpdate && (!res.apkUrl.isNullOrBlank() || res.gdriveUrl.isNotBlank())) {
             OtaDownloadService.start(
                 ctx = ctx,
                 tag = res.latestTag,
@@ -359,6 +374,27 @@ object OtaUpdater {
             parts.getOrNull(1) ?: ""
         )
     }
+    private fun comparePre(a: String, b: String): Int {
+        val tok = Regex("([0-9]+|[a-z]+)")
+        val pa = tok.findAll(a.lowercase(Locale.ROOT)).map { it.value }.toList()
+        val pb = tok.findAll(b.lowercase(Locale.ROOT)).map { it.value }.toList()
+        val n = maxOf(pa.size, pb.size)
+        for (i in 0 until n) {
+            val sa = pa.getOrNull(i) ?: return -1
+            val sb = pb.getOrNull(i) ?: return 1
+            val na = sa.toIntOrNull()
+            val nb = sb.toIntOrNull()
+            val cmp = when {
+                na != null && nb != null -> na.compareTo(nb)
+                na != null -> -1
+                nb != null -> 1
+                else -> sa.compareTo(sb)
+            }
+            if (cmp != 0) return cmp
+        }
+        return 0
+    }
+
 
     fun isNewer(latestTag: String, currentVer: String): Boolean {
         val l = parseVer(latestTag)
@@ -368,7 +404,7 @@ object OtaUpdater {
         if (l.patch != c.patch) return l.patch > c.patch
         if (l.pre.isBlank() && c.pre.isNotBlank()) return true
         if (l.pre.isNotBlank() && c.pre.isBlank()) return false
-        if (l.pre.isNotBlank() && c.pre.isNotBlank()) return l.pre != c.pre
+        if (l.pre.isNotBlank() && c.pre.isNotBlank()) return comparePre(l.pre, c.pre) > 0
         return false
     }
 
@@ -378,9 +414,7 @@ object OtaUpdater {
     fun isPreReleaseTag(tag: String?): Boolean {
         val t = (tag ?: "").lowercase(Locale.ROOT).trim()
         if (t.isBlank()) return false
-        if (t.contains("-pre") || t.contains("pre-release") || t.contains("beta") ||
-            t.contains("alpha") || t.contains("rc") || t.contains("-dev")
-        ) return true
+        if (Regex("""(^|[.\-_])(pre|pre-release|beta|alpha|rc|dev)([.\-_0-9]*|$)""").containsMatchIn(t)) return true
         val core = t.trimStart('v').substringBefore('-')
         val dotCount = core.count { it == '.' }
         return dotCount >= 2

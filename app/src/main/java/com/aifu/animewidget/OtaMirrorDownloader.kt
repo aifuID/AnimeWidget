@@ -15,6 +15,7 @@ import java.net.URL
 import java.security.MessageDigest
 import java.util.Locale
 import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CancellationException
 
 data class MirrorCandidate(val label: String, val url: String)
 
@@ -130,7 +131,7 @@ object OtaMirrorDownloader {
                 connectTimeoutMs = 5000,
                 readTimeoutMs = 6000
             )
-            if (conn.responseCode !in 200..299) return null
+            if (conn.responseCode != 200 && conn.responseCode != 206) return null
             val ct = conn.contentType?.lowercase(Locale.ROOT).orEmpty()
             if (ct.contains("text/html")) return null
 
@@ -203,6 +204,9 @@ object OtaMirrorDownloader {
                     tmp.delete()
                 }
                 return@withContext MirrorDownloadResult(outFile, mirror.label, avgBps, summary)
+            } catch (e: CancellationException) {
+                tmp.delete()
+                throw e
             } catch (e: Exception) {
                 tmp.delete()
                 if (!coroutineContext.isActive) throw e
@@ -255,7 +259,7 @@ object OtaMirrorDownloader {
             conn.inputStream.use { input ->
                 FileOutputStream(dest).use { out ->
                     while (true) {
-                        if (!coroutineContext.isActive) throw IOException("Cancelled")
+                        if (!coroutineContext.isActive) throw CancellationException("Cancelled")
                         val r = input.read(buf)
                         if (r <= 0) break
                         if (downloaded == 0L) {

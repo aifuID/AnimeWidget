@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.io.File
 
 class OtaActivity : ComponentActivity(), OtaDownloadState.Listener {
     private lateinit var otaStatus: TextView
@@ -126,7 +127,13 @@ class OtaActivity : ComponentActivity(), OtaDownloadState.Listener {
                 btnDownload.setBackgroundResource(R.drawable.bg_btn_muted_pill)
                 btnDownload.setTextColor(Color.WHITE)
                 btnDownload.text = OtaStrings.t(this, "btn_cancel")
-            } else if (state.completed && state.apkPath.isNotBlank()) {
+             } else if (
+                state.completed &&
+                state.apkPath.isNotBlank() &&
+                File(state.apkPath).exists() &&
+                (lastResult == null || state.tag.equals(lastResult?.latestTag, ignoreCase = true)) &&
+                OtaUpdater.isNewer(state.tag, OtaUpdater.currentVersion(this))
+            ) {
                 progressWrap?.visibility = View.VISIBLE
                 progressBar?.isIndeterminate = false
                 progressBar?.progress = 100
@@ -154,7 +161,7 @@ class OtaActivity : ComponentActivity(), OtaDownloadState.Listener {
             return
         }
         val r = lastResult
-        if (st.completed && st.apkPath.isNotBlank() && (r == null || st.tag.equals(r.latestTag, ignoreCase = true))) {
+        if (st.completed && st.apkPath.isNotBlank() && File(st.apkPath).exists() && (r == null || st.tag.equals(r.latestTag, ignoreCase = true)) && OtaUpdater.isNewer(st.tag, OtaUpdater.currentVersion(this))) {
             OtaDownloadService.installApk(this, st.apkPath)
             return
         }
@@ -235,10 +242,11 @@ class OtaActivity : ComponentActivity(), OtaDownloadState.Listener {
         CoroutineScope(Dispatchers.IO).launch {
             val res = OtaUpdater.check(this@OtaActivity)
             lastResult = res
-            res.status?.let { OtaNotifier.showChannelStatus(this@OtaActivity, it) }
+            res.status?.takeIf { it.latestStable != null || it.latestPre != null }?.let { OtaNotifier.showChannelStatus(this@OtaActivity, it) }
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 otaStatus.text = res.message
-                if (!OtaDownloadState.current.active) updateDownloadButton(res)
+                onOtaStateChanged(OtaDownloadState.current)
                 if (allowDownload && res.hasUpdate && (!res.apkUrl.isNullOrBlank() || res.gdriveUrl.isNotBlank())) {
                     OtaDownloadService.start(
                         ctx = this@OtaActivity,

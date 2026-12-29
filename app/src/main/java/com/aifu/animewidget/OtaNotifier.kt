@@ -77,7 +77,7 @@ object OtaNotifier {
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             if (canUpgrade && stable != null) {
-                builder.addAction(0, OtaStrings.t(ctx, "btn_keep_dl"), startDownloadIntent(ctx, stable, 21))
+                builder.addAction(0, OtaStrings.t(ctx, "btn_update_now"), startDownloadIntent(ctx, stable, 21))
             }
         } else {
             val pre = status.latestPre
@@ -95,7 +95,7 @@ object OtaNotifier {
         }
 
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(ID_STATUS, builder.build())
+        try { nm.notify(ID_STATUS, builder.build()) } catch (_: SecurityException) {}
     }
 
     fun buildProgressNotification(
@@ -135,10 +135,9 @@ object OtaNotifier {
             .setAutoCancel(true)
             .setContentIntent(installIntent(ctx, apkPath))
             .addAction(0, OtaStrings.t(ctx, "btn_install"), installIntent(ctx, apkPath))
-            .addAction(0, OtaStrings.t(ctx, "btn_keep_dl"), startDownloadIntent(ctx, target, 23))
             .build()
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(ID_DOWNLOAD, n)
+        try { nm.notify(ID_DOWNLOAD, n) } catch (_: SecurityException) {}
     }
 
     fun showFailed(ctx: Context, tag: String, reason: String, target: OtaUpdater.ReleaseTarget) {
@@ -150,10 +149,10 @@ object OtaNotifier {
             .setStyle(NotificationCompat.BigTextStyle().bigText(reason))
             .setAutoCancel(true)
             .setContentIntent(openOtaIntent(ctx))
-            .addAction(0, OtaStrings.t(ctx, "btn_keep_dl"), startDownloadIntent(ctx, target, 24))
+            .addAction(0, OtaStrings.t(ctx, "btn_retry"), startDownloadIntent(ctx, target, 24))
             .build()
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(ID_DOWNLOAD, n)
+        try { nm.notify(ID_DOWNLOAD, n) } catch (_: SecurityException) {}
     }
 
     fun formatBytesMb(bytes: Long): String = String.format(Locale.US, "%.2f", bytes / (1024f * 1024f))

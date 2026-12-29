@@ -27,7 +27,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/bg_widget_dim_round"
-        android:contentDescription="@null" android:scaleType="fitXY"/>
+        android:contentDescription="@null" android:scaleType="fitXY"
+        android:visibility="gone"/>
 
     <LinearLayout
         android:id="@+id/content_wrap"
@@ -56,7 +57,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="124dp"
                 android:layout_gravity="center"
-                android:background="#4D000000"
+                android:background="@drawable/bg_widget_dim_round"
                 android:visibility="gone"
                 android:contentDescription="@null"/>
 
@@ -298,7 +299,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="2dp"
-                                android:text="-- km/j"
+                                android:text="-- km/h"
                                 android:textColor="#FFFFFF"
                                 android:textSize="8sp"
                                 android:textStyle="bold"

@@ -14,7 +14,6 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        OtaUpdater.checkChannelAndNotifyAsync(this)
         setContentView(R.layout.activity_main)
 
         findViewById<LinearLayout>(R.id.rowDisplay).setOnClickListener {
@@ -45,9 +44,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         applyTranslations()
         WidgetUpdater.updateAllAsync(this, false)
-        CoroutineScope(Dispatchers.IO).launch {
-            OtaUpdater.autoCheckAndDownload(this@MainActivity)
-        }
+        OtaUpdater.checkChannelAndNotifyAsync(this)
     }
 
     private fun applyTranslations() {

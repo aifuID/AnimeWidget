@@ -34,7 +34,7 @@ object LangManager {
         }
         val raw = table[key] ?: EN[key] ?: key
         return if (args.isEmpty()) raw else try {
-            String.format(raw, *args)
+            String.format(locale(ctx), raw, *args)
         } catch (_: Exception) { raw }
     }
 
@@ -191,7 +191,7 @@ object LangManager {
         "about_role_owner" to "Owner / Lead Developer",
         "about_role_ai" to "Co-developer (Gemini)",
         "about_desc" to "Clean, lightweight, non-root Android home screen widgets with anime avatar, clock, weather, TWS battery & media controls.",
-        "about_footer" to "Made with ❤️ by aifu-ID & AI Assistant\nAnime HUD Widget v%s"
+        "about_footer" to "Made with ❤️ by aifu-ID & Gemini\nAnime HUD Widget v%s"
     )
 
     private val ID = mapOf(
@@ -257,6 +257,7 @@ object LangManager {
         "ota_no_apk" to "Release ditemukan tapi belum ada file APK.",
         "ota_available" to "Update tersedia: %s (terpasang: v%s)",
         "ota_available_pre" to "Pre-release tersedia: %s (terpasang: v%s)",
+        "ota_stable_suggest" to "Rilis stabil %s tersedia (kamu di pra-rilis v%s). Disarankan pindah ke rilis stabil.",
         "ota_latest" to "Kamu sudah pakai versi terbaru (v%s).",
         "ota_error" to "Gagal cek OTA: %s",
         "ota_mode_title" to "Mode & Channel Update",
@@ -323,7 +324,7 @@ object LangManager {
         "about_role_owner" to "Pemilik / Pengembang Utama",
         "about_role_ai" to "Rekan Pengembang (Gemini)",
         "about_desc" to "Widget layar utama Android ringan, bersih, dan non-root dengan avatar anime, jam, cuaca, baterai TWS & kontrol media.",
-        "about_footer" to "Dibuat dengan ❤️ oleh aifu-ID & AI Assistant\nAnime HUD Widget v%s"
+        "about_footer" to "Dibuat dengan ❤️ oleh aifu-ID & Gemini\nAnime HUD Widget v%s"
     )
 
     private val JA = mapOf(
@@ -389,6 +390,7 @@ object LangManager {
         "ota_no_apk" to "リリースはありますがAPKがありません。",
         "ota_available" to "アップデートあり: %s (インストール済み: v%s)",
         "ota_available_pre" to "プレリリースあり: %s (インストール済み: v%s)",
+        "ota_stable_suggest" to "安定版 %s が利用可能です（現在プレリリース v%s）。安定版への更新を推奨します。",
         "ota_latest" to "最新バージョンです (v%s)。",
         "ota_error" to "OTA確認失敗: %s",
         "ota_mode_title" to "更新モードとチャンネル",
@@ -455,7 +457,7 @@ object LangManager {
         "about_role_owner" to "オーナー / リード開発者",
         "about_role_ai" to "共同開発者 (Gemini)",
         "about_desc" to "アニメアバター・時計・天気・TWSバッテリー・メディア操作を備えた軽量・非RootのAndroidホーム画面ウィジェット。",
-        "about_footer" to "aifu-ID & AI Assistant が ❤️ を込めて制作\nAnime HUD Widget v%s"
+        "about_footer" to "aifu-ID & Gemini が ❤️ を込めて制作\nAnime HUD Widget v%s"
     )
 
     private val ZH = mapOf(
@@ -521,6 +523,7 @@ object LangManager {
         "ota_no_apk" to "找到发布但缺少 APK 文件。",
         "ota_available" to "有可用更新: %s (已安装: v%s)",
         "ota_available_pre" to "有预发布版本: %s (已安装: v%s)",
+        "ota_stable_suggest" to "稳定版 %s 已发布（当前为预发布 v%s）。建议切换至稳定版。",
         "ota_latest" to "已是最新版本 (v%s)。",
         "ota_error" to "OTA 检查失败: %s",
         "ota_mode_title" to "更新模式与通道",
@@ -587,6 +590,6 @@ object LangManager {
         "about_role_owner" to "项目所有者 / 主开发者",
         "about_role_ai" to "协同开发者 (Gemini)",
         "about_desc" to "轻量、简洁、免 Root 的 Android 桌面小组件，集成动漫头像、时钟、天气、TWS 电量与媒体控制。",
-        "about_footer" to "由 aifu-ID & AI Assistant 用心打造 ❤️\nAnime HUD Widget v%s"
+        "about_footer" to "由 aifu-ID & Gemini 用心打造 ❤️\nAnime HUD Widget v%s"
     )
 }
