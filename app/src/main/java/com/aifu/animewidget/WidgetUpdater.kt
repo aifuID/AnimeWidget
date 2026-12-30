@@ -212,7 +212,8 @@ object WidgetUpdater {
         }
         val v = RemoteViews(ctx.packageName, layoutId)
         build(v, compact, innerW, innerH)
-            mgr.updateAppWidget(id, v)
+        applyResponsiveScale(v, layoutId, wDp, hDp)
+        mgr.updateAppWidget(id, v)
         }
     }
 
@@ -242,8 +243,10 @@ object WidgetUpdater {
             val padPx = (8 * d).toInt()
             val innerW = ((wDp * d).toInt() - padPx * 2).coerceAtLeast(60)
             val innerH = ((hDp * d).toInt() - padPx * 2).coerceAtLeast(60)
-            val v = RemoteViews(ctx.packageName, if (isTall) tallLayout else compactLayout)
+            val layoutId = if (isTall) tallLayout else compactLayout
+            val v = RemoteViews(ctx.packageName, layoutId)
             build(v, isTall, innerW, innerH)
+            applyResponsiveScale(v, layoutId, wDp, hDp)
             mgr.updateAppWidget(id, v)
         }
     }
@@ -306,7 +309,7 @@ object WidgetUpdater {
 
             v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
             v.setTextViewText(R.id.date, SimpleDateFormat("EEE, d MMM", LangManager.locale(ctx)).format(Date()))
-            populateWeather(ctx, v, w)
+            populateWeather(ctx, v, w, compactWind = (wPx / ctx.resources.displayMetrics.density) < 380f)
             populateTws(ctx, v, tws)
             setSyncStatus(ctx, v, w)
 
@@ -330,7 +333,7 @@ object WidgetUpdater {
             applyCustomBg(ctx, v, wPx, hPx)
             populateQsMediaBox(ctx, v, 90, showWaveRing = true)
             v.setTextViewText(R.id.date, SimpleDateFormat("EEEE, d MMM yyyy", LangManager.locale(ctx)).format(Date()))
-            populateWeather(ctx, v, w)
+            populateWeather(ctx, v, w, compactWind = (wPx / ctx.resources.displayMetrics.density) < 380f)
             populateTws(ctx, v, tws)
             setSyncStatus(ctx, v, w)
             v.setOnClickPendingIntent(R.id.weather_card, broadcastPi(ctx, "com.aifu.animewidget.REFRESH_WEATHER", 99))
@@ -449,14 +452,14 @@ object WidgetUpdater {
         v.setOnClickPendingIntent(R.id.qs_media_box, broadcastPi(ctx, "com.aifu.animewidget.OPEN_MEDIA", baseCode + 5))
     }
 
-    private fun populateWeather(ctx: Context, v: RemoteViews, w: WeatherFetcher.Weather) {
+    private fun populateWeather(ctx: Context, v: RemoteViews, w: WeatherFetcher.Weather, compactWind: Boolean = false) {
         v.setImageViewResource(R.id.weather_icon, WeatherIcons.resForCode(w.code))
         v.setTextViewText(R.id.weather_temp, if (w.updated == 0L) "--°" else "${w.temp}°")
         v.setTextViewText(R.id.weather_range, if (w.updated == 0L) "--° --°" else "${w.rangeMin}° ${w.rangeMax}°")
         v.setTextViewText(R.id.weather_desc, if (w.updated == 0L) LangManager.t(ctx, "w_loading") else LangManager.weatherDesc(ctx, w.code))
         v.setTextViewText(R.id.weather_loc, w.loc)
         v.setTextViewText(R.id.weather_hum, if (w.updated == 0L) "--%" else "${w.humidity}%")
-        v.setTextViewText(R.id.weather_wind, if (w.updated == 0L) "-- km/h" else "${w.wind} km/h")
+        v.setTextViewText(R.id.weather_wind, if (w.updated == 0L) (if (compactWind) "--k/h" else "-- km/h") else (if (compactWind) "${w.wind}k/h" else "${w.wind} km/h"))
     }
 
     private fun populateTws(ctx: Context, v: RemoteViews, tws: TwsBatteryReader.Tws) {
@@ -550,6 +553,146 @@ object WidgetUpdater {
         v.setOnClickPendingIntent(R.id.btn_shuffle, broadcastPi(ctx, "com.aifu.animewidget.SHUFFLE", baseCode + 6))
         v.setOnClickPendingIntent(R.id.media_art, broadcastPi(ctx, "com.aifu.animewidget.OPEN_MEDIA", baseCode + 8))
         // Sengaja TIDAK set OPEN_SEEK / wave_zone scrub
+    }
+
+    private fun applyResponsiveScale(v: RemoteViews, layoutId: Int, wDp: Int, hDp: Int) {
+        val unit = TypedValue.COMPLEX_UNIT_DIP
+        fun setDpText(id: Int, dpVal: Float) {
+            try { v.setTextViewTextSize(id, unit, dpVal) } catch (_: Throwable) {}
+        }
+
+        when (layoutId) {
+            R.layout.widget_anime -> {
+                val innerW = (wDp - 32).coerceAtLeast(220)
+                val leftColW = innerW * (2.25f / 4.25f)
+                val avatarDp = (leftColW * 0.34f).coerceIn(52f, 68f)
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    try {
+                        v.setViewLayoutWidth(R.id.avatar, avatarDp, unit)
+                        v.setViewLayoutHeight(R.id.avatar, avatarDp, unit)
+                    } catch (_: Throwable) {}
+                }
+                val clockColW = (leftColW - avatarDp - 10f).coerceAtLeast(68f)
+                setDpText(R.id.clock, (clockColW * 0.215f).coerceIn(17.5f, 27f))
+                setDpText(R.id.date, (clockColW * 0.082f).coerceIn(7.2f, 10f))
+                setDpText(R.id.sync_dot, (clockColW * 0.068f).coerceIn(6f, 8f))
+                setDpText(R.id.synced_label, (clockColW * 0.075f).coerceIn(6.8f, 9f))
+
+                val subColW = innerW * (1.0f / 4.25f)
+                setDpText(R.id.weather_temp, (subColW * 0.175f).coerceIn(13f, 18f))
+                setDpText(R.id.weather_range, (subColW * 0.082f).coerceIn(6.5f, 8.5f))
+                setDpText(R.id.weather_desc, (subColW * 0.092f).coerceIn(7f, 9.5f))
+                setDpText(R.id.weather_loc, (subColW * 0.086f).coerceIn(6.8f, 9f))
+                setDpText(R.id.weather_hum, (subColW * 0.084f).coerceIn(6.2f, 8.2f))
+                setDpText(R.id.weather_wind, (subColW * 0.080f).coerceIn(6.0f, 8.0f))
+
+                setDpText(R.id.tws_on, (subColW * 0.085f).coerceIn(6.5f, 8.8f))
+                setDpText(R.id.tws_l_text, (subColW * 0.095f).coerceIn(7.2f, 9.8f))
+                setDpText(R.id.tws_r_text, (subColW * 0.095f).coerceIn(7.2f, 9.8f))
+                setDpText(R.id.tws_footer, (subColW * 0.088f).coerceIn(6.8f, 9.2f))
+
+                setDpText(R.id.chip_output_text, (innerW * 0.024f).coerceIn(7.5f, 9.5f))
+                setDpText(R.id.track_title, (innerW * 0.045f).coerceIn(13f, 18f))
+                setDpText(R.id.track_artist, (innerW * 0.029f).coerceIn(9f, 11.5f))
+            }
+
+            R.layout.widget_hud_media_box -> {
+                val innerW = (wDp - 28).coerceAtLeast(220)
+                val mediaW = (innerW * 0.275f).coerceIn(82f, 110f)
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    try { v.setViewLayoutWidth(R.id.qs_media_box, mediaW, unit) } catch (_: Throwable) {}
+                }
+                val remW = (innerW - mediaW - 12f).coerceAtLeast(140f)
+                val clockW = remW * (1.2f / 3.55f)
+                val weatherW = remW * (1.3f / 3.55f)
+                val twsW = remW * (1.05f / 3.55f)
+
+                setDpText(R.id.track_title, (mediaW * 0.092f).coerceIn(8f, 10.5f))
+                setDpText(R.id.track_artist, (mediaW * 0.074f).coerceIn(6.8f, 8.5f))
+                setDpText(R.id.media_time_current, (mediaW * 0.076f).coerceIn(6.8f, 8.5f))
+                setDpText(R.id.media_time_total, (mediaW * 0.076f).coerceIn(6.8f, 8.5f))
+
+                setDpText(R.id.clock, (clockW * 0.29f).coerceIn(21f, 32f))
+                setDpText(R.id.date, (clockW * 0.095f).coerceIn(7.2f, 10f))
+                setDpText(R.id.sync_dot, (clockW * 0.08f).coerceIn(6.2f, 8.5f))
+                setDpText(R.id.synced_label, (clockW * 0.088f).coerceIn(6.8f, 9f))
+
+                setDpText(R.id.weather_temp, (weatherW * 0.165f).coerceIn(13f, 17.5f))
+                setDpText(R.id.weather_range, (weatherW * 0.082f).coerceIn(6.5f, 8.5f))
+                setDpText(R.id.weather_desc, (weatherW * 0.088f).coerceIn(7f, 9.2f))
+                setDpText(R.id.weather_loc, (weatherW * 0.082f).coerceIn(6.8f, 8.8f))
+                setDpText(R.id.weather_hum, (weatherW * 0.076f).coerceIn(6.2f, 8.2f))
+                setDpText(R.id.weather_wind, (weatherW * 0.074f).coerceIn(6.0f, 8.0f))
+
+                setDpText(R.id.tws_on, (twsW * 0.092f).coerceIn(6.5f, 8.8f))
+                setDpText(R.id.tws_l_text, (twsW * 0.105f).coerceIn(7.2f, 10f))
+                setDpText(R.id.tws_r_text, (twsW * 0.105f).coerceIn(7.2f, 10f))
+                setDpText(R.id.tws_footer, (twsW * 0.095f).coerceIn(7f, 9.5f))
+            }
+
+            R.layout.widget_weather_only_1x2 -> {
+                val innerW = (wDp - 28).coerceAtLeast(56)
+                val innerH = (hDp - 28).coerceAtLeast(110)
+                val minDim = minOf(innerW.toFloat(), innerH * 0.55f)
+                setDpText(R.id.weather_temp, (minDim * 0.25f).coerceIn(15f, 22f))
+                setDpText(R.id.weather_range, (innerW * 0.105f).coerceIn(7f, 9f))
+                setDpText(R.id.weather_desc, (innerW * 0.115f).coerceIn(7.5f, 9.8f))
+                setDpText(R.id.weather_loc, (innerW * 0.10f).coerceIn(6.8f, 8.5f))
+                setDpText(R.id.weather_hum, (innerW * 0.105f).coerceIn(7f, 9f))
+                setDpText(R.id.weather_wind, (innerW * 0.10f).coerceIn(6.8f, 8.8f))
+            }
+
+            R.layout.widget_tws_only_1x2 -> {
+                val innerW = (wDp - 32).coerceAtLeast(54)
+                val innerH = (hDp - 32).coerceAtLeast(110)
+                val s = minOf(innerW.toFloat(), innerH * 0.52f)
+                setDpText(R.id.tws_on, (s * 0.115f).coerceIn(7f, 9.5f))
+                setDpText(R.id.tws_l_text, (s * 0.135f).coerceIn(8.2f, 11.5f))
+                setDpText(R.id.tws_r_text, (s * 0.135f).coerceIn(8.2f, 11.5f))
+                setDpText(R.id.tws_footer, (s * 0.118f).coerceIn(7.2f, 10f))
+            }
+
+            R.layout.widget_avatar_clock -> {
+                val innerW = (wDp - 28).coerceAtLeast(150)
+                val clockW = innerW * 0.58f
+                setDpText(R.id.clock, (clockW * 0.23f).coerceIn(19f, 28f))
+                setDpText(R.id.date, (clockW * 0.082f).coerceIn(7.2f, 10f))
+                setDpText(R.id.sync_dot, (clockW * 0.07f).coerceIn(6f, 8f))
+                setDpText(R.id.synced_label, (clockW * 0.075f).coerceIn(6.8f, 9f))
+            }
+
+            R.layout.widget_weather_only -> {
+                val innerW = (wDp - 26).coerceAtLeast(120)
+                setDpText(R.id.weather_temp, (innerW * 0.11f).coerceIn(12.5f, 16.5f))
+                setDpText(R.id.weather_desc, (innerW * 0.068f).coerceIn(7.5f, 9.8f))
+                setDpText(R.id.weather_hum, (innerW * 0.065f).coerceIn(7f, 9f))
+                setDpText(R.id.weather_wind, (innerW * 0.065f).coerceIn(7f, 9f))
+            }
+
+            R.layout.widget_tws_only -> {
+                val innerW = (wDp - 26).coerceAtLeast(120)
+                setDpText(R.id.tws_on, (innerW * 0.062f).coerceIn(6.8f, 8.8f))
+                setDpText(R.id.tws_l_text, (innerW * 0.068f).coerceIn(7.5f, 9.8f))
+                setDpText(R.id.tws_r_text, (innerW * 0.068f).coerceIn(7.5f, 9.8f))
+                setDpText(R.id.tws_footer, (innerW * 0.065f).coerceIn(7.2f, 9.2f))
+            }
+
+            R.layout.widget_media_box -> {
+                val innerW = (wDp - 34).coerceAtLeast(120)
+                setDpText(R.id.track_title, (innerW * 0.082f).coerceIn(9.5f, 12.5f))
+                setDpText(R.id.track_artist, (innerW * 0.066f).coerceIn(7.8f, 9.8f))
+                setDpText(R.id.media_time_current, (innerW * 0.06f).coerceIn(7f, 8.8f))
+                setDpText(R.id.media_time_total, (innerW * 0.06f).coerceIn(7f, 8.8f))
+            }
+
+            R.layout.widget_media_box_1x2 -> {
+                val innerW = (wDp - 28).coerceAtLeast(56)
+                setDpText(R.id.track_title, (innerW * 0.135f).coerceIn(8.5f, 11.5f))
+                setDpText(R.id.track_artist, (innerW * 0.105f).coerceIn(7f, 8.8f))
+                setDpText(R.id.media_time_current, (innerW * 0.095f).coerceIn(6.5f, 8.2f))
+                setDpText(R.id.media_time_total, (innerW * 0.095f).coerceIn(6.5f, 8.2f))
+            }
+        }
     }
 
     private fun formatTime(ms: Long): String {

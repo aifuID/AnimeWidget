@@ -39,7 +39,7 @@
         android:background="@drawable/bg_subpanel_glass"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="9dp">
+        android:padding="7dp">
 
         <ImageView
             android:layout_width="18dp"
@@ -74,7 +74,8 @@
                 android:text="Off"
                 android:textColor="#F0FFFFFF"
                 android:textSize="9.5sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold"
+        android:singleLine="true"/>
         </LinearLayout>
 
         <LinearLayout
@@ -98,7 +99,7 @@
                 android:id="@+id/tws_l_bar"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
-                android:layout_height="11dp"
+                android:layout_height="8dp"
                 android:layout_marginTop="3dp"
                 android:max="100"
                 android:progress="0"
@@ -108,7 +109,7 @@
                 android:id="@+id/tws_r_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="5dp"
                 android:includeFontPadding="false"
                 android:singleLine="true"
                 android:text="R --%"
@@ -119,7 +120,7 @@
                 android:id="@+id/tws_r_bar"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
-                android:layout_height="11dp"
+                android:layout_height="8dp"
                 android:layout_marginTop="3dp"
                 android:max="100"
                 android:progress="0"
