@@ -44,24 +44,6 @@
             android:clipToOutline="true"
         android:layout_weight="0.95">
 
-            <ImageView
-                android:id="@+id/compact_wall_bg"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:scaleType="fitXY"
-                android:visibility="gone"
-                android:contentDescription="@null"/>
-
-            <ImageView
-                android:id="@+id/compact_dim"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_widget_dim_round"
-                android:visibility="gone"
-                android:contentDescription="@null"/>
-
             <LinearLayout
                 android:id="@+id/top_row"
                 android:layout_width="match_parent"
@@ -75,12 +57,13 @@
                     android:layout_weight="2.25"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
+                    android:paddingStart="6dp"
                     android:paddingEnd="4dp">
 
                     <ImageView
                         android:id="@+id/avatar"
-                        android:layout_width="68dp"
-            android:layout_height="68dp"
+                        android:layout_width="74dp"
+            android:layout_height="74dp"
                         android:layout_gravity="center_vertical"
                         android:background="@drawable/bg_avatar"
                         android:scaleType="centerCrop"
@@ -90,7 +73,7 @@
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:layout_marginStart="6dp"
+                        android:layout_marginStart="4dp"
                         android:orientation="vertical"
                         android:gravity="center">
 
@@ -587,9 +570,9 @@
 
                         <ImageView
                             android:id="@+id/btn_prev"
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:padding="5dp"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:padding="3dp"
                             android:src="@drawable/ic_prev"
                             android:scaleType="fitCenter"
                             android:contentDescription="Prev"/>
@@ -598,8 +581,8 @@
                             android:id="@+id/play_btn"
                             android:layout_width="32dp"
                             android:layout_height="32dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginEnd="8dp"
+                            android:layout_marginStart="10dp"
+                            android:layout_marginEnd="10dp"
                             android:background="@drawable/bg_play_glass"
                             android:padding="7dp"
                             android:src="@drawable/ic_play"
@@ -608,9 +591,9 @@
 
                         <ImageView
                             android:id="@+id/btn_next"
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:padding="5dp"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:padding="3dp"
                             android:src="@drawable/ic_next"
                             android:scaleType="fitCenter"
                             android:contentDescription="Next"/>

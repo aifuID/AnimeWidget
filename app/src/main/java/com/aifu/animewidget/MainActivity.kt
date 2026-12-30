@@ -15,10 +15,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-
-        findViewById<LinearLayout>(R.id.rowDisplay).setOnClickListener {
-            startActivity(Intent(this, DisplayActivity::class.java))
-        }
         findViewById<LinearLayout>(R.id.rowAvatar).setOnClickListener {
             AvatarProfileStore.setActiveProfile(this, AvatarProfileStore.PROFILE_HUD)
             startActivity(Intent(this, AvatarActivity::class.java))
@@ -52,8 +48,6 @@ class MainActivity : ComponentActivity() {
         }
         setTv(R.id.tvSettingsTitle, "settings")
         setTv(R.id.tvSecAppearance, "sec_appearance")
-        setTv(R.id.tvDisplayTitle, "row_display")
-        setTv(R.id.tvDisplaySub, "row_display_sub")
         setTv(R.id.tvAvatarTitle, "row_avatar")
         setTv(R.id.tvAvatarSub, "row_avatar_sub")
         setTv(R.id.tvBgTitle, "row_bg")

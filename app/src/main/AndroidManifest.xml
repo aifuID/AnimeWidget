@@ -32,7 +32,6 @@
         <activity android:name=".AvatarActivity" android:exported="false"/>
         <activity android:name=".BackgroundActivity" android:exported="false"/>
         <activity android:name=".AccessActivity" android:exported="false"/>
-        <activity android:name=".DisplayActivity" android:exported="false"/>
         <activity android:name=".OtaActivity" android:exported="false"/>
         <activity android:name=".AboutActivity" android:exported="false"/>
         <activity android:name=".SeekActivity" android:exported="false"

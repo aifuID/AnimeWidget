@@ -110,8 +110,8 @@ class MediaBoxWidgetProvider : AppWidgetProvider() {
 object WidgetUpdater {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    fun isMediaEnabled(ctx: Context): Boolean =
-        ctx.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getBoolean("show_media", true)
+    fun isMediaEnabled(ctx: Context): Boolean = true
+
 
     fun updateAllAsync(ctx: Context, fetchWeather: Boolean = false) {
         val app = ctx.applicationContext
@@ -264,7 +264,6 @@ object WidgetUpdater {
     }
 
     private fun buildFull(ctx: Context) {
-        val showMedia = isMediaEnabled(ctx)
         val fallbackBg = HudBgManager.getRoundedBitmap(ctx)
         val w = WeatherFetcher.get(ctx)
         val tws = TwsBatteryReader.get(ctx)
@@ -272,39 +271,21 @@ object WidgetUpdater {
         updateWidgets(ctx, HudWidgetProvider::class.java, R.layout.widget_anime) { v, compact, wPx, hPx ->
             val sizedBg = if (wPx > 0 && hPx > 0) HudBgManager.getRoundedBitmapForSize(ctx, wPx, hPx) else null
             val rootBg = sizedBg ?: fallbackBg
-            if (showMedia) {
-                v.setInt(R.id.widget_root, "setBackgroundColor", Color.TRANSPARENT)
-                v.setViewPadding(R.id.content_wrap, dp(ctx, 6), dp(ctx, 6), dp(ctx, 6), dp(ctx, 6))
-                v.setViewPadding(R.id.top_panel, 0, 0, 0, 0)
-                v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_subpanel_glass)
-                v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
-                v.setViewVisibility(R.id.compact_wall_bg, View.GONE)
-                v.setViewVisibility(R.id.compact_dim, View.GONE)
-                v.setViewVisibility(R.id.root_dim, View.GONE)
-                if (rootBg != null) {
-                    v.setViewVisibility(R.id.root_glass, View.GONE)
-                    v.setViewVisibility(R.id.root_wall_bg, View.VISIBLE)
-                    v.setImageViewBitmap(R.id.root_wall_bg, rootBg)
-                } else {
-                    v.setViewVisibility(R.id.root_glass, View.VISIBLE)
-                    v.setViewVisibility(R.id.root_wall_bg, View.GONE)
-                }
-            } else {
-                v.setInt(R.id.widget_root, "setBackgroundColor", Color.TRANSPARENT)
-                v.setViewPadding(R.id.content_wrap, 0, 0, 0, 0)
+
+            v.setInt(R.id.widget_root, "setBackgroundColor", Color.TRANSPARENT)
+            v.setViewPadding(R.id.content_wrap, dp(ctx, 6), dp(ctx, 6), dp(ctx, 6), dp(ctx, 6))
+            v.setViewPadding(R.id.top_panel, 0, 0, 0, 0)
+            v.setInt(R.id.top_panel, "setBackgroundColor", Color.TRANSPARENT)
+            v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
+            v.setViewVisibility(R.id.root_dim, View.GONE)
+
+            if (rootBg != null) {
                 v.setViewVisibility(R.id.root_glass, View.GONE)
+                v.setViewVisibility(R.id.root_wall_bg, View.VISIBLE)
+                v.setImageViewBitmap(R.id.root_wall_bg, rootBg)
+            } else {
+                v.setViewVisibility(R.id.root_glass, View.VISIBLE)
                 v.setViewVisibility(R.id.root_wall_bg, View.GONE)
-                v.setViewVisibility(R.id.root_dim, View.GONE)
-                v.setViewVisibility(R.id.compact_dim, View.GONE)
-                v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
-                if (rootBg != null) {
-                    v.setInt(R.id.top_panel, "setBackgroundColor", Color.TRANSPARENT)
-                    v.setViewVisibility(R.id.compact_wall_bg, View.VISIBLE)
-                    v.setImageViewBitmap(R.id.compact_wall_bg, (if (wPx > 0) HudBgManager.getRoundedBitmapForSize(ctx, wPx, hPx) ?: rootBg else rootBg))
-                } else {
-                    v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_widget_glass)
-                    v.setViewVisibility(R.id.compact_wall_bg, View.GONE)
-                }
             }
 
             v.setImageViewBitmap(R.id.avatar, renderAvatarProfile(ctx, AvatarProfileStore.PROFILE_HUD))
@@ -317,12 +298,8 @@ object WidgetUpdater {
             v.setOnClickPendingIntent(R.id.avatar, openMain)
             v.setOnClickPendingIntent(R.id.weather_card, broadcastPi(ctx, "com.aifu.animewidget.REFRESH_WEATHER", 9))
 
-            if (!showMedia) {
-                v.setViewVisibility(R.id.media_card, View.GONE)
-            } else {
-                v.setViewVisibility(R.id.media_card, View.VISIBLE)
-                populateMedia(ctx, v, 10, compact)
-            }
+            v.setViewVisibility(R.id.media_card, View.VISIBLE)
+            populateMedia(ctx, v, 10, compact)
         }
     }
 
@@ -565,15 +542,15 @@ object WidgetUpdater {
             R.layout.widget_anime -> {
                 val innerW = (wDp - 32).coerceAtLeast(220)
                 val leftColW = innerW * (2.25f / 4.25f)
-                val estTopH = if (showMedia) ((hDp - 33f) * 0.475f).coerceAtLeast(70f) else (hDp - 28f).coerceAtLeast(70f)
-                val avatarDp = minOf(leftColW * 0.34f, estTopH * 0.62f).coerceIn(48f, 64f)
+                val estTopH = ((hDp - 33f) * 0.475f).coerceAtLeast(56f)
+                val avatarDp = minOf(leftColW * 0.42f, estTopH * 0.90f).coerceIn(50f, 84f)
                 if (android.os.Build.VERSION.SDK_INT >= 31) {
                     try {
                         v.setViewLayoutWidth(R.id.avatar, avatarDp, unit)
                         v.setViewLayoutHeight(R.id.avatar, avatarDp, unit)
                     } catch (_: Throwable) {}
                 }
-                val clockColW = (leftColW - avatarDp - 10f).coerceAtLeast(68f)
+                val clockColW = (leftColW - avatarDp - 14f).coerceAtLeast(66f)
                 setDpText(R.id.clock, (clockColW * 0.215f).coerceIn(17.5f, 27f))
                 setDpText(R.id.date, (clockColW * 0.082f).coerceIn(7.2f, 10f))
                 setDpText(R.id.sync_dot, (clockColW * 0.068f).coerceIn(6f, 8f))

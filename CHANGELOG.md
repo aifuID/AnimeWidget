@@ -1,3 +1,12 @@
+## v1.2.5 (Pre-release)
+### Bug Fixes & UI Improvements
+- **Full HUD (`widget_anime`)**: Enlarged avatar (`74dp` XML default, scaled `50–84dp`) with `6dp` left inset and tighter `4dp` gap to the clock column.
+- **Weather & TWS Background**: Removed double-layered `bg_subpanel_glass` from `top_panel` and aligned `bg_subpanel_glass.xml` (`#2410151C`, `1dp #22FFFFFF`, `18dp` radius) to match `media_card` concentric corners.
+- **Media Controls**: Enlarged `btn_prev` and `btn_next` (`26dp/5dp` -> `30dp/3dp` padding) and widened `play_btn` horizontal spacing (`8dp` -> `10dp`).
+- **Permanent Full HUD**: Locked Full HUD as the default permanent layout, removed the **Widget Display** menu (`rowDisplay`), `DisplayActivity`, `activity_display.xml`, `ic_set_display.xml`, legacy `compact_*` views, and 28 unused localization keys.
+
+---
+
 ## v1.2.4 (Pre-release)
 ### Bug Fixes & UI Improvements
 - **Full HUD (`widget_anime`)**: Balanced top panel vs media player height (`0.95` / `1.05` weights, removed hardcoded `124dp` height), aligned inner padding (`6dp`) with HUD Media Box, tightened media card vertical spacing so song title and artist always fit, and scaled avatar height proportionally.
