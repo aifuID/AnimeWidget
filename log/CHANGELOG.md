@@ -2,6 +2,11 @@
 
 All versions stacked chronologically (newest on top). Previous versions are kept intact.
 
+## v1.2.3 (Pre-release)
+- fix(widget): auto-responsive dp scaling for default and high DPI
+
+---
+
 ## v1.2.2 (Pre-release)
 ### Bug Fixes
 - **OTA Updater**:
