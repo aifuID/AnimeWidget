@@ -37,10 +37,13 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/bg_subpanel_24"
-    android:clipToOutline="true"
-        android:gravity="center_horizontal"
+        android:clipToOutline="true"
+        android:gravity="center"
         android:orientation="vertical"
-        android:padding="4dp">
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="12dp">
 
         <ImageView
             android:id="@+id/weather_icon"
@@ -54,7 +57,7 @@
             android:id="@+id/weather_temp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
+            android:layout_marginTop="2dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:text="--°"
@@ -77,7 +80,7 @@
             android:id="@+id/weather_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:gravity="center"
             android:includeFontPadding="false"
@@ -102,15 +105,14 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="bottom"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
             android:orientation="vertical">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="2dp"
+                android:layout_marginBottom="3dp"
                 android:background="@drawable/bg_pill_glass"
                 android:gravity="center"
                 android:orientation="horizontal"

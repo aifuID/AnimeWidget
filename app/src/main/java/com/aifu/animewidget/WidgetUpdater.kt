@@ -342,9 +342,9 @@ object WidgetUpdater {
         updateWidgetsAdaptive(
             ctx, WeatherWidgetProvider::class.java,
             R.layout.widget_weather_only, R.layout.widget_weather_only_1x2
-        ) { v, _, wPx, hPx ->
+        ) { v, isTall, wPx, hPx ->
             applyCustomBg(ctx, v, wPx, hPx)
-            populateWeather(ctx, v, w)
+            populateWeather(ctx, v, w, compactWind = isTall)
             v.setOnClickPendingIntent(R.id.weather_card, broadcastPi(ctx, "com.aifu.animewidget.REFRESH_WEATHER", 51))
         }
     }

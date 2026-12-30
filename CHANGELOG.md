@@ -1,3 +1,9 @@
+## v1.2.7 (Pre-release)
+### Bug Fixes & UI Improvements
+- **Weather Only 1x2 (`widget_weather_only_1x2`)**: Added safe insets (`8dp` sides/top, `12dp` bottom), vertically centered content so humidity/wind pills sit clear of the `24dp` bottom corners, and enabled compact wind format (`k/h`) for tall 1x2 mode.
+
+---
+
 ## v1.2.6 (Pre-release)
 ### Bug Fixes & UI Improvements
 - **Full HUD (`widget_anime`)**: Enlarged avatar scale (`leftColW * 0.54`, `estTopH * 0.96`, max `108dp`), aligned left inset to `6dp` (matching right edge of TWS card), and balanced clock column spacing/font scale.
