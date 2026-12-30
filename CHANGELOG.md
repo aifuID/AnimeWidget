@@ -1,3 +1,9 @@
+## v1.2.9 (Pre-release)
+### Bug Fixes & UI Improvements
+- **Media Controls**: Enlarged `btn_prev` and `btn_next` touch targets and icon size (`38dp`, `6dp` padding) across HUD Media Box, Media Box 2x1, and Media Only widgets to prevent accidental taps opening the music app.
+
+---
+
 ## v1.2.8 (Pre-release)
 ### Bug Fixes & UI Improvements
 - **Weather Only 1x2 (`widget_weather_only_1x2`)**: Tightened vertical spacing and padding (`6dp` top / `8dp` bottom, `1dp` pill padding, `2dp` side inset on pills) so the wind pill (`k/h`) never gets clipped while staying clear of the `24dp` bottom corners.
