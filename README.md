@@ -59,13 +59,23 @@ Anime HUD Widget includes a built-in language switcher inside **Settings → Lan
 
 ## 📸 Screenshots Gallery
 
-| | | |
-|:---:|:---:|:---:|
-| <img src="assets/screenshots/SS_20261227_193229.png" width="260"/> | <img src="assets/screenshots/SS_20261227_193231.png" width="260"/> | <img src="assets/screenshots/SS_20261227_193243.png" width="260"/> |
-| <img src="assets/screenshots/SS_20261227_193245.png" width="260"/> | <img src="assets/screenshots/SS_20261227_193255.png" width="260"/> | <img src="assets/screenshots/SS_20261227_193308.png" width="260"/> |
-| <img src="assets/screenshots/SS_20261227_193315.png" width="260"/> | <img src="assets/screenshots/SS_20261227_193318.png" width="260"/> | <img src="assets/screenshots/SS_20261227_193322.png" width="260"/> |
-| <img src="assets/screenshots/SS_20261227_193327.png" width="260"/> | <img src="assets/screenshots/SS_20261227_193329.png" width="260"/> | <img src="assets/screenshots/SS_20261227_193337.png" width="260"/> |
-| <img src="assets/screenshots/SS_20261227_193355.png" width="260"/> |  |  |
+<table>
+  <tr>
+    <td align="center"><img src="assets/screenshots/SS_20261231_041038.png" width="240" alt="SS_20261231_041038.png"/><br/><sub>20261231 041038</sub></td>
+    <td align="center"><img src="assets/screenshots/SS_20261231_041040.png" width="240" alt="SS_20261231_041040.png"/><br/><sub>20261231 041040</sub></td>
+    <td align="center"><img src="assets/screenshots/SS_20261231_041045.png" width="240" alt="SS_20261231_041045.png"/><br/><sub>20261231 041045</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/screenshots/SS_20261231_041049.png" width="240" alt="SS_20261231_041049.png"/><br/><sub>20261231 041049</sub></td>
+    <td align="center"><img src="assets/screenshots/SS_20261231_041052.png" width="240" alt="SS_20261231_041052.png"/><br/><sub>20261231 041052</sub></td>
+    <td align="center"><img src="assets/screenshots/SS_20261231_041055.png" width="240" alt="SS_20261231_041055.png"/><br/><sub>20261231 041055</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/screenshots/SS_20261231_041058.png" width="240" alt="SS_20261231_041058.png"/><br/><sub>20261231 041058</sub></td>
+    <td align="center"><img src="assets/screenshots/SS_20261231_041102.png" width="240" alt="SS_20261231_041102.png"/><br/><sub>20261231 041102</sub></td>
+    <td align="center"><img src="assets/screenshots/SS_20261231_041106.png" width="240" alt="SS_20261231_041106.png"/><br/><sub>20261231 041106</sub></td>
+  </tr>
+</table>
 
 ## 🚀 Installation & OTA Guide
 
