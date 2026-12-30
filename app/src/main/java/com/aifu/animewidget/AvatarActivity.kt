@@ -1,5 +1,6 @@
 package com.aifu.animewidget
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.widget.*
 import androidx.activity.ComponentActivity
@@ -51,6 +52,21 @@ class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
             toast(LangManager.t(this, "avatar_applied"))
         }
 
+        findViewById<Button>(R.id.btnClearAvatar).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(LangManager.t(this, "avatar_clear_title"))
+                .setMessage(LangManager.t(this, "avatar_clear_msg"))
+                .setPositiveButton(LangManager.t(this, "btn_delete")) { _, _ ->
+                    runIo({ AvatarProfileStore.clearAvatar(this, profile) }) {
+                        refreshPreview()
+                        WidgetUpdater.updateAllAsync(this, false)
+                        toast(LangManager.t(this, "avatar_cleared"))
+                    }
+                }
+                .setNegativeButton(LangManager.t(this, "btn_cancel"), null)
+                .show()
+        }
+
         applyTranslations()
         refreshPreview()
     }
@@ -67,6 +83,7 @@ class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
         urlInput.hint = LangManager.t(this, "avatar_url_hint")
         findViewById<Button>(R.id.btnUrl)?.text = LangManager.t(this, "btn_url")
         findViewById<Button>(R.id.btnApplyAvatar)?.text = LangManager.t(this, "btn_apply_avatar")
+        findViewById<Button>(R.id.btnClearAvatar)?.text = LangManager.t(this, "btn_clear_avatar")
     }
 
     override fun onTransformChanged(cx: Int, cy: Int, zoom: Int) {
@@ -81,6 +98,11 @@ class AvatarActivity : ComponentActivity(), CropTouchView.Listener {
         val b = AvatarProfileStore.loadSourceBitmap(this, profile)
         val (x, y, z) = AvatarProfileStore.getTransform(this, profile)
         avatarCrop.setBitmap(b, x, y, z)
+        val hasCustom = AvatarProfileStore.hasCustomAvatar(this, profile)
+        findViewById<Button>(R.id.btnClearAvatar)?.apply {
+            isEnabled = hasCustom
+            alpha = if (hasCustom) 1f else 0.45f
+        }
     }
 
     private fun <T> runIo(work: () -> T, then: (T?) -> Unit) {

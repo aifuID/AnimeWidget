@@ -143,4 +143,12 @@ object AvatarManager {
         var s = 1; while (o.outWidth/s > 1024 || o.outHeight/s > 1024) s *= 2
         BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = s })
     } catch (_: Exception) { null }
+
+    fun clear(ctx: Context) {
+        try { File(ctx.filesDir, SRC).delete() } catch (_: Exception) {}
+        try { File(ctx.filesDir, FILE).delete() } catch (_: Exception) {}
+        try { ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().clear().apply() } catch (_: Exception) {}
+        cached = null
+        srcCache = null
+    }
 }

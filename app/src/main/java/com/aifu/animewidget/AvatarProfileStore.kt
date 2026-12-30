@@ -158,4 +158,26 @@ object AvatarProfileStore {
         val r = if (roundRadius > 0f) max(roundRadius, minOf(w, h) * 0.18f) else 0f
         return if (r > 0f) roundBitmap(out, r) else out
     }
+
+    fun hasCustomAvatar(ctx: Context, profile: String): Boolean {
+        val p = normalizeProfile(profile)
+        return srcFile(ctx, p).exists() ||
+            prefs(ctx).contains("bmp_$p") ||
+            AvatarManager.hasSource(ctx) ||
+            File(ctx.filesDir, "avatar.png").exists()
+    }
+
+    fun clearAvatar(ctx: Context, profile: String) {
+        val p = normalizeProfile(profile)
+        try { srcFile(ctx, p).delete() } catch (_: Throwable) {}
+        try {
+            prefs(ctx).edit()
+                .remove("bmp_$p")
+                .remove("cx_$p")
+                .remove("cy_$p")
+                .remove("z_$p")
+                .apply()
+        } catch (_: Throwable) {}
+        try { AvatarManager.clear(ctx) } catch (_: Throwable) {}
+    }
 }

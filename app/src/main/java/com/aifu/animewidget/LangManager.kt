@@ -191,6 +191,11 @@ object LangManager {
         "about_role_owner" to "Owner / Lead Developer",
         "about_role_ai" to "Co-developer (Gemini)",
         "about_desc" to "Clean, lightweight, non-root Android home screen widgets with anime avatar, clock, weather, TWS battery & media controls.",
+        "btn_clear_avatar" to "Remove Avatar",
+        "avatar_clear_title" to "Remove custom avatar?",
+        "avatar_clear_msg" to "The widget will revert to the default avatar.",
+        "btn_delete" to "Remove",
+        "avatar_cleared" to "Avatar removed",
         "about_footer" to "Made with ❤️ by aifu-ID & Gemini\nAnime HUD Widget v%s"
     )
 
@@ -324,6 +329,11 @@ object LangManager {
         "about_role_owner" to "Pemilik / Pengembang Utama",
         "about_role_ai" to "Rekan Pengembang (Gemini)",
         "about_desc" to "Widget layar utama Android ringan, bersih, dan non-root dengan avatar anime, jam, cuaca, baterai TWS & kontrol media.",
+        "btn_clear_avatar" to "Hapus Avatar",
+        "avatar_clear_title" to "Hapus avatar kustom?",
+        "avatar_clear_msg" to "Widget akan kembali ke avatar bawaan.",
+        "btn_delete" to "Hapus",
+        "avatar_cleared" to "Avatar dihapus",
         "about_footer" to "Dibuat dengan ❤️ oleh aifu-ID & Gemini\nAnime HUD Widget v%s"
     )
 
@@ -457,6 +467,11 @@ object LangManager {
         "about_role_owner" to "オーナー / リード開発者",
         "about_role_ai" to "共同開発者 (Gemini)",
         "about_desc" to "アニメアバター・時計・天気・TWSバッテリー・メディア操作を備えた軽量・非RootのAndroidホーム画面ウィジェット。",
+        "btn_clear_avatar" to "アバターを削除",
+        "avatar_clear_title" to "カスタムアバターを削除しますか？",
+        "avatar_clear_msg" to "ウィジェットはデフォルトのアバターに戻ります。",
+        "btn_delete" to "削除",
+        "avatar_cleared" to "アバターを削除しました",
         "about_footer" to "aifu-ID & Gemini が ❤️ を込めて制作\nAnime HUD Widget v%s"
     )
 
@@ -590,6 +605,11 @@ object LangManager {
         "about_role_owner" to "项目所有者 / 主开发者",
         "about_role_ai" to "协同开发者 (Gemini)",
         "about_desc" to "轻量、简洁、免 Root 的 Android 桌面小组件，集成动漫头像、时钟、天气、TWS 电量与媒体控制。",
+        "btn_clear_avatar" to "删除头像",
+        "avatar_clear_title" to "删除自定义头像？",
+        "avatar_clear_msg" to "小组件将恢复为默认头像。",
+        "btn_delete" to "删除",
+        "avatar_cleared" to "头像已删除",
         "about_footer" to "由 aifu-ID & Gemini 用心打造 ❤️\nAnime HUD Widget v%s"
     )
 }
