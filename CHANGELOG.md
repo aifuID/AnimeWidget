@@ -1,3 +1,9 @@
+## v1.2.6 (Pre-release)
+### Bug Fixes & UI Improvements
+- **Full HUD (`widget_anime`)**: Enlarged avatar scale (`leftColW * 0.54`, `estTopH * 0.96`, max `108dp`), aligned left inset to `6dp` (matching right edge of TWS card), and balanced clock column spacing/font scale.
+
+---
+
 ## v1.2.5 (Pre-release)
 ### Bug Fixes & UI Improvements
 - **Full HUD (`widget_anime`)**: Enlarged avatar (`74dp` XML default, scaled `50–84dp`) with `6dp` left inset and tighter `4dp` gap to the clock column.

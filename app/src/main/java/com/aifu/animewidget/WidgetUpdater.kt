@@ -540,18 +540,18 @@ object WidgetUpdater {
 
         when (layoutId) {
             R.layout.widget_anime -> {
-                val innerW = (wDp - 32).coerceAtLeast(220)
+                val innerW = (wDp - 28).coerceAtLeast(220)
                 val leftColW = innerW * (2.25f / 4.25f)
                 val estTopH = ((hDp - 33f) * 0.475f).coerceAtLeast(56f)
-                val avatarDp = minOf(leftColW * 0.42f, estTopH * 0.90f).coerceIn(50f, 84f)
+                val avatarDp = minOf(leftColW * 0.54f, estTopH * 0.96f).coerceIn(56f, 108f)
                 if (android.os.Build.VERSION.SDK_INT >= 31) {
                     try {
                         v.setViewLayoutWidth(R.id.avatar, avatarDp, unit)
                         v.setViewLayoutHeight(R.id.avatar, avatarDp, unit)
                     } catch (_: Throwable) {}
                 }
-                val clockColW = (leftColW - avatarDp - 14f).coerceAtLeast(66f)
-                setDpText(R.id.clock, (clockColW * 0.215f).coerceIn(17.5f, 27f))
+                val clockColW = (leftColW - avatarDp - 6f).coerceAtLeast(60f)
+                setDpText(R.id.clock, (clockColW * 0.23f).coerceIn(17.5f, 27f))
                 setDpText(R.id.date, (clockColW * 0.082f).coerceIn(7.2f, 10f))
                 setDpText(R.id.sync_dot, (clockColW * 0.068f).coerceIn(6f, 8f))
                 setDpText(R.id.synced_label, (clockColW * 0.075f).coerceIn(6.8f, 9f))
