@@ -212,7 +212,7 @@ object WidgetUpdater {
         }
         val v = RemoteViews(ctx.packageName, layoutId)
         build(v, compact, innerW, innerH)
-        applyResponsiveScale(v, layoutId, wDp, hDp)
+        applyResponsiveScale(v, layoutId, wDp, hDp, isMediaEnabled(ctx))
         mgr.updateAppWidget(id, v)
         }
     }
@@ -246,7 +246,7 @@ object WidgetUpdater {
             val layoutId = if (isTall) tallLayout else compactLayout
             val v = RemoteViews(ctx.packageName, layoutId)
             build(v, isTall, innerW, innerH)
-            applyResponsiveScale(v, layoutId, wDp, hDp)
+            applyResponsiveScale(v, layoutId, wDp, hDp, isMediaEnabled(ctx))
             mgr.updateAppWidget(id, v)
         }
     }
@@ -274,7 +274,7 @@ object WidgetUpdater {
             val rootBg = sizedBg ?: fallbackBg
             if (showMedia) {
                 v.setInt(R.id.widget_root, "setBackgroundColor", Color.TRANSPARENT)
-                v.setViewPadding(R.id.content_wrap, dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8))
+                v.setViewPadding(R.id.content_wrap, dp(ctx, 6), dp(ctx, 6), dp(ctx, 6), dp(ctx, 6))
                 v.setViewPadding(R.id.top_panel, 0, 0, 0, 0)
                 v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_subpanel_glass)
                 v.setInt(R.id.top_row, "setBackgroundColor", Color.TRANSPARENT)
@@ -300,7 +300,7 @@ object WidgetUpdater {
                 if (rootBg != null) {
                     v.setInt(R.id.top_panel, "setBackgroundColor", Color.TRANSPARENT)
                     v.setViewVisibility(R.id.compact_wall_bg, View.VISIBLE)
-                    v.setImageViewBitmap(R.id.compact_wall_bg, (if (wPx > 0) HudBgManager.getRoundedBitmapForSize(ctx, wPx, dp(ctx, 124)) ?: rootBg else rootBg))
+                    v.setImageViewBitmap(R.id.compact_wall_bg, (if (wPx > 0) HudBgManager.getRoundedBitmapForSize(ctx, wPx, hPx) ?: rootBg else rootBg))
                 } else {
                     v.setInt(R.id.top_panel, "setBackgroundResource", R.drawable.bg_widget_glass)
                     v.setViewVisibility(R.id.compact_wall_bg, View.GONE)
@@ -394,18 +394,18 @@ object WidgetUpdater {
     private fun buildMediaBox(ctx: Context) {
         updateWidgets(ctx, MediaBoxWidgetProvider::class.java, R.layout.widget_media_box) { v, _, wPx, hPx ->
             applyCustomBg(ctx, v, wPx, hPx)
-            populateQsMediaBox(ctx, v, 80, showWaveRing = true)
+            populateQsMediaBox(ctx, v, 80, showWaveRing = true, standalone24 = true)
         }
     }
 
     private fun buildMediaBoxVertical(ctx: Context) {
         updateWidgets(ctx, MediaBoxVerticalWidgetProvider::class.java, R.layout.widget_media_box_1x2) { v, _, wPx, hPx ->
             applyCustomBg(ctx, v, wPx, hPx)
-            populateQsMediaBox(ctx, v, 85, showWaveRing = true)
+            populateQsMediaBox(ctx, v, 85, showWaveRing = true, standalone24 = true)
         }
     }
 
-    private fun populateQsMediaBox(ctx: Context, v: RemoteViews, baseCode: Int, showWaveRing: Boolean = false) {
+    private fun populateQsMediaBox(ctx: Context, v: RemoteViews, baseCode: Int, showWaveRing: Boolean = false, standalone24: Boolean = false) {
         val hasMedia = MediaState.controller != null && MediaState.metadata != null
         v.setTextViewText(R.id.track_title, if (hasMedia) MediaState.title else LangManager.t(ctx, "no_media"))
         v.setTextViewText(R.id.track_artist, if (hasMedia) MediaState.artist else LangManager.t(ctx, "open_music"))
@@ -415,12 +415,12 @@ object WidgetUpdater {
         v.setInt(R.id.chip_output, "setColorFilter", Color.WHITE)
 
         if (hasMedia && MediaState.isPlaying) {
-            v.setInt(R.id.qs_media_box, "setBackgroundResource", R.drawable.bg_media_glass)
+            v.setInt(R.id.qs_media_box, "setBackgroundResource", if (standalone24) R.drawable.bg_media_glass_24 else R.drawable.bg_media_glass)
             v.setInt(R.id.media_overlay, "setBackgroundResource", R.drawable.bg_media_scrim)
             v.setViewVisibility(R.id.media_art, View.VISIBLE)
             v.setImageViewBitmap(R.id.media_art, MediaState.scaledArtwork(ctx))
         } else {
-            v.setInt(R.id.qs_media_box, "setBackgroundResource", R.drawable.bg_media_idle_glass)
+            v.setInt(R.id.qs_media_box, "setBackgroundResource", if (standalone24) R.drawable.bg_media_idle_glass_24 else R.drawable.bg_media_idle_glass)
             v.setInt(R.id.media_overlay, "setBackgroundResource", R.drawable.bg_media_scrim_idle)
             v.setViewVisibility(R.id.media_art, View.GONE)
         }
@@ -555,7 +555,7 @@ object WidgetUpdater {
         // Sengaja TIDAK set OPEN_SEEK / wave_zone scrub
     }
 
-    private fun applyResponsiveScale(v: RemoteViews, layoutId: Int, wDp: Int, hDp: Int) {
+    private fun applyResponsiveScale(v: RemoteViews, layoutId: Int, wDp: Int, hDp: Int, showMedia: Boolean = true) {
         val unit = TypedValue.COMPLEX_UNIT_DIP
         fun setDpText(id: Int, dpVal: Float) {
             try { v.setTextViewTextSize(id, unit, dpVal) } catch (_: Throwable) {}
@@ -565,7 +565,8 @@ object WidgetUpdater {
             R.layout.widget_anime -> {
                 val innerW = (wDp - 32).coerceAtLeast(220)
                 val leftColW = innerW * (2.25f / 4.25f)
-                val avatarDp = (leftColW * 0.34f).coerceIn(52f, 68f)
+                val estTopH = if (showMedia) ((hDp - 33f) * 0.475f).coerceAtLeast(70f) else (hDp - 28f).coerceAtLeast(70f)
+                val avatarDp = minOf(leftColW * 0.34f, estTopH * 0.62f).coerceIn(48f, 64f)
                 if (android.os.Build.VERSION.SDK_INT >= 31) {
                     try {
                         v.setViewLayoutWidth(R.id.avatar, avatarDp, unit)
@@ -592,8 +593,8 @@ object WidgetUpdater {
                 setDpText(R.id.tws_footer, (subColW * 0.088f).coerceIn(6.8f, 9.2f))
 
                 setDpText(R.id.chip_output_text, (innerW * 0.024f).coerceIn(7.5f, 9.5f))
-                setDpText(R.id.track_title, (innerW * 0.045f).coerceIn(13f, 18f))
-                setDpText(R.id.track_artist, (innerW * 0.029f).coerceIn(9f, 11.5f))
+                setDpText(R.id.track_title, (innerW * 0.042f).coerceIn(12.5f, 15.5f))
+                setDpText(R.id.track_artist, (innerW * 0.027f).coerceIn(8.5f, 10.5f))
             }
 
             R.layout.widget_hud_media_box -> {
@@ -679,8 +680,8 @@ object WidgetUpdater {
 
             R.layout.widget_media_box -> {
                 val innerW = (wDp - 34).coerceAtLeast(120)
-                setDpText(R.id.track_title, (innerW * 0.082f).coerceIn(9.5f, 12.5f))
-                setDpText(R.id.track_artist, (innerW * 0.066f).coerceIn(7.8f, 9.8f))
+                setDpText(R.id.track_title, (innerW * 0.085f).coerceIn(10f, 13f))
+                setDpText(R.id.track_artist, (innerW * 0.068f).coerceIn(8f, 10f))
                 setDpText(R.id.media_time_current, (innerW * 0.06f).coerceIn(7f, 8.8f))
                 setDpText(R.id.media_time_total, (innerW * 0.06f).coerceIn(7f, 8.8f))
             }

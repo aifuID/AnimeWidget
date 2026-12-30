@@ -1,3 +1,13 @@
+## v1.2.4 (Pre-release)
+### Bug Fixes & UI Improvements
+- **Full HUD (`widget_anime`)**: Balanced top panel vs media player height (`0.95` / `1.05` weights, removed hardcoded `124dp` height), aligned inner padding (`6dp`) with HUD Media Box, tightened media card vertical spacing so song title and artist always fit, and scaled avatar height proportionally.
+- **Media Box (2x1)**: Reorganized layout in HyperOS style with full-width track title + output icon and artist on top, and centered controls flanked by playback timestamps below.
+- **Corners (`24dp`)**: Fixed mismatched `16dp`/`22dp` corners on Weather Only, TWS Only, and standalone Media Box widgets using dedicated `24dp` rounded drawables matching custom wallpaper and glass frame radius.
+- **App Update Notifications**: Removed automatic update notification check on app resume (`MainActivity.onResume()`) and restricted OTA status notifications in `OtaActivity` strictly to manual **Check for Updates** taps.
+- **Avatar**: Confirmed custom avatar clear/remove button (`btnClearAvatar`) and responsive avatar sizing (included in changelog).
+
+---
+
 ## [v1.1.6] — «Polish Avatar, HUD & Custom BG» (Pre-release) (2026-12-27)
 - Rounded avatar, Avatar Only fitCenter, zoom 60-300%, HUD wind fix, custom bg on all widgets
 ---

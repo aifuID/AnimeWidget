@@ -26,7 +26,8 @@
                 android:visibility="gone"
                 android:contentDescription="@null" android:scaleType="fitXY"/>
 
-<LinearLayout android:id="@+id/tws_card" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_subpanel_glass" android:orientation="vertical" android:gravity="center_vertical" android:padding="5dp">
+<LinearLayout android:id="@+id/tws_card" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_subpanel_24"
+    android:clipToOutline="true" android:orientation="vertical" android:gravity="center_vertical" android:padding="5dp">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
 <ImageView android:layout_width="13dp" android:layout_height="13dp" android:src="@drawable/ic_earbuds" android:contentDescription="@null"/>
 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:includeFontPadding="false" android:text="TWS" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>

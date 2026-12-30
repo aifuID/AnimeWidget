@@ -44,7 +44,6 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         applyTranslations()
         WidgetUpdater.updateAllAsync(this, false)
-        OtaUpdater.checkChannelAndNotifyAsync(this)
     }
 
     private fun applyTranslations() {

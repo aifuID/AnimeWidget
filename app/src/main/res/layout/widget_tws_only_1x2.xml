@@ -36,7 +36,8 @@
         android:id="@+id/tws_card"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_subpanel_glass"
+        android:background="@drawable/bg_subpanel_24"
+    android:clipToOutline="true"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:padding="7dp">

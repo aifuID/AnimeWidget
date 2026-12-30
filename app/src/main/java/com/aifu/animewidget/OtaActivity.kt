@@ -86,7 +86,7 @@ class OtaActivity : ComponentActivity(), OtaDownloadState.Listener {
         }
 
         findViewById<LinearLayout>(R.id.rowChangelog).setOnClickListener { showChangelogDialog() }
-        btnCheck.setOnClickListener { checkOta(allowDownload = false) }
+        btnCheck.setOnClickListener { checkOta(allowDownload = false, showNotif = true) }
         btnDownload.setOnClickListener { onDownloadOrInstallTap() }
 
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -176,7 +176,7 @@ class OtaActivity : ComponentActivity(), OtaDownloadState.Listener {
             )
             Toast.makeText(this, LangManager.t(this, "ota_downloading", r.latestTag), Toast.LENGTH_LONG).show()
         } else {
-            checkOta(allowDownload = false)
+            checkOta(allowDownload = false, showNotif = true)
         }
     }
 
@@ -237,12 +237,16 @@ class OtaActivity : ComponentActivity(), OtaDownloadState.Listener {
         }
     }
 
-    private fun checkOta(allowDownload: Boolean) {
+    private fun checkOta(allowDownload: Boolean, showNotif: Boolean = false) {
         otaStatus.text = LangManager.t(this, "ota_checking")
         CoroutineScope(Dispatchers.IO).launch {
             val res = OtaUpdater.check(this@OtaActivity)
             lastResult = res
-            res.status?.takeIf { it.latestStable != null || it.latestPre != null }?.let { OtaNotifier.showChannelStatus(this@OtaActivity, it) }
+            if (showNotif) {
+                res.status?.takeIf { it.latestStable != null || it.latestPre != null }?.let {
+                    OtaNotifier.showChannelStatus(this@OtaActivity, it)
+                }
+            }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 otaStatus.text = res.message

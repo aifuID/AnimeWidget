@@ -36,7 +36,7 @@
         android:id="@+id/qs_media_box"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_qs_media"
+        android:background="@drawable/bg_media_idle_glass_24"
         android:clipToOutline="true">
 
 
