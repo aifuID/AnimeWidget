@@ -1,3 +1,9 @@
+## v1.2.8 (Pre-release)
+### Bug Fixes & UI Improvements
+- **Weather Only 1x2 (`widget_weather_only_1x2`)**: Tightened vertical spacing and padding (`6dp` top / `8dp` bottom, `1dp` pill padding, `2dp` side inset on pills) so the wind pill (`k/h`) never gets clipped while staying clear of the `24dp` bottom corners.
+
+---
+
 ## v1.2.7 (Pre-release)
 ### Bug Fixes & UI Improvements
 - **Weather Only 1x2 (`widget_weather_only_1x2`)**: Added safe insets (`8dp` sides/top, `12dp` bottom), vertically centered content so humidity/wind pills sit clear of the `24dp` bottom corners, and enabled compact wind format (`k/h`) for tall 1x2 mode.
