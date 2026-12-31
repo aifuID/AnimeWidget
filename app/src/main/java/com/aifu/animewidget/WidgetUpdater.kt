@@ -184,9 +184,9 @@ object WidgetUpdater {
             val maxW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
             val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
             val maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-            val isLandscape = ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-            val curW = if (isLandscape) maxW else minW
-            val curH = if (isLandscape) minH else maxH
+            // Selalu pakai dimensi portrait agar tidak rusak saat update di tengah game landscape
+            val curW = if (minW > 0) minW else maxW
+            val curH = if (maxH > 0) maxH else minH
             val compact = curH in 1..95
             val d = ctx.resources.displayMetrics.density
         val wDp = if (curW > 0) curW else if (maxW > 0) maxW else if (minW > 0) minW else 160
@@ -218,15 +218,15 @@ object WidgetUpdater {
         val ids = mgr.getAppWidgetIds(ComponentName(ctx, provider))
         if (ids == null || ids.isEmpty()) return
         val d = ctx.resources.displayMetrics.density
-        val isLandscape = ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        // Selalu pakai dimensi portrait agar tidak rusak saat update di tengah game landscape
         for (id in ids) {
             val opts = try { mgr.getAppWidgetOptions(id) } catch (_: Exception) { Bundle() }
             val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
             val maxW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
             val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
             val maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-            val curW = if (isLandscape) maxW else minW
-            val curH = if (isLandscape) minH else maxH
+            val curW = if (minW > 0) minW else maxW
+            val curH = if (maxH > 0) maxH else minH
             val wDp = if (curW > 0) curW else if (maxW > 0) maxW else if (minW > 0) minW else 90
             val hDp = if (curH > 0) curH else if (maxH > 0) maxH else if (minH > 0) minH else 90
             val isTall = hDp >= 105 && hDp >= (wDp * 1.15f)
