@@ -1,3 +1,13 @@
+## v1.3 (Stable Release)
+### Highlights & Improvements
+- **Media Box Cleanup**: Removed the duplicate vertical `Anime Media Box (1x2)` widget (`MediaBoxVerticalWidgetProvider`, `widget_media_box_1x2`, `widget_media_box_1x2_info`) so only one `Anime Media Box` (`2x1`) remains, locked to `resizeMode="none"`.
+- **HUD + Media Box (`widget_hud_media_box`)**: Set default layout size to `4x1` (`minHeight`/`minResizeHeight` `40dp`, `targetCellHeight="1"`) with free `horizontal|vertical` resizing, removed the `110dp` cap on `qs_media_box`, switched to proportional `layout_weight` (`1.55 / 1.05 / 1.30 / 0.95`), lowered clock min size to `18sp`, switched custom wallpaper to `centerCrop`, and added `play_wave_ring` + partial updates.
+- **Media Controls**: Enlarged `btn_prev` and `btn_next` touch targets and icons across HUD Media Box, Media Box `2x1`, and Media Only widgets, and fixed `btn_prev`/`btn_next` overflow inside HUD + Media Box.
+- **Full HUD (`widget_anime`) & Weather `1x2`**: Enlarged avatar scale (`leftColW * 0.54`, `estTopH * 0.96`, max `108dp`), aligned left inset to `6dp`, balanced clock/panel proportions, made Full HUD permanent, and tightened `widget_weather_only_1x2` safe insets/spacing with compact wind format (`k/h`) clear of `24dp` corners.
+- **Responsive Scaling, Avatar & OTA**: Added auto-responsive dp scaling for default/high DPI, remove custom avatar button with confirmation, HyperOS-style Media Box `2x1` with `24dp` corners, stable/pre-release channel separation with Drive+GitHub auto-mirror, manual OTA notify, progress notification, and i18n/stability fixes.
+
+---
+
 ## v1.2.11 (Pre-release)
 ### Bug Fixes & UI Improvements
 - **Media Box (`widget_media_box`)**: Removed the duplicate vertical `Anime Media Box (1x2)` widget (`MediaBoxVerticalWidgetProvider`, `widget_media_box_1x2`, `widget_media_box_1x2_info`) so only one `Anime Media Box` (`2x1`) remains, and locked it back to `resizeMode="none"`.
