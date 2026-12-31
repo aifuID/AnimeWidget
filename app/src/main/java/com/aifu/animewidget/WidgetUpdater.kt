@@ -89,15 +89,6 @@ class MediaWidgetProvider : AppWidgetProvider() {
     }
 }
 
-class MediaBoxVerticalWidgetProvider : AppWidgetProvider() {
-    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        WidgetUpdater.updateAllAsync(context, false)
-    }
-    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
-        WidgetUpdater.updateAllAsync(context.applicationContext, false)
-    }
-}
-
 class MediaBoxWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         WidgetUpdater.updateAllAsync(context.applicationContext, false)
@@ -153,7 +144,6 @@ object WidgetUpdater {
         )
         for ((cls, layout) in listOf(
             MediaBoxWidgetProvider::class.java to R.layout.widget_media_box,
-            MediaBoxVerticalWidgetProvider::class.java to R.layout.widget_media_box_1x2,
             HudMediaBoxWidgetProvider::class.java to R.layout.widget_hud_media_box
         )) {
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, cls))
@@ -260,7 +250,6 @@ object WidgetUpdater {
         buildTwsOnly(ctx)
         buildMediaOnly(ctx)
         buildMediaBox(ctx)
-        buildMediaBoxVertical(ctx)
     }
 
     private fun buildFull(ctx: Context) {
@@ -372,13 +361,6 @@ object WidgetUpdater {
         updateWidgets(ctx, MediaBoxWidgetProvider::class.java, R.layout.widget_media_box) { v, _, wPx, hPx ->
             applyCustomBg(ctx, v, wPx, hPx)
             populateQsMediaBox(ctx, v, 80, showWaveRing = true, standalone24 = true)
-        }
-    }
-
-    private fun buildMediaBoxVertical(ctx: Context) {
-        updateWidgets(ctx, MediaBoxVerticalWidgetProvider::class.java, R.layout.widget_media_box_1x2) { v, _, wPx, hPx ->
-            applyCustomBg(ctx, v, wPx, hPx)
-            populateQsMediaBox(ctx, v, 85, showWaveRing = true, standalone24 = true)
         }
     }
 
@@ -661,13 +643,6 @@ object WidgetUpdater {
                 setDpText(R.id.media_time_total, (innerW * 0.06f).coerceIn(7f, 8.8f))
             }
 
-            R.layout.widget_media_box_1x2 -> {
-                val innerW = (wDp - 28).coerceAtLeast(56)
-                setDpText(R.id.track_title, (innerW * 0.135f).coerceIn(8.5f, 11.5f))
-                setDpText(R.id.track_artist, (innerW * 0.105f).coerceIn(7f, 8.8f))
-                setDpText(R.id.media_time_current, (innerW * 0.095f).coerceIn(6.5f, 8.2f))
-                setDpText(R.id.media_time_total, (innerW * 0.095f).coerceIn(6.5f, 8.2f))
-            }
         }
     }
 

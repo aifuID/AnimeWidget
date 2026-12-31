@@ -1,3 +1,9 @@
+## v1.2.11 (Pre-release)
+### Bug Fixes & UI Improvements
+- **Media Box (`widget_media_box`)**: Removed the duplicate vertical `Anime Media Box (1x2)` widget (`MediaBoxVerticalWidgetProvider`, `widget_media_box_1x2`, `widget_media_box_1x2_info`) so only one `Anime Media Box` (`2x1`) remains, and locked it back to `resizeMode="none"`.
+
+---
+
 ## v1.2.10 (Pre-release)
 ### Bug Fixes & UI Improvements
 - **HUD + Media Box (`widget_hud_media_box`)**: Changed default layout size to `4x1` (`minHeight`/`minResizeHeight` `40dp`, `targetCellHeight="1"`) while keeping free `horizontal|vertical` resizing for larger home screen grids (e.g., `5x6`, `6x6`).

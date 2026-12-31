@@ -73,12 +73,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_media_box_info"/>
         </receiver>
 
-        <receiver android:name=".MediaBoxVerticalWidgetProvider" android:exported="true" android:label="Anime Media Box (1x2)">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_media_box_1x2_info"/>
-        </receiver>
-
-        <receiver android:name=".MediaControlReceiver" android:exported="false"/>
+<receiver android:name=".MediaControlReceiver" android:exported="false"/>
 
         <receiver android:name=".TwsStateReceiver" android:exported="true">
             <intent-filter>
