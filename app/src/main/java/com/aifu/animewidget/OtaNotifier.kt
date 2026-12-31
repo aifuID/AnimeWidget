@@ -59,42 +59,85 @@ object OtaNotifier {
         return PendingIntent.getBroadcast(ctx, 13, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    fun showChannelStatus(ctx: Context, status: OtaUpdater.ChannelStatus) {
-        ensureChannels(ctx)
+    fun showChannelStatus(
+        ctx: Context,
+        status: OtaUpdater.ChannelStatus,
+        isManual: Boolean = false,
+        includePre: Boolean = OtaUpdater.isPrereleaseChannel(ctx)
+    ) {
         val cur = "v${status.currentVersion}"
+        val target = OtaUpdater.pickTargetUpdate(status, includePre)
+        val hasError = status.latestStable == null && status.latestPre == null
+
+        val title: String
+        val body: String
+        var actionLabel: String? = null
+        var actionTarget: OtaUpdater.ReleaseTarget? = null
+        var actionReqCode = 21
+
+        when {
+            target != null -> {
+                val isTargetPre = target.isPrerelease || OtaUpdater.isPreReleaseTag(target.tag)
+                if (isManual) {
+                    if (isTargetPre) {
+                        title = OtaStrings.t(ctx, "manual_pre_title", target.tag)
+                        body = OtaStrings.t(ctx, "manual_pre_body", target.tag, cur)
+                        actionLabel = OtaStrings.t(ctx, "btn_get_pre")
+                        actionReqCode = 22
+                    } else {
+                        title = OtaStrings.t(ctx, "manual_rel_title", target.tag)
+                        body = OtaStrings.t(ctx, "manual_rel_body", target.tag, cur)
+                        actionLabel = OtaStrings.t(ctx, "btn_update_now")
+                        actionReqCode = 21
+                    }
+                } else {
+                    if (isTargetPre) {
+                        title = OtaStrings.t(ctx, "auto_pre_title", target.tag)
+                        body = OtaStrings.t(ctx, "auto_pre_body", target.tag, cur)
+                        actionLabel = OtaStrings.t(ctx, "btn_get_pre")
+                        actionReqCode = 22
+                    } else {
+                        title = OtaStrings.t(ctx, "auto_rel_title", target.tag)
+                        body = OtaStrings.t(ctx, "auto_rel_body", target.tag, cur)
+                        actionLabel = OtaStrings.t(ctx, "btn_update_now")
+                        actionReqCode = 21
+                    }
+                }
+                actionTarget = target
+            }
+            hasError -> {
+                if (!isManual) return
+                title = OtaStrings.t(ctx, "manual_err_title")
+                val err = status.errorCode?.trim().orEmpty()
+                body = if (err.isNotBlank()) {
+                    OtaStrings.t(ctx, "manual_err_body", err)
+                } else {
+                    OtaStrings.t(ctx, "manual_err_body_plain")
+                }
+            }
+            else -> {
+                if (!isManual) return
+                if (status.isCurrentPre) {
+                    title = OtaStrings.t(ctx, "manual_latest_title_pre")
+                    body = OtaStrings.t(ctx, "manual_latest_body_pre", cur)
+                } else {
+                    title = OtaStrings.t(ctx, "manual_latest_title_rel")
+                    body = OtaStrings.t(ctx, "manual_latest_body_rel", cur)
+                }
+            }
+        }
+
+        ensureChannels(ctx)
         val builder = NotificationCompat.Builder(ctx, CH_STATUS)
             .setSmallIcon(R.drawable.ic_set_ota)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(openOtaIntent(ctx))
             .setAutoCancel(true)
 
-        if (status.isCurrentPre) {
-            val stable = status.latestStable
-            val canUpgrade = stable != null && OtaUpdater.isNewer(stable.tag, status.currentVersion)
-            val body = if (canUpgrade && stable != null) {
-                OtaStrings.t(ctx, "pre_body_update", cur, stable.tag)
-            } else {
-                OtaStrings.t(ctx, "pre_body_wait", cur)
-            }
-            builder.setContentTitle(OtaStrings.t(ctx, "pre_title", cur))
-                .setContentText(body)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            if (canUpgrade && stable != null) {
-                builder.addAction(0, OtaStrings.t(ctx, "btn_update_now"), startDownloadIntent(ctx, stable, 21))
-            }
-        } else {
-            val pre = status.latestPre
-            val canGetPre = pre != null && OtaUpdater.isNewer(pre.tag, status.currentVersion)
-            val body = if (canGetPre && pre != null) {
-                OtaStrings.t(ctx, "rel_body_pre", cur, pre.tag)
-            } else {
-                OtaStrings.t(ctx, "rel_body_wait", cur)
-            }
-            builder.setContentTitle(OtaStrings.t(ctx, "rel_title", cur))
-                .setContentText(body)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            if (canGetPre && pre != null) {
-                builder.addAction(0, OtaStrings.t(ctx, "btn_get_pre"), startDownloadIntent(ctx, pre, 22))
-            }
+        if (actionLabel != null && actionTarget != null) {
+            builder.addAction(0, actionLabel, startDownloadIntent(ctx, actionTarget, actionReqCode))
         }
 
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

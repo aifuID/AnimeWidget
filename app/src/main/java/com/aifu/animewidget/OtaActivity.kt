@@ -243,9 +243,14 @@ class OtaActivity : ComponentActivity(), OtaDownloadState.Listener {
             val res = OtaUpdater.check(this@OtaActivity)
             lastResult = res
             if (showNotif) {
-                res.status?.takeIf { it.latestStable != null || it.latestPre != null }?.let {
-                    OtaNotifier.showChannelStatus(this@OtaActivity, it)
-                }
+                val st = res.status ?: OtaUpdater.ChannelStatus(
+                    currentVersion = OtaUpdater.currentVersion(this@OtaActivity),
+                    isCurrentPre = OtaUpdater.isPreReleaseTag(OtaUpdater.currentVersion(this@OtaActivity)),
+                    latestStable = null,
+                    latestPre = null,
+                    errorCode = "network error"
+                )
+                OtaNotifier.showChannelStatus(this@OtaActivity, st, isManual = true)
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread

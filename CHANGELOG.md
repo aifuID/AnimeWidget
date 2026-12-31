@@ -1,3 +1,11 @@
+## v1.3.2 (Pre-release)
+### Bug Fixes & Improvements
+- **OTA Notifications (`OtaStrings.kt`, `OtaNotifier.kt`)**: Added separate localized messages (`EN / ID / JA / ZH`) for Auto vs Manual checks and Stable Release vs Pre-release updates, plus up-to-date and check-failed notifications for manual checks.
+- **Silent Auto-Check (`OtaUpdater.kt`, `MainActivity.kt`)**: Restored `OtaUpdater.checkChannelAndNotifyAsync(this)` in `MainActivity.onResume()` so auto-check only notifies when a newer version is available for the active channel (silent when up to date or error), with shared `pickTargetUpdate()` logic, 5-minute fetch throttling, and 15-minute per-tag cooldown.
+- **Manual Error Notification (`OtaActivity.kt`)**: Manual check now shows the failure notification even when both GitHub and Google Drive manifest are unreachable.
+
+---
+
 ## v1.3 (Stable Release)
 ### Highlights & Improvements
 - **Media Box Cleanup**: Removed the duplicate vertical `Anime Media Box (1x2)` widget (`MediaBoxVerticalWidgetProvider`, `widget_media_box_1x2`, `widget_media_box_1x2_info`) so only one `Anime Media Box` (`2x1`) remains, locked to `resizeMode="none"`.

@@ -18,6 +18,9 @@ object OtaUpdater {
     private const val KEY_WIFI_ONLY = "ota_wifi_only"
     private const val KEY_LAST_NOTIFY_MS = "ota_last_notify_ms"
     private const val KEY_LAST_NOTIFY_VER = "ota_last_notify_ver"
+    private const val KEY_LAST_NOTIFY_TAG = "ota_last_notify_tag"
+    private const val KEY_LAST_CHECK_MS = "ota_last_check_ms"
+    private const val FETCH_COOLDOWN_MS = 5L * 60L * 1000L
     private const val NOTIFY_COOLDOWN_MS = 15L * 60L * 1000L
 
     private const val REPO_API_ALL = "https://api.github.com/repos/aifuID/AnimeWidget/releases?per_page=20"
@@ -293,33 +296,59 @@ object OtaUpdater {
         )
     }
 
+    fun pickTargetUpdate(status: ChannelStatus, includePre: Boolean): ReleaseTarget? {
+        val stable = status.latestStable?.takeIf {
+            (it.githubUrl.isNotBlank() || it.gdriveUrl.isNotBlank()) &&
+                isNewer(it.tag, status.currentVersion)
+        }
+        val pre = status.latestPre?.takeIf {
+            (it.githubUrl.isNotBlank() || it.gdriveUrl.isNotBlank()) &&
+                isNewer(it.tag, status.currentVersion)
+        }
+        return if (includePre) {
+            when {
+                stable != null && pre != null -> if (isNewer(stable.tag, pre.tag)) stable else pre
+                pre != null -> pre
+                else -> stable
+            }
+        } else {
+            stable
+        }
+    }
+
     fun checkChannelAndNotifyAsync(ctx: Context, force: Boolean = false) {
         val appCtx = ctx.applicationContext
         if (!force && !isAutoEnabled(appCtx)) return
         val prefs = appCtx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
         val curVer = currentVersion(appCtx)
-        val lastMs = prefs.getLong(KEY_LAST_NOTIFY_MS, 0L)
-        val lastVer = prefs.getString(KEY_LAST_NOTIFY_VER, "")
         val now = System.currentTimeMillis()
-        if (!force && lastVer == curVer && now - lastMs < NOTIFY_COOLDOWN_MS) return
+        val lastCheckMs = prefs.getLong(KEY_LAST_CHECK_MS, 0L)
+        if (!force && now - lastCheckMs < FETCH_COOLDOWN_MS) return
+        prefs.edit().putLong(KEY_LAST_CHECK_MS, now).apply()
 
         CoroutineScope(Dispatchers.IO).launch {
             val status = checkChannelStatus(appCtx)
-            if (status.latestStable == null && status.latestPre == null) return@launch
             val includePre = getMode(appCtx).includePrerelease
-            val target = if (includePre) status.latestPre ?: status.latestStable else status.latestStable
-            val hasTargetUpdate = target != null &&
-                (target.githubUrl.isNotBlank() || target.gdriveUrl.isNotBlank()) &&
-                isNewer(target.tag, status.currentVersion)
-            val hasStableUpgrade = status.isCurrentPre && status.latestStable != null &&
-                isNewer(status.latestStable.tag, status.currentVersion)
-            if (!force && !hasTargetUpdate && !hasStableUpgrade) return@launch
+            val target = pickTargetUpdate(status, includePre)
+            if (target == null) {
+                if (force) {
+                    OtaNotifier.showChannelStatus(appCtx, status, isManual = true, includePre = includePre)
+                }
+                return@launch
+            }
+            val lastMs = prefs.getLong(KEY_LAST_NOTIFY_MS, 0L)
+            val lastVer = prefs.getString(KEY_LAST_NOTIFY_VER, "")
+            val lastTag = prefs.getString(KEY_LAST_NOTIFY_TAG, "")
+            if (!force && lastVer == curVer && lastTag == target.tag && now - lastMs < NOTIFY_COOLDOWN_MS) {
+                return@launch
+            }
             prefs.edit()
                 .putLong(KEY_LAST_NOTIFY_MS, now)
                 .putString(KEY_LAST_NOTIFY_VER, curVer)
+                .putString(KEY_LAST_NOTIFY_TAG, target.tag)
                 .apply()
-            OtaNotifier.showChannelStatus(appCtx, status)
-            if (isAutoEnabled(appCtx) && (!isWifiOnly(appCtx) || isOnWifi(appCtx)) && hasTargetUpdate && target != null) {
+            OtaNotifier.showChannelStatus(appCtx, status, isManual = force, includePre = includePre)
+            if (isAutoEnabled(appCtx) && (!isWifiOnly(appCtx) || isOnWifi(appCtx))) {
                 val curDl = OtaDownloadState.current
                 val sameActive = curDl.active && curDl.tag.equals(target.tag, ignoreCase = true)
                 if (!sameActive) {
