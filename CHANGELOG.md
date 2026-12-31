@@ -1,3 +1,14 @@
+## v1.4 « Lucid Stillness » (Stable Release)
+> "Clear frames, quiet background checks, and crisp release notes—every v1.3.x polish unified into one stable release."
+
+### Highlights & Improvements
+- **Widget Framing & Portrait Lock**: Locked portrait widget dimensions and switched background scaling to `centerCrop` for cleaner framing (`v1.3.1`).
+- **Channel-Aware OTA Notifications**: Separate localized alerts (`EN / ID / JA / ZH`) for Auto vs Manual checks and all 4 `Stable` / `Pre-release` channel vs installed build combinations, including *Waiting for Stable Release*.
+- **Silent Auto-Check & Selection Consistency**: Restored `OtaUpdater.checkChannelAndNotifyAsync(this)` in `MainActivity.onResume()` to notify only on newer builds for the active channel, with unified `pickTargetUpdate()`, `isNewer()` guard, 5-minute fetch throttling, and 15-minute per-tag cooldown.
+- **Quoted Release Notes UI & Error Handling**: Replaced raw Markdown in the `Release Notes` dialog with styled cards (channel pill badge, inline formatting, left accent quote bar), and ensured manual checks show failure alerts even when both GitHub and Drive manifest are unreachable.
+
+---
+
 ## v1.3.3 (Pre-release)
 > "Clearer channel alerts and cleaner quoted release notes."
 
