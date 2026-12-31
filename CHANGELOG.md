@@ -1,3 +1,13 @@
+## v1.3.3 (Pre-release)
+> "Clearer channel alerts and cleaner quoted release notes."
+
+### Bug Fixes & Improvements
+- **Channel-Aware Notifications (`OtaStrings.kt`, `OtaNotifier.kt`)**: Fixed up-to-date notifications ignoring the selected release channel; all 4 combinations (`Stable`/`Pre-release` channel vs installed build) now have distinct localized messages (`EN / ID / JA / ZH`).
+- **Quoted Release Notes Renderer (`OtaActivity.kt`)**: Replaced raw Markdown text in the `Release Notes` dialog with styled cards featuring a channel pill badge, inline bold/italic/code styling, and a left accent quote bar per detail.
+- **OTA Check Fixes (`OtaUpdater.kt`)**: Unified `check()` with `pickTargetUpdate()`, fixed wrong *stable* copy on pre-release to pre-release updates, and added an `isNewer()` guard on the Stable-to-Pre-release hint.
+
+---
+
 ## v1.3.2 (Pre-release)
 ### Bug Fixes & Improvements
 - **OTA Notifications (`OtaStrings.kt`, `OtaNotifier.kt`)**: Added separate localized messages (`EN / ID / JA / ZH`) for Auto vs Manual checks and Stable Release vs Pre-release updates, plus up-to-date and check-failed notifications for manual checks.

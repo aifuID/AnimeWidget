@@ -117,12 +117,23 @@ object OtaNotifier {
             }
             else -> {
                 if (!isManual) return
-                if (status.isCurrentPre) {
-                    title = OtaStrings.t(ctx, "manual_latest_title_pre")
-                    body = OtaStrings.t(ctx, "manual_latest_body_pre", cur)
-                } else {
-                    title = OtaStrings.t(ctx, "manual_latest_title_rel")
-                    body = OtaStrings.t(ctx, "manual_latest_body_rel", cur)
+                when {
+                    !includePre && status.isCurrentPre -> {
+                        title = OtaStrings.t(ctx, "manual_wait_rel_title")
+                        body = OtaStrings.t(ctx, "manual_wait_rel_body", cur)
+                    }
+                    !includePre && !status.isCurrentPre -> {
+                        title = OtaStrings.t(ctx, "manual_latest_title_rel")
+                        body = OtaStrings.t(ctx, "manual_latest_body_rel", cur)
+                    }
+                    includePre && status.isCurrentPre -> {
+                        title = OtaStrings.t(ctx, "manual_latest_title_pre")
+                        body = OtaStrings.t(ctx, "manual_latest_body_pre", cur)
+                    }
+                    else -> {
+                        title = OtaStrings.t(ctx, "manual_latest_title_rel_prech")
+                        body = OtaStrings.t(ctx, "manual_latest_body_rel_prech", cur)
+                    }
                 }
             }
         }

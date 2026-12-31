@@ -12,6 +12,17 @@ import android.widget.ProgressBar
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.style.BackgroundColorSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
+import android.text.style.TypefaceSpan
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.ScrollView
 import androidx.activity.ComponentActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -270,13 +281,296 @@ class OtaActivity : ComponentActivity(), OtaDownloadState.Listener {
         }
     }
 
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
     private fun showChangelogDialog() {
-        val notes = lastResult?.releaseNotes?.takeIf { it.isNotBlank() }
+        val rawNotes = lastResult?.releaseNotes?.takeIf { it.isNotBlank() }
             ?: LangManager.t(this, "ota_changelog_empty", "v${BuildConfig.VERSION_NAME} « ${BuildConfig.APP_CODENAME} »")
+        val isPre = lastResult?.isPrerelease ?: OtaUpdater.isPreReleaseTag(BuildConfig.VERSION_NAME)
+        val contentView = buildReleaseNotesView(rawNotes, isPre)
+
         AlertDialog.Builder(this)
             .setTitle(LangManager.t(this, "ota_changelog_title"))
-            .setMessage(notes)
+            .setView(contentView)
             .setPositiveButton("OK", null)
             .show()
+    }
+
+    private fun buildReleaseNotesView(markdown: String, isPreDefault: Boolean): View {
+        val accentColor = if (isPreDefault) Color.parseColor("#C7B0FF") else Color.parseColor("#8CC8FF")
+        val codeColor = Color.parseColor("#BFD8FF")
+        val codeBg = Color.argb(46, 140, 180, 255)
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            isFillViewport = false
+        }
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(10), dp(20), dp(6))
+        }
+        scroll.addView(root)
+
+        val lines = markdown.replace("\r\n", "\n").lines()
+        val labelColonRegex = Regex("""^\*\*([^*:]+):?\*\*\s*:?\s*(.*)$""")
+
+        for (rawLine in lines) {
+            val line = rawLine.trim()
+            when {
+                line.isBlank() -> {
+                    val sp = View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4))
+                    }
+                    root.addView(sp)
+                }
+                line == "---" || line == "***" -> {
+                    val div = View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply {
+                            topMargin = dp(8)
+                            bottomMargin = dp(8)
+                        }
+                        setBackgroundColor(Color.argb(30, 255, 255, 255))
+                    }
+                    root.addView(div)
+                }
+                line.startsWith("## ") -> {
+                    val titleText = line.removePrefix("## ").trim()
+                    val tv = TextView(this).apply {
+                        text = parseInlineMarkdown(titleText, codeColor, codeBg)
+                        setTextColor(Color.WHITE)
+                        textSize = 15.5f
+                        setTypeface(typeface, Typeface.BOLD)
+                        setLineSpacing(0f, 1.15f)
+                        layoutParams = LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        ).apply { bottomMargin = dp(6) }
+                    }
+                    root.addView(tv)
+                }
+                line.startsWith("### ") -> {
+                    val secText = line.removePrefix("### ").trim()
+                    val tv = TextView(this).apply {
+                        text = parseInlineMarkdown(secText, codeColor, codeBg)
+                        setTextColor(accentColor)
+                        textSize = 12.5f
+                        setTypeface(typeface, Typeface.BOLD)
+                        letterSpacing = 0.03f
+                        layoutParams = LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        ).apply {
+                            topMargin = dp(10)
+                            bottomMargin = dp(4)
+                        }
+                    }
+                    root.addView(tv)
+                }
+                line.startsWith(">") -> {
+                    val quoteBody = line.removePrefix(">").trim()
+                    if (quoteBody.isNotBlank()) {
+                        root.addView(createQuoteCard(null, quoteBody, accentColor, codeColor, codeBg, italicBody = true))
+                    }
+                }
+                line.startsWith("- ") || line.startsWith("* ") || line.startsWith("• ") -> {
+                    val item = line.removePrefix("- ").removePrefix("* ").removePrefix("• ").trim()
+                    val m = labelColonRegex.find(item)
+                    if (m != null) {
+                        val label = m.groupValues[1].trim()
+                        val body = m.groupValues[2].trim()
+                        if (label.equals("Channel", ignoreCase = true) && body.isNotBlank()) {
+                            val chVal = body.replace("`", "").trim()
+                            root.addView(createChannelBadge(chVal))
+                        } else {
+                            root.addView(createQuoteCard(label, body, accentColor, codeColor, codeBg, italicBody = false))
+                        }
+                    } else {
+                        root.addView(createQuoteCard(null, item, accentColor, codeColor, codeBg, italicBody = false))
+                    }
+                }
+                else -> {
+                    val tv = TextView(this).apply {
+                        text = parseInlineMarkdown(line, codeColor, codeBg)
+                        setTextColor(Color.parseColor("#D0CBD8"))
+                        textSize = 12.5f
+                        setLineSpacing(0f, 1.2f)
+                        layoutParams = LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        ).apply {
+                            topMargin = dp(3)
+                            bottomMargin = dp(3)
+                        }
+                    }
+                    root.addView(tv)
+                }
+            }
+        }
+        return scroll
+    }
+
+    private fun createChannelBadge(channelName: String): View {
+        val isPre = channelName.contains("pre", ignoreCase = true)
+        val fg = if (isPre) Color.parseColor("#DFCFFF") else Color.parseColor("#A5F0C5")
+        val bg = if (isPre) Color.argb(48, 175, 130, 255) else Color.argb(42, 95, 220, 155)
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(2)
+                bottomMargin = dp(6)
+            }
+        }
+        val pill = TextView(this).apply {
+            text = "CHANNEL • ${channelName.uppercase()}"
+            setTextColor(fg)
+            textSize = 10.5f
+            setTypeface(typeface, Typeface.BOLD)
+            letterSpacing = 0.05f
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(99).toFloat()
+                setColor(bg)
+            }
+        }
+        wrap.addView(pill)
+        return wrap
+    }
+
+    private fun createQuoteCard(
+        label: String?,
+        body: String,
+        barColor: Int,
+        codeColor: Int,
+        codeBg: Int,
+        italicBody: Boolean
+    ): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = GradientDrawable().apply {
+                cornerRadius = dp(10).toFloat()
+                setColor(Color.argb(20, 255, 255, 255))
+                setStroke(dp(1), Color.argb(22, 255, 255, 255))
+            }
+            setPadding(dp(10), dp(9), dp(12), dp(9))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(4)
+                bottomMargin = dp(4)
+            }
+        }
+
+        val bar = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(3), ViewGroup.LayoutParams.MATCH_PARENT).apply {
+                marginEnd = dp(10)
+            }
+            background = GradientDrawable().apply {
+                cornerRadius = dp(2).toFloat()
+                setColor(barColor)
+            }
+        }
+        card.addView(bar)
+
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        card.addView(col)
+
+        if (!label.isNullOrBlank()) {
+            val tvLabel = TextView(this).apply {
+                text = parseInlineMarkdown(label, codeColor, codeBg)
+                setTextColor(Color.WHITE)
+                textSize = 13f
+                setTypeface(typeface, Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = if (body.isNotBlank()) dp(2) else 0 }
+            }
+            col.addView(tvLabel)
+        }
+
+        if (body.isNotBlank()) {
+            val tvBody = TextView(this).apply {
+                text = parseInlineMarkdown(body, codeColor, codeBg)
+                setTextColor(if (italicBody) Color.parseColor("#E8E3F2") else Color.parseColor("#CEC9D8"))
+                textSize = 12.2f
+                if (italicBody) setTypeface(typeface, Typeface.ITALIC)
+                setLineSpacing(0f, 1.2f)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            }
+            col.addView(tvBody)
+        }
+        return card
+    }
+
+    private fun parseInlineMarkdown(raw: String, codeColor: Int, codeBg: Int): SpannableStringBuilder {
+        val sb = SpannableStringBuilder()
+        var i = 0
+        val n = raw.length
+        while (i < n) {
+            when {
+                raw.startsWith("**", i) -> {
+                    val end = raw.indexOf("**", i + 2)
+                    if (end > i + 2) {
+                        val start = sb.length
+                        sb.append(raw.substring(i + 2, end))
+                        sb.setSpan(StyleSpan(Typeface.BOLD), start, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        sb.setSpan(ForegroundColorSpan(Color.WHITE), start, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        i = end + 2
+                    } else {
+                        sb.append(raw[i])
+                        i++
+                    }
+                }
+                raw[i] == '`' -> {
+                    val end = raw.indexOf('`', i + 1)
+                    if (end > i + 1) {
+                        val start = sb.length
+                        sb.append(" ")
+                        sb.append(raw.substring(i + 1, end))
+                        sb.append(" ")
+                        sb.setSpan(TypefaceSpan("monospace"), start, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        sb.setSpan(ForegroundColorSpan(codeColor), start, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        sb.setSpan(BackgroundColorSpan(codeBg), start, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        i = end + 1
+                    } else {
+                        sb.append(raw[i])
+                        i++
+                    }
+                }
+                raw[i] == '*' && i + 1 < n && raw[i + 1] != ' ' -> {
+                    val end = raw.indexOf('*', i + 1)
+                    if (end > i + 1) {
+                        val start = sb.length
+                        sb.append(raw.substring(i + 1, end))
+                        sb.setSpan(StyleSpan(Typeface.ITALIC), start, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        i = end + 1
+                    } else {
+                        sb.append(raw[i])
+                        i++
+                    }
+                }
+                else -> {
+                    sb.append(raw[i])
+                    i++
+                }
+            }
+        }
+        return sb
     }
 }

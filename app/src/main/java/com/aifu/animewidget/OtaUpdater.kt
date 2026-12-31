@@ -247,11 +247,18 @@ object OtaUpdater {
             )
         }
 
-        val target = if (includePrerelease) {
-            status.latestPre ?: status.latestStable
+        val updateTarget = pickTargetUpdate(status, includePrerelease)
+        val fallbackTarget = if (includePrerelease) {
+            when {
+                status.latestStable != null && status.latestPre != null ->
+                    if (isNewer(status.latestStable.tag, status.latestPre.tag)) status.latestStable else status.latestPre
+                status.latestPre != null -> status.latestPre
+                else -> status.latestStable
+            }
         } else {
             status.latestStable
         }
+        val target = updateTarget ?: fallbackTarget
 
         if (target == null) {
             return@withContext Result(
@@ -266,18 +273,24 @@ object OtaUpdater {
         val hasMirror = target.githubUrl.isNotBlank() || target.gdriveUrl.isNotBlank()
         val newer = isNewer(target.tag, current)
         val shouldOffer = hasMirror && newer
+        val newerStable = status.latestStable?.takeIf { isNewer(it.tag, current) }
+        val newerPre = status.latestPre?.takeIf { isNewer(it.tag, current) }
 
         val msg = when {
-            status.isCurrentPre && status.latestStable != null && isNewer(status.latestStable.tag, current) ->
-                OtaStrings.t(ctx, "pre_body_update", "v$current", status.latestStable.tag)
+            status.isCurrentPre && newerStable != null ->
+                OtaStrings.t(ctx, "pre_body_update", "v$current", newerStable.tag)
             status.isCurrentPre && !includePrerelease ->
                 OtaStrings.t(ctx, "pre_body_wait", "v$current")
             shouldOffer && target.isPrerelease ->
-                OtaStrings.t(ctx, "rel_body_pre", "v$current", target.tag)
+                if (status.isCurrentPre) {
+                    OtaStrings.t(ctx, "manual_pre_body", target.tag, "v$current")
+                } else {
+                    OtaStrings.t(ctx, "rel_body_pre", "v$current", target.tag)
+                }
             shouldOffer ->
                 LangManager.t(ctx, "ota_available", target.tag, current)
-            !status.isCurrentPre && status.latestPre != null ->
-                OtaStrings.t(ctx, "rel_body_pre", "v$current", status.latestPre.tag)
+            !status.isCurrentPre && newerPre != null ->
+                OtaStrings.t(ctx, "rel_body_pre", "v$current", newerPre.tag)
             else ->
                 LangManager.t(ctx, "ota_latest", current)
         }
