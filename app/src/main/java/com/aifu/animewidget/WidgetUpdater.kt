@@ -575,22 +575,20 @@ object WidgetUpdater {
             }
 
             R.layout.widget_hud_media_box -> {
-                val innerW = (wDp - 28).coerceAtLeast(220)
-                val mediaW = (innerW * 0.275f).coerceIn(82f, 110f)
-                if (android.os.Build.VERSION.SDK_INT >= 31) {
-                    try { v.setViewLayoutWidth(R.id.qs_media_box, mediaW, unit) } catch (_: Throwable) {}
-                }
-                val remW = (innerW - mediaW - 12f).coerceAtLeast(140f)
-                val clockW = remW * (1.2f / 3.55f)
-                val weatherW = remW * (1.3f / 3.55f)
-                val twsW = remW * (1.05f / 3.55f)
+                val innerW = (wDp - 16).coerceAtLeast(220)
+                val availW = (innerW - 14f).coerceAtLeast(180f)
+                val colSum = 4.85f
+                val mediaW = availW * (1.55f / colSum)
+                val clockW = availW * (1.05f / colSum)
+                val weatherW = availW * (1.30f / colSum)
+                val twsW = availW * (0.95f / colSum)
 
                 setDpText(R.id.track_title, (mediaW * 0.092f).coerceIn(8f, 10.5f))
                 setDpText(R.id.track_artist, (mediaW * 0.074f).coerceIn(6.8f, 8.5f))
                 setDpText(R.id.media_time_current, (mediaW * 0.076f).coerceIn(6.8f, 8.5f))
                 setDpText(R.id.media_time_total, (mediaW * 0.076f).coerceIn(6.8f, 8.5f))
 
-                setDpText(R.id.clock, (clockW * 0.29f).coerceIn(21f, 32f))
+                setDpText(R.id.clock, (clockW * 0.29f).coerceIn(18f, 32f))
                 setDpText(R.id.date, (clockW * 0.095f).coerceIn(7.2f, 10f))
                 setDpText(R.id.sync_dot, (clockW * 0.08f).coerceIn(6.2f, 8.5f))
                 setDpText(R.id.synced_label, (clockW * 0.088f).coerceIn(6.8f, 9f))

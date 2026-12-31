@@ -1,3 +1,11 @@
+## v1.2.10 (Pre-release)
+### Bug Fixes & UI Improvements
+- **HUD + Media Box (`widget_hud_media_box`)**: Changed default layout size to `4x1` (`minHeight`/`minResizeHeight` `40dp`, `targetCellHeight="1"`) while keeping free `horizontal|vertical` resizing for larger home screen grids (e.g., `5x6`, `6x6`).
+- **HUD + Media Box Scaling & Controls**: Removed the `110dp` runtime width cap on `qs_media_box` in `WidgetUpdater.kt`, switched column widths to proportional `layout_weight` (`1.55 / 1.05 / 1.30 / 0.95`), lowered clock min size to `18sp` to prevent truncation, switched custom wallpaper to `centerCrop`, and fixed `btn_prev`/`btn_next` overflow (`0dp` + `layout_weight="1"`, `30dp` height, `2dp` padding) for larger icons.
+- **Media Box (`2x1` & `1x2`)**: Unlocked `resizeMode="horizontal|vertical"` while keeping default picker dimensions unchanged.
+
+---
+
 ## v1.2.9 (Pre-release)
 ### Bug Fixes & UI Improvements
 - **Media Controls**: Enlarged `btn_prev` and `btn_next` touch targets and icon size (`38dp`, `6dp` padding) across HUD Media Box, Media Box 2x1, and Media Only widgets to prevent accidental taps opening the music app.
