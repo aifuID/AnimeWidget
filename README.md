@@ -60,21 +60,11 @@ Anime HUD Widget includes a built-in language switcher inside **Settings → Lan
 ## 📸 Screenshots Gallery
 
 <table>
-  <tr>
-    <td align="center"><img src="assets/screenshots/SS_20261231_041038.png" width="240" alt="SS_20261231_041038.png"/><br/><sub>20261231 041038</sub></td>
-    <td align="center"><img src="assets/screenshots/SS_20261231_041040.png" width="240" alt="SS_20261231_041040.png"/><br/><sub>20261231 041040</sub></td>
-    <td align="center"><img src="assets/screenshots/SS_20261231_041045.png" width="240" alt="SS_20261231_041045.png"/><br/><sub>20261231 041045</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="assets/screenshots/SS_20261231_041049.png" width="240" alt="SS_20261231_041049.png"/><br/><sub>20261231 041049</sub></td>
-    <td align="center"><img src="assets/screenshots/SS_20261231_041052.png" width="240" alt="SS_20261231_041052.png"/><br/><sub>20261231 041052</sub></td>
-    <td align="center"><img src="assets/screenshots/SS_20261231_041055.png" width="240" alt="SS_20261231_041055.png"/><br/><sub>20261231 041055</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="assets/screenshots/SS_20261231_041058.png" width="240" alt="SS_20261231_041058.png"/><br/><sub>20261231 041058</sub></td>
-    <td align="center"><img src="assets/screenshots/SS_20261231_041102.png" width="240" alt="SS_20261231_041102.png"/><br/><sub>20261231 041102</sub></td>
-    <td align="center"><img src="assets/screenshots/SS_20261231_041106.png" width="240" alt="SS_20261231_041106.png"/><br/><sub>20261231 041106</sub></td>
-  </tr>
+<tr><td><img src="assets/ss1.png" width="320" alt="ss1.png"/></td><td><img src="assets/ss2.png" width="320" alt="ss2.png"/></td></tr>
+<tr><td><img src="assets/ss3.png" width="320" alt="ss3.png"/></td><td><img src="assets/ss4.png" width="320" alt="ss4.png"/></td></tr>
+<tr><td><img src="assets/ss5.png" width="320" alt="ss5.png"/></td><td><img src="assets/ss6.png" width="320" alt="ss6.png"/></td></tr>
+<tr><td><img src="assets/ss7.png" width="320" alt="ss7.png"/></td><td><img src="assets/ss8.png" width="320" alt="ss8.png"/></td></tr>
+<tr><td><img src="assets/ss9.png" width="320" alt="ss9.png"/></td><td><img src="assets/ss10.png" width="320" alt="ss10.png"/></td></tr>
 </table>
 
 ## 🚀 Installation & OTA Guide
